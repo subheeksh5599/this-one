@@ -4,7 +4,7 @@
 
 ### Shows a worker the exact part they are meant to touch before a Jira job can start.
 
-![Tests](https://img.shields.io/badge/tests-15%20passing-2ecc71)
+![Tests](https://img.shields.io/badge/tests-31%20passing-2ecc71)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
 ![Atlassian Forge](https://img.shields.io/badge/Atlassian-Forge-0052CC)
 ![OpenCV.js](https://img.shields.io/badge/OpenCV.js-in%20the%20browser-5C3EE8)
@@ -34,7 +34,7 @@ The app is deployed to a Forge development environment and installed on one demo
 
 | Part | Status | Evidence |
 |---|---|---|
-| Decision rules and start gate logic | Tested with a fake store | `npm test`, 15 tests |
+| Decision rules, live lock and start gate logic | Tested with a fake store and made-up numbers | `npm test`, 31 tests |
 | Photo matching | Measured on one public photo set | [`bench/results/latest.json`](bench/results/latest.json) |
 | Setup up to `npm run build` | Run from a fresh clone | [Run it yourself](#run-it-yourself) |
 | Panel opened inside a Jira job | Not yet tested | None |
