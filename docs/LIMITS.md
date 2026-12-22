@@ -15,3 +15,19 @@ These parts are written, but nobody has seen them work on a real site yet:
 - a real phone camera, including poor light, glare, motion blur and dirty lenses
 
 The unit tests cover the decision rules and the start gate with a fake store. They do not touch Jira, Forge storage, a browser or OpenCV.
+
+## Where the matching fails
+
+It refuses often. In [`bench/results/latest.json`](../bench/results/latest.json) the engine declined 1012 of 1224 trials on the `pipes` scene. Most photo pairs taken from very different angles end in "I can't tell from here". The worker has to stand close to where the marked photo was taken.
+
+It needs detail around the part. At least 12 nearby matches must agree, and they must surround the mark. A valve on a blank wall, a part at the edge of the photo or a close-up with no background will usually be refused.
+
+Two places that look the same can fool it. The engine tells identical valves apart by what is around them. If a plant has two identical skids with the same pipes, labels and background, the surroundings match too, and a check at the wrong skid could come back as a match. Nothing in the app reads GPS, a barcode or an asset tag. Mark from a position that includes something unique, such as a number plate.
+
+Changes at the site cause refusals. New insulation, moved hoses, scaffolding or a repainted part can all leave too little to match, or make the close-up look different.
+
+The circle is the tolerance. An aim anywhere inside the carried circle counts as a match, so a circle drawn around two valves accepts either one. Draw it tightly around one part.
+
+Depth is approximated. The engine fits a flat (affine) movement to the matches near the mark. When the part sits well in front of or behind its background, a change of viewpoint shifts the two differently and the estimate can drift.
+
+If the right part falls outside the worker's photo, the answer is "I can't tell from here" with the advice "The photo could not be read. Take another one." The photo was readable; the part just was not in it. That case is not logged as a near miss.
