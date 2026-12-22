@@ -53,6 +53,8 @@ The app is deployed to a Forge development environment and installed on one demo
 - [Architecture](#architecture)
 - [Where each rule is enforced](#where-each-rule-is-enforced)
 - [What the benchmark measures](#what-the-benchmark-measures)
+- [Limitations](#limitations)
+- [Security](#security)
 
 ## The problem
 
@@ -137,3 +139,21 @@ Every figure below comes from [`bench/results/latest.json`](bench/results/latest
 It refused 83% of the trials. When it did answer, 210 of 212 positions were within 20 pixels, on photos 1280 pixels wide.
 
 Read this as an optimistic result. The limits were tuned on this same scene, and the reference points sit on textured spots that are easier to match than a plain handle. ETH3D also [does not treat those points as ground truth](https://www.eth3d.net/documentation). [LIMITS.md](docs/LIMITS.md#what-the-benchmark-does-not-show) has the rest.
+
+## Limitations
+
+- It refuses most photo pairs taken from very different angles. Stand close to where the marked photo was taken.
+- Two places with identical surroundings can be confused.
+- An old photo is accepted. Nothing proves a photo was taken on site.
+- The start gate works only on transitions where an admin has added the validator.
+- Photos are never deleted by the app.
+
+The full list is in [LIMITS.md](docs/LIMITS.md).
+
+## Security
+
+- The job and the account come from Forge, never from the request.
+- Each panel action checks the user's own Jira permission on that job.
+- The dashboard and agent tools leave out jobs the user cannot see.
+- The app asks for `read:jira-work`, `write:jira-work` (for the near miss comment) and `storage:app`.
+- The server cannot verify the evidence numbers. [What the server can trust](docs/LIMITS.md#what-the-server-can-trust) goes through each field.
