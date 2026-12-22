@@ -1,0 +1,45 @@
+.try { background: var(--color-paper-2); padding-block: var(--space-2xl) var(--space-4xl); }
+.try h2 { max-width: none; }
+.try .lead { margin-top: var(--space-md); }
+.bench {
+  display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 9fr); grid-template-rows: auto 1fr;
+  gap: var(--space-xl) var(--gap-columns); margin-top: var(--space-xl); align-items: start;
+}
+.view { grid-column: 2; grid-row: 1 / 3; }
+.answer { display: grid; gap: var(--space-lg); justify-items: start; }
+
+#stage { cursor: crosshair; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.points path { fill: none; stroke-linecap: round; }
+.points .speck-edge { stroke: var(--color-edge); stroke-width: 11; }
+.points .speck { stroke: var(--color-point); stroke-width: 6; }
+.marked .points .speck-edge { stroke-width: 17; }
+.marked .points .speck { stroke-width: 10; }
+.marked .ring-edge { stroke-width: 22; }
+.marked .ring-paint { stroke-width: 15; }
+#stage-aim.is-wrong .cross-paint { stroke: var(--color-wrong-paint); }
+[data-verdict='match'] { --verdict: var(--color-right); }
+[data-verdict='wrong'] { --verdict: var(--color-wrong); }
+.bench:has([data-verdict='match']) #stage-found .ring-paint { stroke: var(--color-right-paint); }
+
+.verdict { font-size: var(--text-section); line-height: 1.04; font-weight: 800; letter-spacing: -0.03em; color: var(--verdict, var(--color-ink)); text-wrap: balance; }
+.verdict + p { margin-top: var(--space-sm); }
+.proof { margin-top: var(--space-sm); font-size: var(--text-sm); line-height: 1.45; color: var(--color-ink-2); }
+.answer > .proof { margin-top: 0; }
+.oops { color: var(--color-wrong); }
+
+.options { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-sm) var(--space-lg); margin-top: var(--space-md); }
+fieldset { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin: 0; padding: 0; border: 0; }
+.pick, .toggle { position: relative; display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; }
+.pick input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.pick span { display: inline-flex; align-items: center; min-height: 44px; padding: 2px var(--space-md) 0; border: 1px solid var(--color-muted); border-radius: var(--radius); transition: background-color var(--dur-short) var(--ease-out); }
+.pick:hover span { background: var(--color-paper); }
+.pick input:checked + span { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-paper); }
+.pick input:focus-visible + span { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+.toggle { gap: var(--space-sm); }
+.toggle input { width: 22px; height: 22px; margin: 0; accent-color: var(--color-ink); cursor: pointer; }
+.toggle span { padding-top: 2px; }
+
+@media (max-width: 860px) {
+  .bench { grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); }
+  .view { grid-column: auto; grid-row: auto; }
+}
