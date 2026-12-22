@@ -211,11 +211,12 @@ forge install
 
 | Command | What it does |
 |---|---|
-| `npm test` | Runs the rule and start gate tests |
+| `npm test` | Runs the rule, live lock and start gate tests |
 | `npm run build` | Bundles the screens into `static/app/build` |
-| `npm run bench -- <folder> pipes` | Runs the benchmark and overwrites `bench/results/latest.json` |
+| `node samples/verify.mjs` | Runs the engine on the sample photos and fails on a wrong answer |
+| `npm run bench -- <folder> pipes office` | Runs the benchmark and overwrites `bench/results/latest.json` |
 
-The benchmark needs the undistorted DSLR images for the scene, [downloaded from ETH3D](https://www.eth3d.net/datasets) and unpacked into `<folder>/pipes`. It was not rerun for this README.
+The benchmark needs the undistorted DSLR images for each scene, [downloaded from ETH3D](https://www.eth3d.net/datasets) and unpacked into `<folder>/pipes` and `<folder>/office`.
 
 ## Project layout
 
