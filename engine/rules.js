@@ -27,6 +27,36 @@ export function doubt(evidence) {
   return null;
 }
 
+/**
+ * Why a photo cannot be used to mark a part, or null if it can. These are the same limits as above,
+ * applied to everything the photo contains. A check only ever uses some of it, so a mark that fails
+ * here would be refused on every check.
+ * @param quality {rings: [{near, gap, far}], contrast, fine} from `inspect`
+ */
+export function markDoubt({ rings, contrast }) {
+  if (!rings.some((r) => r.near >= LIMITS.votes)) return 'plain';
+  if (contrast < FLAT) return 'flat';
+  const round = rings.filter((r) => r.near >= LIMITS.votes && r.gap <= LIMITS.gap);
+  if (!round.length) return 'side';
+  return round.some((r) => r.far >= LIMITS.far) ? null : 'tight';
+}
+
+/**
+ * A blurred mark can still work, so this is a warning and not a refusal. On our test photos sharp ones
+ * scored 0.64 or more, and clearly blurred ones nearly always 0.30 or less.
+ */
+export const looksBlurred = ({ fine }) => fine < 0.35;
+
+export const FLAT = 4; // brightness spread: below this the marked spot has nothing to compare
+
+export const MARK_ADVICE = Object.freeze({
+  plain: 'There is too little detail around this part. Step back to show pipes, labels or joints nearby.',
+  flat: 'The circled spot is blank in this photo. Circle a part with a visible edge, or take the photo in better light.',
+  side: 'Everything recognisable is on one side of the part. Take the photo again with the part nearer the middle.',
+  tight: 'This photo is too close. Step back so things farther from the part are in view too.',
+  blurred: 'This photo looks blurred, so checks may be refused. Hold still and take it again, or save it anyway.',
+});
+
 export const ADVICE = Object.freeze({
   unreadable: 'The photo could not be read. Take another one.',
   'different-place': 'This does not look like the marked place. Check the location on the job.',

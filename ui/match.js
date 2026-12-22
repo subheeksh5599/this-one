@@ -71,4 +71,5 @@ const run = async (method, payload) => {
 export const begin = (reference, mark, live = false) => run('begin', { image: pixels(reference), mark, live });
 export const compare = (view) => run('compare', { image: pixels(view) });
 export const track = (frame) => run('track', { image: pixels(frame) });
+export const inspect = (photo, mark) => run('inspect', { image: pixels(photo), mark });
 export const end = () => (engine ? run('end') : undefined);

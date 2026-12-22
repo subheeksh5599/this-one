@@ -8,7 +8,7 @@
 
 import { nearest } from './hamming/index.js';
 import { shift } from './lock.js';
-import { LIMITS } from './rules.js';
+import { FLAT, LIMITS } from './rules.js';
 
 export { LIMITS };
 
@@ -227,12 +227,53 @@ function lookAlike(cv, a, b, m, spot) {
   const spread = new cv.Mat();
   cv.meanStdDev(cutA, mean, spread);
   let likeness = 0;
-  if (spread.data64F[0] >= 4) {
+  if (spread.data64F[0] >= FLAT) {
     cv.matchTemplate(cutB, cutA, score, cv.TM_CCOEFF_NORMED);
     likeness = Math.max(...score.data32F);
   }
   [cutA, cutB, score, mean, spread].forEach((x) => x.delete());
   return likeness;
+}
+
+/** Fine detail around the spot compared with coarser detail. Blur removes the fine part first. */
+function fineDetail(cv, gray, spot) {
+  const [reach] = REACH;
+  const x = Math.max(0, Math.round(spot.x - reach));
+  const y = Math.max(0, Math.round(spot.y - reach));
+  const area = gray.roi(new cv.Rect(x, y, Math.min(gray.cols - x, 2 * reach), Math.min(gray.rows - y, 2 * reach)));
+  const [all, soft, softer, left, mean, spread] = Array.from({ length: 6 }, () => new cv.Mat());
+  area.convertTo(all, cv.CV_32F);
+  cv.GaussianBlur(all, soft, new cv.Size(0, 0), 2);
+  cv.GaussianBlur(all, softer, new cv.Size(0, 0), 8);
+  const between = (a, b) => {
+    cv.subtract(a, b, left);
+    cv.meanStdDev(left, mean, spread);
+    return spread.data64F[0];
+  };
+  const score = between(all, soft) / (between(soft, softer) || 1);
+  [area, all, soft, softer, left, mean, spread].forEach((m) => m.delete());
+  return score;
+}
+
+/** What a marked photo offers around the spot, before anyone relies on it. Judged by `markDoubt`. */
+export function inspect(cv, photo, spot) {
+  const all = photo.sets.flatMap(({ xy }) => Array.from({ length: xy.length / 2 }, (_, i) => [xy[i * 2] - spot.x, xy[i * 2 + 1] - spot.y]));
+  const away = all.map(([x, y]) => Math.hypot(x, y));
+  const rings = REACH.map((reach) => {
+    const near = all.filter((_, i) => away[i] < reach);
+    return { near: near.length, gap: near.length ? widestGap(near) : 360, far: away.filter((d) => d > reach && d < FAR).length };
+  });
+  const half = Math.round(Math.min(LARGE, Math.max(PATCH, spot.r * 0.8)));
+  const cut = new cv.Mat();
+  const warp = cv.matFromArray(2, 3, cv.CV_64F, [1, 0, spot.x - half, 0, 1, spot.y - half]);
+  cv.warpAffine(photo.gray, cut, warp, new cv.Size(half * 2, half * 2), cv.INTER_LINEAR | cv.WARP_INVERSE_MAP);
+  if (half > PATCH) cv.resize(cut, cut, new cv.Size(PATCH * 2, PATCH * 2), 0, 0, cv.INTER_AREA);
+  const mean = new cv.Mat();
+  const spread = new cv.Mat();
+  cv.meanStdDev(cut, mean, spread);
+  const contrast = spread.data64F[0];
+  [cut, warp, mean, spread].forEach((x) => x.delete());
+  return { rings, contrast, fine: fineDetail(cv, photo.gray, spot) };
 }
 
 /** Carries any point from one frame into the next, with how far the scene typically moved. */

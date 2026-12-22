@@ -1,6 +1,6 @@
 // The engine with its photos held in memory. Runs in a worker, or on the page if workers are blocked.
 import { createLock } from '../engine/lock.js';
-import { describe, follow, locate, release } from '../engine/locate.js';
+import { describe, follow, inspect, locate, release } from '../engine/locate.js';
 
 let loading;
 function opencv() {
@@ -41,6 +41,17 @@ export const matcher = {
     reference = read(cv, image, live);
     spot = mark;
     lock = createLock({ follow: (a, b, point) => follow(cv, a, b, point) });
+  },
+
+  /** What the photo offers around a mark, before it is saved. */
+  async inspect({ image, mark }) {
+    const { cv } = await opencv();
+    const photo = read(cv, image);
+    try {
+      return inspect(cv, photo, mark);
+    } finally {
+      release(photo);
+    }
   },
 
   async compare({ image }) {

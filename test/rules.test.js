@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ADVICE, LIMITS, direction, doubt, judge, place } from '../engine/rules.js';
+import { ADVICE, LIMITS, MARK_ADVICE, direction, doubt, judge, looksBlurred, markDoubt, place } from '../engine/rules.js';
 
 const good = { votes: 20, gap: 90, drift: 1, likeness: 0.95, far: 30, share: 0.9 };
 const found = { x: 100, y: 100, r: 20 };
@@ -71,4 +71,17 @@ test('directions use screen coordinates', () => {
 test('directions read as plain words', () => {
   assert.equal(place(undefined), '');
   assert.deepEqual(['left', 'up', 'down', 'up and right'].map((where) => place(where)), ['to the left', 'above', 'below', 'up and to the right']);
+});
+
+test('a photo is refused for marking only when no check could ever pass', () => {
+  const ring = { near: 8, gap: 220, far: 10 };
+  const ask = (rings, contrast = 50) => markDoubt({ rings, contrast });
+  assert.equal(ask([ring]), null);
+  assert.equal(ask([{ near: 2, gap: 360, far: 0 }, ring]), null); // the wider ring is enough
+  assert.equal(ask([{ ...ring, near: 7 }]), 'plain');
+  assert.equal(ask([ring], 3), 'flat');
+  assert.equal(ask([{ ...ring, gap: 221 }]), 'side');
+  assert.equal(ask([{ ...ring, far: 9 }]), 'tight');
+  for (const reason of ['plain', 'flat', 'side', 'tight', 'blurred']) assert.ok(MARK_ADVICE[reason]);
+  assert.deepEqual([looksBlurred({ fine: 0.3 }), looksBlurred({ fine: 0.64 })], [true, false]);
 });
