@@ -157,11 +157,11 @@ function lookAlike(cv, a, b, m, spot) {
 
 /**
  * @param spot {x, y, r} in reference pixels
+ * @param pairs optional result of `pair`, to check several spots in the same two photos
  * @returns {found, evidence} where found is null when nothing usable was computed.
  * Whether the evidence is good enough is decided in rules.js, so the server can apply the same test.
  */
-export function locate(cv, reference, view, spot) {
-  const pairs = pair(cv, reference, view);
+export function locate(cv, reference, view, spot, pairs = pair(cv, reference, view)) {
   const evidence = { matches: pairs.length, votes: 0, gap: 360, drift: 999, likeness: 0 };
   const there = carry(cv, pairs, spot);
   if (!there) return { found: null, evidence };

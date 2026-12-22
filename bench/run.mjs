@@ -4,7 +4,7 @@ import { readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import sharp from 'sharp';
-import { describe, locate, release } from '../engine/locate.js';
+import { describe, locate, pair, release } from '../engine/locate.js';
 import { LIMITS, WIDTH, doubt } from '../engine/rules.js';
 
 const require = createRequire(import.meta.url);
@@ -43,14 +43,18 @@ for (const scene of scenes) {
   const tally = { photos: photos.length, trials: 0, right: 0, close: 0, wrong: 0, refused: 0, reasons: {} };
   const errors = [];
   const times = [];
+  const pairTimes = [];
   for (const a of photos) for (const b of photos) {
     if (a === b) continue;
     const shared = [...a.points.keys()].filter((id) => b.points.has(id)).sort((x, y) => x - y);
     if (shared.length < 40) continue;
+    const pairing = performance.now();
+    const pairs = pair(cv, a.d, b.d);
+    pairTimes.push(performance.now() - pairing);
     const step = Math.max(1, Math.floor(shared.length / PER_PAIR));
     for (const id of shared.filter((_, i) => i % step === 0).slice(0, PER_PAIR)) {
       const started = performance.now();
-      const { found, evidence } = locate(cv, a.d, b.d, { ...a.points.get(id), r: 30 });
+      const { found, evidence } = locate(cv, a.d, b.d, { ...a.points.get(id), r: 30 }, pairs);
       times.push(performance.now() - started);
       tally.trials++;
       const why = found ? doubt(evidence) : 'different-place';
@@ -67,7 +71,8 @@ for (const scene of scenes) {
   }
   const mid = (list) => list.sort((x, y) => x - y)[Math.floor(list.length / 2)];
   tally.medianErrorPx = errors.length ? +mid(errors).toFixed(2) : null;
-  tally.medianMatchMs = Math.round(mid(times));
+  tally.medianPairMs = Math.round(mid(pairTimes));
+  tally.medianLocateMs = Math.round(mid(times));
   report.scenes[scene] = tally;
   photos.forEach((p) => release(p.d));
   console.log(scene, tally);
