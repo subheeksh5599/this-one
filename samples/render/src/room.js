@@ -22,6 +22,7 @@ function materials() {
     yellow: M.paintedSteel('yellow', 0xd39a1c, { wear: 0.5 }),
     cabinet: M.paintedSteel('cabinet', 0xb9bdb6, { wear: 0.25, rough: 0.45, grime: 0.35 }),
     motor: M.castIron('motor', 0x2f6f73),
+    cream: M.paintedSteel('tank', 0xc9bd9a, { wear: 0.7, grime: 0.8 }),
     zinc: M.galvanised('zinc'),
     sheet: M.sheetMetal('jacket'),
     copper: M.copper('copper'),
@@ -188,7 +189,7 @@ function cabinet(k, w, h, d) {
     c.fillStyle = '#f3f1ea';
     text(c, 'PUMP PANEL 2', W / 2, H * 0.68, H * 0.5, 'bold', 'center');
   }, { dirt: 0.3 });
-  name.position.set(-0.02, 0.27, front + 0.0006);
+  name.position.set(-0.13, 0.225, front + 0.0006);
   const card = plate(0.16, 0.21, 'inspection', (c, W, H, next) => {
     c.fillStyle = '#efe9d6';
     c.fillRect(0, 0, W, H);
@@ -221,7 +222,7 @@ function cabinet(k, w, h, d) {
   return group;
 }
 
-function junctionBox(k) {
+function junctionBox(k, words) {
   const group = new Group();
   const shell = box(0.17, 0.13, 0.075, k.zinc, 0.006);
   shell.position.z = 0.0375;
@@ -234,11 +235,11 @@ function junctionBox(k) {
     b.position.set(x, y, 0.081);
     group.add(b);
   }
-  const label = plate(0.09, 0.034, 'junction', (c, W, H) => {
+  const label = plate(0.09, 0.034, words, (c, W, H) => {
     c.fillStyle = '#f0efe8';
     c.fillRect(0, 0, W, H);
     c.fillStyle = '#14181b';
-    text(c, 'JB 07', W / 2, H * 0.72, H * 0.62, 'bold', 'center');
+    text(c, words, W / 2, H * 0.72, H * 0.62, 'bold', 'center');
   });
   label.position.set(-0.012, 0.015, 0.0822);
   group.add(label);
@@ -467,10 +468,13 @@ function pump(k) {
     fin.rotation.x = Math.PI / 2 - a;
     group.add(fin);
   }
-  add(across(turned([[0, 0.05], [0.09, 0.05], [0.126, 0.03], [0.128, -0.05], [0, -0.05]], k.motor)), 0.4, 0.32, 0);
+  add(across(turned([[0, -0.05], [0.09, -0.05], [0.126, -0.03], [0.128, 0.05], [0, 0.05]], k.motor)), 0.4, 0.32, 0);
   add(box(0.13, 0.08, 0.11, k.motor, 0.008), 0.17, 0.47, 0);
   add(across(disc(0.034, 0.17, k.steel, 0.002)), -0.09, 0.32, 0);
   add(across(turned([[0, -0.06], [0.11, -0.06], [0.145, -0.04], [0.15, 0], [0.145, 0.04], [0.11, 0.06], [0, 0.06]], k.body)), -0.25, 0.32, 0);
+  // Suction line running off to the left.
+  add(across(disc(0.09, 0.016, k.grey)), -0.32, 0.32, 0);
+  group.add(rod(v(-2.5, 0.32, 0), v(-0.32, 0.32, 0), 0.05, k.grey, 48));
   for (const x of [0.05, 0.29]) for (const z of [-0.09, 0.09]) add(box(0.05, 0.08, 0.04, k.motor, 0.004), x, 0.185, z);
   return group;
 }
@@ -504,7 +508,7 @@ export function plantRoom() {
     seed: 'room-b', upper: 0xd8d2c0, lower: 0x55766f, split: 1.13,
     marks: [
       { text: 'B2', x: 3.52, y: 1.62, size: 0.17 },
-      { text: 'KEEP CLEAR', x: 2.36, y: 0.93, size: 0.06, color: 'rgba(236,230,212,.85)' },
+      { text: 'KEEP CLEAR', x: 3.31, y: 0.96, size: 0.05, color: 'rgba(236,230,212,.85)' },
     ],
   });
   const Z = RIGHT_VALVE.z;
@@ -546,9 +550,9 @@ export function plantRoom() {
   put(gauge(k, 'gauge', 4.2), -0.13, 1.835, Z - 0.018);
 
   put(chart(k), 0.035, 1.42, 0);
-  put(junctionBox(k), 0.05, 1.06, 0);
+  put(junctionBox(k, 'JB 07'), 0.05, 1.06, 0);
   scene.add(rod(v(0.05, 1.12, 0.03), v(0.05, 1.24, 0.03), 0.0105, k.zinc));
-  scene.add(pipe([v(0.05, 0.995, 0.03), v(0.05, 0.7, 0.03), v(0.72, 0.7, 0.03), v(0.72, 0.1, 0.03)], 0.0105, k.zinc, 0.05));
+  scene.add(pipe([v(0.05, 0.995, 0.03), v(0.05, 0.7, 0.03), v(0.72, 0.7, 0.03), v(0.72, 0, 0.03)], 0.0105, k.zinc, 0.05));
 
   // Electrical panel and its cables.
   put(cabinet(k, 0.64, 0.92, 0.2), -1.17, 1.42, 0);
@@ -611,16 +615,19 @@ export function otherRoom() {
   scene.add(pipe([v(0.38, 1.36, Z), v(0.86, 1.36, Z), v(0.86, 0, Z)], 0.042, k.green, 0.1));
   put(valve(k), 0.25, 1.36, Z).rotation.z = Math.PI / 2;
   put(flange(0.084, k.green, k.steel), -0.62, 1.36, Z).rotation.z = Math.PI / 2;
-  put(band(0.0428, 0.24, 'band-d', '#d7a11f', '#16191b', 'DRAIN'), -0.28, 1.36, Z).rotation.z = Math.PI / 2;
+  put(band(0.0428, 0.24, 'band-d', '#d7a11f', '#16191b', 'DRAIN'), -0.28, 1.36, Z).rotation.z = -Math.PI / 2;
 
   scene.add(rod(v(-2.6, 2.3, 0.2), v(2.6, 2.3, 0.2), 0.11, k.sheet, 64));
   for (const x of [-1.5, -0.5, 0.5, 1.5]) {
     put(turned([[0.1105, -0.012], [0.113, -0.012], [0.113, 0.012], [0.1105, 0.012]], k.steel), x, 2.3, 0.2).rotation.z = Math.PI / 2;
   }
   // Storage tank with a strap and a gauge.
-  put(turned([[0, 0], [0.3, 0], [0.33, 0.03], [0.33, 1.25], [0.31, 1.36], [0.22, 1.45], [0, 1.48]], k.motor, 96, [2, 1.5]), -1.12, 0.12, 0.42);
+  const tank = put(turned([[0, 0], [0.3, 0], [0.33, 0.03], [0.33, 1.25], [0.31, 1.36], [0.22, 1.45], [0, 1.48]], k.cream, 96, [2, 1.5]), -1.12, 0.12, 0.42);
+  const { position, uv } = tank.geometry.attributes;
+  for (let i = 0; i < uv.count; i++) uv.setY(i, position.getY(i) + position.getZ(i) * 0.2);
   for (const y of [0.55, 1.2]) put(turned([[0.331, -0.02], [0.335, -0.02], [0.335, 0.02], [0.331, 0.02]], k.zinc, 96), -1.12, y, 0.42);
-  put(gauge(k, 'gauge-tank', 7.1), -0.9, 1.72, 0.05);
+  put(gauge(k, 'gauge-tank', 7.1), -0.82, 1.72, 0.05);
+  scene.add(rod(v(-0.82, 1.38, 0.068), v(-0.82, 1.64, 0.068), 0.008, k.copper));
   // Uprights, small lines and conduit.
   const post = put(strut(2.6, k.zinc, k.dark), -0.45, 1.3, 0.004);
   post.rotation.z = Math.PI / 2;
@@ -635,9 +642,9 @@ export function otherRoom() {
     text(c, 'DRAIN ALARM', W / 2, H * 0.68, H * 0.48, 'bold', 'center');
   }), 0.52, 1.95, 0.1308);
   scene.add(rod(v(0.52, 1.62, 0.04), v(0.52, 1.5, 0.04), 0.0105, k.zinc));
-  put(junctionBox(k), 0.1, 0.86, 0);
-  scene.add(rod(v(0.1, 0.925, 0.03), v(0.1, 1.9, 0.03), 0.0105, k.zinc));
+  put(junctionBox(k, 'JB 31'), 0.1, 0.86, 0);
+  scene.add(rod(v(0.1, 0.925, 0.03), v(0.1, 3, 0.03), 0.0105, k.zinc));
   scene.add(cable([v(0.1, 0.8, 0.04), v(0.16, 0.5, 0.05), v(0.42, 0.42, 0.05), v(0.6, 0.62, 0.04), v(0.62, 0.9, 0.03), v(0.6, 1.2, 0.03), v(0.6, 1.62, 0.05)], 0.0085, k.blue));
-  scene.add(rod(v(-2.6, 0.3, 0.12), v(0.8, 0.3, 0.12), 0.05, k.yellow, 48));
+  scene.add(rod(v(-2.6, 0.3, 0.042), v(2.6, 0.3, 0.042), 0.036, k.yellow, 48));
   return { scene, points: {}, wheelRadius: WHEEL_RADIUS };
 }
