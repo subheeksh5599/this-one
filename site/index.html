@@ -94,7 +94,29 @@
         </li>
       </ol>
     </section>
+    <section class="refuse" aria-labelledby="refuse-title">
+      <div class="wrap">
+        <h2 id="refuse-title">When it can’t tell, it says so.</h2>
+        <p class="lead">Weak evidence never counts as a match. The worker gets a reason and what to do next, in these words:</p>
+        <ul class="reasons">
+          {{refusals}}
+        </ul>
+        <a class="button" id="show-refusal" href="#try">Make it refuse</a>
+        <div class="limits">
+          <h3>Where it falls short</h3>
+          <p>It refuses often when the second photo is taken from a very different angle, or when there is little around the part to recognise.</p>
+          <p>Two places with the same pipes, labels and background can fool it. Mark from a spot that includes something unique.</p>
+          <p>It checks for honest mistakes. A match does not mean the equipment is safe to work on, and it does not replace a permit or a lockout.</p>
+        </div>
+      </div>
+    </section>
   </main>
+  <footer class="wrap">
+    <p class="status">This One is a Forge app in development. The panel, the workflow rule and the phone camera have not been tried on a real job yet.</p>
+    <p>No AI service and no API key. Photos are compared in the browser, on the device that took them.</p>
+    <p>The plant room on this page is a computer-made sample scene.</p>
+    <a class="button" href="https://github.com/subheeksh5599/this-one">Code on GitHub</a>
+  </footer>
   <script type="module" src="./src/try.js"></script>
   <script type="module" src="./src/step-back.js"></script>
   <script type="module" src="./src/reveal.js"></script>
