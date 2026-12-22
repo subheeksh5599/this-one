@@ -49,6 +49,7 @@ The app is deployed to a Forge development environment and installed on one demo
 - [The problem](#the-problem)
 - [What it does](#what-it-does)
 - [What it is not](#what-it-is-not)
+- [How a check works](#how-a-check-works)
 
 ## The problem
 
@@ -68,3 +69,20 @@ This One adds that check to the Jira job, at the point where the job is about to
 ## What it is not
 
 It is not a safety system, and a match does not mean the equipment is safe to work on. It does not read labels, barcodes or GPS. It does not stop someone who sets out to cheat it: matching happens on the worker's device, so [the numbers can be forged](docs/LIMITS.md#forged-numbers).
+
+## How a check works
+
+1. The browser loads the marked photo and the worker's photo, both 1280 pixels wide.
+2. OpenCV.js finds features in each and pairs the ones that agree in both directions.
+3. The pairs nearest the mark decide where the circled spot went.
+4. The same step runs backwards. If the spot does not land near where it began, the app refuses.
+5. The browser sends the position and four evidence numbers to the server.
+6. The server applies the decision rules to those numbers and records the answer. It ignores any answer the browser sends.
+
+| Answer | When | What the worker sees |
+|---|---|---|
+| Match | The cross is inside the circled spot | This one |
+| Wrong part | The evidence is good and the cross is outside it | Not this one, with a direction such as "up and right" |
+| Can't tell | Any evidence rule fails | I can't tell from here, with advice on the next photo |
+
+The thresholds and the reason for each refusal are in [ARCHITECTURE.md](docs/ARCHITECTURE.md#how-a-decision-is-made).
