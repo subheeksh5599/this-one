@@ -39,7 +39,7 @@ for (const check of scene.checks) {
   const { found, evidence } = locate(cv, mark, view, scene.mark.spot);
   const e = evidence;
   console.log(check.file);
-  console.log(`  evidence   ${e.matches} matches, ${e.votes} votes, gap ${e.gap.toFixed(0)}, drift ${e.drift.toFixed(2)} px, likeness ${e.likeness.toFixed(2)}`);
+  console.log(`  evidence   ${e.matches} matches, ${e.votes} votes, gap ${e.gap.toFixed(0)}, drift ${e.drift.toFixed(2)} px, likeness ${e.likeness.toFixed(2)}, far ${e.far}, share ${e.share.toFixed(2)}`);
   if (check.right) {
     const right = judge({ found, evidence, aim: check.right });
     const wrong = judge({ found, evidence, aim: check.wrong });
