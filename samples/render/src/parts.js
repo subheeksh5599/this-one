@@ -154,7 +154,7 @@ export const GASKET = { material: null };
  * materials and the same texture positions, so nothing on the valve itself tells them apart.
  * Origin: centre of the pipe. The stem points to +z. `hub` is where a worker would point.
  */
-export const HUB = v(0, 0, 0.262);
+export const HUB = v(0, 0, 0.1505);
 export const WHEEL_RADIUS = 0.092;
 export function valve({ red, body, steel, brass }) {
   const before = used;
@@ -172,13 +172,12 @@ export function valve({ red, body, steel, brass }) {
   const stem = new Group();
   stem.rotation.x = Math.PI / 2;
   const at = (part, y) => { part.position.y = y; stem.add(part); return part; };
-  at(turned([[0.056, 0.02], [0.052, 0.07], [0.05, 0.09]], body), 0);
-  at(disc(0.066, 0.013, body), 0.094);
-  at(disc(0.066, 0.013, body), 0.109);
-  at(ringOf(6, 0.054, () => bolt(0.0072, 0.006, steel)), 0.115);
-  at(turned([[0.044, 0], [0.034, 0.02], [0.026, 0.035], [0.024, 0.05], [0.03, 0.052], [0.03, 0.062], [0.016, 0.066], [0, 0.066]], body), 0.115);
-  at(ringOf(2, 0.024, () => bolt(0.005, 0.012, steel), 0.5), 0.178);
-  at(disc(0.0085, 0.1, brass, 0.001, 24), 0.21);
+  // Compact pattern: short bonnet and stem, wheel close to the body.
+  at(turned([[0.057, 0.02], [0.054, 0.05], [0.052, 0.066]], body), 0);
+  at(disc(0.064, 0.011, body), 0.071);
+  at(ringOf(6, 0.053, () => bolt(0.0068, 0.004, steel)), 0.0765);
+  at(turned([[0.04, 0], [0.032, 0.008], [0.026, 0.02], [0.026, 0.026], [0.014, 0.029], [0, 0.029]], body), 0.0765);
+  at(disc(0.0085, 0.03, brass, 0.001, 24), 0.112);
 
   // Handwheel: dished spokes, thick rim, brass nut.
   const wheel = new Group();
@@ -195,7 +194,7 @@ export function valve({ red, body, steel, brass }) {
   const nut = turned([[0, 0], [0.0125, 0], [0.0125, 0.008], [0.0105, 0.0105], [0, 0.0105]], brass, 6);
   nut.position.y = 0.013;
   wheel.add(nut);
-  at(wheel, 0.238);
+  at(wheel, 0.127);
   group.add(stem);
   used = before;
   return group;
