@@ -187,14 +187,14 @@ The workflow validator calls `mayStart`, which looks the job up as the app and r
 
 ## Near misses
 
-When the server's answer is "wrong part", `addCheck` saves the check and then writes a comment on the job as the app. The comment gives the direction of the right part. Another wrong check on the same mark within two minutes of an earlier one adds no comment. If the comment fails, the check stays saved.
+When the server's answer is "wrong part", `addCheck` saves the check and then writes a comment on the job as the app. The comment gives the direction of the right part. Each mark gets at most one comment every two minutes, counted from the last check that was flagged as a near miss. If the comment fails, the check stays saved. This comment has not yet been seen on a real job.
 
 ## Storage
 
 | Where | Key | Contents |
 |---|---|---|
 | Key-value store | `mark:<job id>` | Mark ID, photo key and size, circle, note, who, when |
-| Key-value store | `checks:<job id>` | The 20 newest checks: mark ID, photo key and size, aim, position found, answer, who, when |
+| Key-value store | `checks:<job id>` | The 20 newest checks: mark ID, photo key and size, aim, position found, answer, near miss flag, who, when |
 | Object store | `<job id>/mark/<uuid>` | Marked photo |
 | Object store | `<job id>/check/<uuid>` | Check photo |
 
