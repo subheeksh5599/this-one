@@ -27,7 +27,6 @@ export async function dashboardView(root) {
   const refresh = h('button', { type: 'button', class: 'refresh', onclick: load }, 'Refresh');
   const body = h('div', { class: 'body' });
   root.replaceChildren(h('div', { class: 'board' }, h('header', {}, h('div', {}, title, status), refresh), body));
-  await load();
 
   async function load() {
     if (busy) return;
@@ -110,4 +109,6 @@ export async function dashboardView(root) {
       h('div', { class: 'actions' }, h('button', { type: 'button', class: 'primary', 'data-key': 'open', onclick: () => router.open(`/browse/${job.key}`) }, `Open ${job.key}`),
         h('span', { class: 'muted' }, job.status)));
   }
+
+  await load();
 }
