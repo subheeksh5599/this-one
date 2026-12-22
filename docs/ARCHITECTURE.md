@@ -224,9 +224,9 @@ The dashboard, the photo links and the agent tools ask Jira for jobs as the curr
 
 ## Rovo and MCP tools
 
-`blocked-jobs` lists marked jobs whose status is in the To Do category and whose gate is closed. `job-status` answers for one job key. Both return the key, summary, status, assignee, whether the part is confirmed, why it is blocked and the last check. Neither changes anything: there is no tool that marks a part or confirms one, and the agent's prompt tells it never to offer that.
+`blocked-jobs` lists marked jobs whose status is in the To Do category and whose gate is closed. `job-status` answers for one job key. Both return the key, summary, status, assignee, whether the part is confirmed, why it is blocked and the last check. `blocked-jobs` returns at most 50 jobs and says how many it found in total. Neither changes anything: there is no tool that marks a part or confirms one, and the agent's prompt tells it never to offer that.
 
-External MCP clients are [off by default](https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-mcp/). A site or organisation admin has to turn the tools on for the installed app.
+External MCP clients are [off by default](https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-mcp/). A site or organisation admin has to turn the tools on for the installed app. No answer from Rovo or an MCP client has been checked yet.
 
 ## Build
 
