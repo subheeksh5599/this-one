@@ -1,8 +1,20 @@
 # Judge guide
 
-You can follow this alone. You mark a part on a Jira job, check the wrong part, check the right one, and then start the job.
+You can follow this alone, on a computer, with the sample photos in this repository. You mark a valve on a Jira job, check the wrong valve, check the right one, and then start the job. A [phone route](#try-it-with-a-phone) follows.
 
-Status: the app is deployed to a Forge development environment and installed on one demo site. The panel, the start gate on a real transition, the near miss comment, the Rovo agent, the MCP tools and a real phone camera have **not yet been tested**. The steps below come from the code. Where the screen depends on Jira itself, the wording may differ.
+**What has been seen working in Jira:** the panel opens, the camera opens on a phone, and a mark saves there. The other steps come from the code and from Atlassian's documentation:
+
+| Step | Status in Jira |
+|---|---|
+| 1. Install the app | Installed on one site by its developer. Installing from another account is unproven. |
+| 2 and 5. Add the start gate and see it refuse | Unproven |
+| 3 and 4. Open the panel and save a mark | Seen working |
+| 6 and 7. Check with the sample photos | Unproven inside Jira. The engine gives these answers when run on the same files outside Jira. |
+| 6. Near miss comment | Unproven |
+| 8. Start the job | Unproven |
+| 9. Dashboard | Unproven |
+| 10. Rovo and MCP | Unproven |
+| Phone route, correct live match | Unproven |
 
 - [What you need](#what-you-need)
 - [1. Install the app](#1-install-the-app)
@@ -15,6 +27,7 @@ Status: the app is deployed to a Forge development environment and installed on 
 - [8. Start the job](#8-start-the-job)
 - [9. Open the dashboard](#9-open-the-dashboard)
 - [10. Ask Rovo](#10-ask-rovo)
+- [Try it with a phone](#try-it-with-a-phone)
 - [If something is off](#if-something-is-off)
 
 ## What you need
