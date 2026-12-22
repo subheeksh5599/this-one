@@ -36,18 +36,18 @@ at the wrong one, and how far the engine's position is from the true one. It fai
 is called wrong, the wrong valve is called a match, or the other place is accepted. "Unsure" does not
 fail, but it is listed.
 
-Measured with engine commit `4d55f87`:
+Measured with the engine in app version 3.6.0:
 
 | Photo | Aim at the right valve | Aim at the wrong valve | Position error |
 | --- | --- | --- | --- |
-| `check-low.jpg` | match | wrong, go left | 3.9 px |
-| `check-dim.jpg` | match | wrong, go left | 1.8 px |
-| `check-left.jpg` | unsure (`changed`) | unsure (`changed`) | 7.2 px |
-| `check-side.jpg` | unsure (`twin`) | unsure (`twin`) | 326.5 px |
+| `check-dim.jpg` | match | wrong, go left | 1.7 px |
+| `check-low.jpg` | match | wrong, go left | 11.3 px |
+| `check-left.jpg` | unsure (`changed`) | unsure (`changed`) | 10.5 px |
+| `check-side.jpg` | unsure (`changed`) | unsure (`changed`) | 23.1 px |
 | `other-place.jpg` | unsure (`different-place`) | | |
 
-To see wrong and then match, use `check-low.jpg` or `check-dim.jpg`. In `check-side.jpg` the nearby
-matches point at the other valve. The engine refuses because things farther away disagree.
+To see wrong and then match, use `check-dim.jpg`. `check-low.jpg` also works, but it is refused if the
+circle on `mark.jpg` is a little off the hub. `check-left.jpg` and `check-side.jpg` are harder views.
 
 ## Make them again
 
