@@ -1,7 +1,7 @@
 import { router } from '@forge/bridge';
 import { place } from '../engine/rules.js';
 import { call, photos } from './api.js';
-import { arrange, headline, mostUrgent, unclear } from './dashboard-jobs.js';
+import { arrange, headline, mostUrgent, nearMisses, unclear } from './dashboard-jobs.js';
 import { h, when } from './dom.js';
 import { MARKER, RIGHT, paint } from './photo.js';
 
@@ -19,6 +19,7 @@ export async function dashboardView(root) {
   let jobs = [];
   let filter = 'all';
   let chosen;
+  let seen; // a near miss opened from the list, instead of the last check
   let closed = false; // on a phone, tapping the open job closes it
   let loaded = '';
   let busy = false;
@@ -91,6 +92,7 @@ export async function dashboardView(root) {
     onclick: () => {
       closed = on && phone.matches && !closed;
       chosen = job.id;
+      seen = undefined;
       draw();
       body.querySelector('[aria-current]').scrollIntoView({ block: 'nearest' }); // a longer panel above may have closed
     },
@@ -101,21 +103,32 @@ export async function dashboardView(root) {
 
   function detail(job) {
     const { mark, last } = job;
-    const main = last
-      ? photo(last.photo, `Photo from the check. ${last.found ? 'A ring shows the marked part and a cross' : 'A cross'} shows where the worker pointed.`, {
-        spot: last.found ?? undefined, spotColor: last.verdict === 'match' ? RIGHT : MARKER, aim: last.aim,
-      }, `Last check, ${when(last.at)}. ${last.found ? 'Ring: the marked part. ' : ''}Cross: where the worker pointed.`)
+    const missed = nearMisses(job);
+    const old = missed.find((c) => c.id === seen && c.id !== last?.id);
+    const shown = old ?? last;
+    const main = shown
+      ? photo(shown.photo, `Photo from the check. ${shown.found ? 'A ring shows the marked part and a cross' : 'A cross'} shows where the worker pointed.`, {
+        spot: shown.found ?? undefined, spotColor: shown.verdict === 'match' ? RIGHT : MARKER, aim: shown.aim,
+      }, `${old ? 'Earlier check' : 'Last check'}, ${when(shown.at)}. ${shown.found ? 'Ring: the marked part. ' : ''}Cross: where the worker pointed.`)
       : photo(mark.photo, 'The marked photo. A ring shows the part.', { spot: mark.spot }, `Marked ${when(mark.at)}`);
+    const show = (id) => { seen = id; draw(); body.querySelector('.photos').scrollIntoView({ block: 'nearest' }); };
     const [label, explain] = GROUPS[job.group];
     return h('section', { class: closed ? 'detail closed' : 'detail', 'aria-labelledby': 'detail-title' },
       h('h2', { id: 'detail-title' }, `${job.key} ${job.summary}`),
       h('div', { class: `verdict ${job.group}` }, h('strong', {}, label), h('span', {}, explain(job)),
         job.stage === 'indeterminate' && !job.confirmed && h('span', {}, `Work has already started. Jira shows this job as ${job.status}.`)),
       h('div', { class: 'photos' }, main,
-        last && h('div', { class: 'small' }, photo(mark.photo, 'The marked photo. A ring shows the part.', { spot: mark.spot }, 'Marked photo'))),
+        shown && h('div', { class: 'small' }, photo(mark.photo, 'The marked photo. A ring shows the part.', { spot: mark.spot }, 'Marked photo now'))),
       mark.note && h('p', {}, `Note on the mark: ${mark.note}`),
       h('div', { class: 'actions' }, h('button', { type: 'button', class: 'primary', 'data-key': 'open', onclick: () => router.open(`/browse/${job.key}`) }, `Open ${job.key}`),
-        h('span', { class: 'muted' }, job.status)));
+        h('span', { class: 'muted' }, job.status)),
+      missed.length > 0 && h('div', { class: 'misses' }, h('h3', {}, 'Near misses'),
+        h('ul', { role: 'list' }, missed.map((c) => h('li', {}, h('button', {
+          type: 'button', 'data-key': `miss-${c.id}`, 'aria-pressed': String(c.id === shown?.id), onclick: () => show(c.id),
+        }, h('span', {}, when(c.at)), h('span', {}, `Marked part was ${place(c.direction)}`,
+          c.markId !== mark.id && ', on an earlier mark', !c.known && ' (older check, may be a repeat)'))))),
+        old && h('button', { type: 'button', 'data-key': 'back', onclick: () => show(undefined) }, last ? 'Show the last check' : 'Show the marked photo'),
+        job.checks.length >= 20 && h('p', {}, 'Only the last 20 checks on a job are kept.')));
   }
 
   /** One stored photo with its markings. Each loads alone, so one that fails does not hide the other. */
