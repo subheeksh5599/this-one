@@ -100,8 +100,8 @@ The panel opens on **Mark the right part**.
 
 ## 4. Mark the right part
 
-1. Select **Choose a photo** and pick photo A, or select **Use camera** and then **Take photo**.
-2. Drag from the middle of one object outwards. Keep the circle tight, because anything inside it will count as the right part.
+1. Select **Choose a photo** and pick `mark.jpg`.
+2. Click the hub in the middle of the **left** red wheel. A circle appears around it. Click again if it is off centre.
 3. Add a note if you like, then select **Save mark**.
 
 The panel should say **This job cannot start yet**, with "Check the part with your phone before starting this job."
