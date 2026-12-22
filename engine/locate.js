@@ -6,6 +6,7 @@
 //
 // Every step can refuse. A refusal is a normal answer: "I can't tell from here."
 
+import { shift } from './lock.js';
 import { LIMITS } from './rules.js';
 
 export { LIMITS };
@@ -173,6 +174,13 @@ function lookAlike(cv, a, b, m, spot) {
   }
   [toA, toB, cutA, cutB, score, mean, spread].forEach((x) => x.delete());
   return likeness;
+}
+
+/** Carries any point from one frame into the next, with how far the scene typically moved. */
+export function follow(cv, older, newer, point) {
+  const pairs = pair(cv, older, newer);
+  const there = carry(cv, pairs, point);
+  return there ? { point: { x: there.x, y: there.y }, moved: shift(pairs) } : null;
 }
 
 /**
