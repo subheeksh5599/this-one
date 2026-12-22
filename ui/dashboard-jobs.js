@@ -56,3 +56,6 @@ export function headline(jobs) {
  */
 export const nearMisses = (job) =>
   job.checks.filter((c) => c.verdict === 'wrong' && c.nearMiss !== false).map((c) => ({ ...c, known: c.nearMiss === true }));
+
+/** The job to look at before any other, when a check has actually gone wrong. */
+export const mostUrgent = (jobs) => (['wrong', 'unsure'].includes(jobs[0]?.group) ? jobs[0].id : null);

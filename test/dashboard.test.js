@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ADVICE } from '../engine/rules.js';
-import { arrange, headline, nearMisses, sort, unclear } from '../ui/dashboard-jobs.js';
+import { arrange, headline, mostUrgent, nearMisses, sort, unclear } from '../ui/dashboard-jobs.js';
 
 const at = (minute) => new Date(Date.UTC(2026, 0, 1, 12, minute)).toISOString();
 let n = 0;
@@ -77,4 +77,10 @@ test('near misses are the ones the server marked, and unmarked older ones are ke
     check('unsure', 6, { nearMiss: false }), check('wrong', 1, { id: 'before', markId: 'old' }),
   ]));
   assert.deepEqual(list.map((c) => [c.id, c.known]), [['yes', true], ['before', false]]);
+});
+
+test('only a check that went wrong makes a job the one to look at first', () => {
+  assert.equal(mostUrgent(arrange([job('waiting'), job('unsure', [check('unsure', 1)])])), 'unsure');
+  assert.equal(mostUrgent(arrange([job('waiting')])), null);
+  assert.equal(mostUrgent([]), null);
 });

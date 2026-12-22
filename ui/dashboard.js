@@ -1,7 +1,7 @@
 import { router } from '@forge/bridge';
 import { place } from '../engine/rules.js';
 import { call, photos } from './api.js';
-import { arrange, headline, unclear } from './dashboard-jobs.js';
+import { arrange, headline, mostUrgent, unclear } from './dashboard-jobs.js';
 import { h, when } from './dom.js';
 import { MARKER, RIGHT, paint } from './photo.js';
 
@@ -96,8 +96,8 @@ export async function dashboardView(root) {
     },
   },
   h('span', { class: `dot ${job.group}` }),
-  h('span', { class: 'what' }, h('strong', {}, job.summary), h('span', {}, `${job.key} · ${job.assignee ?? 'Unassigned'}`)),
-  h('span', { class: 'state' }, GROUPS[job.group][0]));
+  h('span', { class: 'what' }, job.id === mostUrgent(jobs) && h('span', { class: 'first' }, 'Look at this first'), h('strong', {}, job.summary), h('span', {}, `${job.key} · ${job.assignee ?? 'Unassigned'}`)),
+  h('span', { class: 'state' }, h('span', {}, GROUPS[job.group][0]), h('span', {}, when(job.last?.at ?? job.mark.at))));
 
   function detail(job) {
     const { mark, last } = job;

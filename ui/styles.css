@@ -103,14 +103,16 @@ input[type='text'] {
 .jobs li { display: contents; }
 .row {
   width: 100%; min-height: 64px; padding: 12px; text-align: left; grid-column: 1;
-  border: 0; border-bottom: 1px solid var(--line); border-radius: 0; display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; gap: 12px;
+  border: 0; border-bottom: 1px solid var(--line); border-radius: 0; display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; gap: 12px; align-items: start;
 }
 .row:active { transform: none; }
 .row[aria-current] { background: var(--raised); }
 .what { display: grid; }
 .what strong { font-weight: 500; overflow-wrap: anywhere; }
 .what span, .state { color: var(--soft); font-size: 13px; font-weight: 400; }
-.dot { width: 8px; height: 8px; border-radius: 50%; border: 2px solid var(--edge); }
+.what .first { color: var(--text); font-weight: 600; }
+.state { display: grid; justify-items: end; font-variant-numeric: tabular-nums; }
+.dot { width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; border: 2px solid var(--edge); }
 .dot.wrong { background: var(--wrong); border-color: var(--wrong); }
 .dot.unsure { background: var(--edge); }
 .dot.ready { background: var(--right); border-color: var(--right); }
