@@ -30,18 +30,21 @@ newest check on the current mark is a match  →  the job may start
 
 ## Live status
 
-The app is deployed to a Forge development environment and installed on one demo site. Several parts have not been tried on a real job yet.
+**This is a development build.** Three things have been seen working in Jira: the panel opens on a job, the camera opens on a phone, and a mark saves there. A correct live match on a phone in Jira has **not** been seen yet. Neither has the start gate on a real transition, the near miss comment, the dashboard inside Jira, or an answer from Rovo or an MCP client.
 
 | Part | Status | Evidence |
 |---|---|---|
 | Decision rules, live lock and start gate logic | Tested with a fake store and made-up numbers | `npm test`, 31 tests |
-| Photo matching | Measured on one public photo set | [`bench/results/latest.json`](bench/results/latest.json) |
+| Photo matching | Measured on two public photo sets | [`bench/results/latest.json`](bench/results/latest.json) |
 | Setup up to `npm run build` | Run from a fresh clone | [Run it yourself](#run-it-yourself) |
-| Panel opened inside a Jira job | Not yet tested | None |
-| Validator on a real transition | Not yet tested | None |
-| Near miss comment on a real job | Not yet tested | None |
-| Rovo agent and MCP tools | Not yet tested | None |
-| Real phone camera | Not yet tested | None |
+| Panel opens inside a Jira job | Seen working | Checked by hand |
+| Camera opens on a phone in Jira | Seen working | Checked by hand |
+| A mark saves on a phone in Jira | Seen working | Checked by hand |
+| Correct live match on a phone in Jira | Not yet proven | None |
+| Start gate on a real transition | Not yet proven | None |
+| Near miss comment on a real job | Not yet proven | None |
+| Dashboard inside Jira | Not yet proven | None |
+| Rovo agent and MCP answers | Not yet proven | None |
 
 ## Table of contents
 
