@@ -3,6 +3,7 @@ import api, { route } from '@forge/api';
 import { WhereConditions, kvs } from '@forge/kvs';
 import fos from '@forge/object-store';
 import Resolver from '@forge/resolver';
+import { place } from '../engine/rules.js';
 import { Refused, createService } from './service.js';
 
 const service = createService({ store: kvs, newId: randomUUID });
@@ -62,7 +63,7 @@ const jobState = async (issueId) => ({ ...(await service.read(issueId)), gate: a
 async function logNearMiss(issueId, check) {
   try {
     if (!(await service.isNewNearMiss(issueId, check))) return false;
-    const text = `Near miss: a check pointed at the wrong part. The right part was ${check.direction} from there. The job stays blocked until the right part is checked.`;
+    const text = `Near miss: a check pointed at the wrong part. The marked part was ${place(check.direction)}. The job stays blocked until the marked part is checked.`;
     const response = await api.asApp().requestJira(route`/rest/api/3/issue/${issueId}/comment`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

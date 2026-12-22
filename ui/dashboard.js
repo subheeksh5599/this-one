@@ -1,5 +1,5 @@
 import { router } from '@forge/bridge';
-import { ADVICE } from '../engine/rules.js';
+import { ADVICE, place } from '../engine/rules.js';
 import { call, photos } from './api.js';
 import { h, when } from './dom.js';
 import { MARKER, RIGHT, WRONG, paint } from './photo.js';
@@ -12,7 +12,7 @@ export function sort(job) {
 }
 
 const GROUPS = [
-  ['wrong', 'Wrong part', (j) => `Pointed at the wrong part. The right one was ${j.last.direction}.`],
+  ['wrong', 'Wrong part', (j) => `Pointed at the wrong part. The marked one was ${place(j.last.direction)}.`],
   ['unsure', 'Not clear', (j) => ADVICE[j.last.reason] ?? 'The photo was not clear enough.'],
   ['waiting', 'Not checked', () => 'Nobody has checked the part yet.'],
   ['ready', 'Confirmed', (j) => `Checked ${when(j.gate.at)}`],
