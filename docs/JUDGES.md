@@ -8,7 +8,7 @@ You can follow this alone, on a computer, with the sample photos built into the 
 |---|---|
 | 1. Install the app | Installed by its developer. Installing from another account is unproven. |
 | 2 to 8. Block, mark, catch the wrong part, confirm, start | Seen working |
-| 8. Approve without a match | Unproven in Jira, works in a browser test |
+| 8. Approve without a match | The form opens in Jira. Submitting it is unproven there, but works in a browser test |
 | 9. Dashboard | Seen working |
 | 10. Rovo | Seen working |
 | 10. Outside MCP client | Seen working, with one client |

@@ -12,7 +12,8 @@ Nobody has seen these work on a real site yet:
 
 - the wrong part being caught with a live phone camera in Jira
 - the app installed from another account
-- the photo check before marking, and approving a job without a match
+- the photo check before marking, which sample photos skip
+- an approval without a match being submitted. The form has been opened in Jira
 
 Teamwork Graph listed no links between two linked jobs in our test, and it refuses queries that name a kind of link. The app therefore reads links from Jira as well.
 

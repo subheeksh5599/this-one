@@ -44,7 +44,8 @@ The app is deployed to production and installed on one Jira site. The main path 
 | Live check catches the wrong part on a phone in Jira | Not yet proven | Works in a desktop browser test |
 | Start gate on a real transition | Seen working | Checked by hand on the production version, 22 December 2026: blocked, still blocked after a wrong check, then allowed |
 | Near miss comment on a real job | Seen working | Checked by hand on the production version, 22 December 2026 |
-| Photo check before marking, and approval without a match | Not yet seen in Jira | Work in a desktop browser test |
+| Approval without a match | Form opens in Jira, not yet submitted there | Works in a desktop browser test |
+| Photo check before marking | Not yet seen in Jira. Sample photos skip it | Works in a desktop browser test |
 | Dashboard inside Jira | Seen working | Checked by hand on the production version, 22 December 2026 |
 | Sample photos inside Jira | Seen working | Checked by hand on the production version, 22 December 2026: wrong part, right part and another room |
 | Warning from a nearby job, using Teamwork Graph | Seen working | Checked by hand on the production version, 22 December 2026. The graph found the other job in the space. For linked jobs, the link comes from Jira, because the graph listed none |
