@@ -159,7 +159,7 @@ export async function jobView(root) {
         markId: mark.id, photo: { key, width: photo.width, height: photo.height }, aim, found, evidence,
       });
       state = { mark: result.mark, checks: result.checks, gate: result.gate };
-      answer(photo, result.check);
+      answer(photo, result.check, result.logged);
     }));
     redraw();
     show(
@@ -169,7 +169,7 @@ export async function jobView(root) {
     );
   }
 
-  function answer(photo, check) {
+  function answer(photo, check, logged) {
     const canvas = h('canvas', { role: 'img', 'aria-label': 'Your photo with the result' });
     const text = {
       match: ['This one', 'The job can start.'],
@@ -186,6 +186,7 @@ export async function jobView(root) {
     show(
       h('div', { class: `verdict ${check.verdict}`, role: 'status' }, h('strong', {}, text[0]), h('span', {}, text[1])),
       canvas,
+      logged && h('p', {}, 'This near miss was added to the job as a comment.'),
       h('div', { class: 'actions' },
         !done && h('button', { type: 'button', class: 'primary', onclick: checkStart }, 'Check again'),
         h('button', { type: 'button', class: done ? 'primary' : '', onclick: home }, done ? 'Done' : 'Back to the job')),
