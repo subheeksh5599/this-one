@@ -155,6 +155,8 @@ It refuses most trials: 87% on `pipes` and 69% on `office`. Many of those pairs 
 
 `pipes` was used to choose the limits, so its result is optimistic. So was a third scene, `electro`, which has not been rerun with this version. `office` was not used to choose any limit. The engine's search and feature settings did change shortly before this run, without looking at `office`.
 
+The reference positions are points that ETH3D matched across the photos with COLMAP. They were not surveyed, and ETH3D [does not call them ground truth](https://www.eth3d.net/documentation). They also sit on textured spots, which are easier to match than a plain handle.
+
 This measures where the engine places a spot in single photos. It does not measure the live check, a phone camera or a person at work. [LIMITS.md](docs/LIMITS.md#what-the-benchmark-does-not-show) has the rest.
 
 ## Limitations
