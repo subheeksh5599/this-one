@@ -68,6 +68,7 @@ The app is deployed to production and installed on one Jira site. The main path 
 - [Demo](#demo)
 - [Live status](#live-status)
 - [The problem](#the-problem)
+- [Who it can help](#who-it-can-help)
 - [What it does](#what-it-does)
 - [What it is not](#what-it-is-not)
 - [How a check works](#how-a-check-works)
@@ -87,6 +88,21 @@ The app is deployed to production and installed on one Jira site. The main path 
 Say a job reads "close valve 3". The worker reaches a wall with four of the same valve, and the label is missing or painted over. A photo with a circle on it helps, but nobody checks that the worker is standing in front of the same one.
 
 This One adds that check to the Jira job, at the point where the job is about to start.
+
+## Who it can help
+
+The refinery is one example. The same mistake can happen wherever many parts look alike and the work starts from a Jira job:
+
+| Field | The part to get right |
+|---|---|
+| Electrical | Breaker, panel or cable |
+| Data centres | Server, port or power cable |
+| Factories | Motor, pump or sensor on a line of identical machines |
+| Buildings | Valve, air conditioning unit or fire damper |
+| Water and energy | Pump, meter or valve |
+| Telecom | Cabinet, antenna or fibre connection |
+
+The app is not tied to one type of equipment, because it matches what is around the part. These are places it could help, not places it has been used: it has been tested on indoor scenes, and no team in these fields has tried it yet. Rows of identical breakers or server racks may be harder, because their surroundings look alike too, so expect more refusals there.
 
 ## What it does
 
