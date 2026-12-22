@@ -187,11 +187,11 @@ npm test
 npm run build
 ```
 
-These commands were run from a fresh local clone with Node v26.12.1 and npm 11.20.0. The test run ended with:
+These commands, from `npm ci` on, were run in a fresh local clone on 22 December 2026 with Node v26.12.1 and npm 11.20.0. The test run ended with:
 
 ```
-ℹ tests 15
-ℹ pass 15
+ℹ tests 31
+ℹ pass 31
 ℹ fail 0
 ```
 
