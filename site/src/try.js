@@ -65,7 +65,9 @@ function clear() {
 }
 
 function point() {
-  svg('stage-aim', crossMarkup(aim));
+  // Drawn larger on a small screen, where the whole photo is only a few hundred pixels wide.
+  const size = Math.min(2.2, Math.max(1, 800 / (stage.clientWidth || 800)));
+  svg('stage-aim', crossMarkup(aim, size));
   $('stage-aim').classList.toggle('is-wrong', answer.dataset.verdict === 'wrong');
 }
 
