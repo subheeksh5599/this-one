@@ -18,7 +18,7 @@
 
 </div>
 
-This One is an Atlassian Forge app for Jira. A supervisor photographs the equipment and circles the part on the job. Before starting, the worker photographs the part they are about to touch. The app answers in one of three ways: this one, not this one (with a direction), or I can't tell from here.
+This One is an Atlassian Forge app for Jira. A supervisor photographs the equipment and circles the part on the job. Before starting, the worker points a phone at the part they are about to touch, or chooses a photo. The app answers in one of three ways: this one, not this one (with a direction), or I can't tell from here.
 
 Two identical valves look identical, so the app does not try to recognise the valve. It matches what is around it.
 
