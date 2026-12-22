@@ -4,7 +4,7 @@
 
 ### Shows a worker the exact part they are meant to touch before a Jira job can start.
 
-![Tests](https://img.shields.io/badge/tests-53%20passing-2ecc71)
+![Tests](https://img.shields.io/badge/tests-55%20passing-2ecc71)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
 ![Atlassian Forge](https://img.shields.io/badge/Atlassian-Forge-0052CC)
 ![OpenCV.js](https://img.shields.io/badge/OpenCV.js-in%20the%20browser-5C3EE8)
@@ -30,11 +30,11 @@ newest check on the current mark is a match  →  the job may start
 
 ## Live status
 
-The app is deployed to production and installed on one Jira site. Four things have been seen working in Jira: the panel opens on a job, the camera opens on a phone, a mark saves there, and a live check recognises the marked part. The start gate has **not** been seen on a real transition yet. Neither has the near miss comment, the dashboard inside Jira, or an answer from Rovo or an MCP client.
+The app is deployed to production and installed on one Jira site. The main path has been seen working in Jira: the job is blocked before a check, stays blocked after a wrong one, and starts once the right part is confirmed. Catching the wrong part with a **live phone camera** in Jira has not been seen yet, and neither has an answer through an outside MCP client.
 
 | Part | Status | Evidence |
 |---|---|---|
-| Decision rules, live lock, start gate and dashboard sorting | Tested with a fake store and made-up numbers | `npm test`, 53 tests |
+| Decision rules, live lock, start gate and dashboard sorting | Tested with a fake store and made-up numbers | `npm test`, 55 tests |
 | Photo matching | Measured on two public photo sets | [`bench/results/latest.json`](bench/results/latest.json) |
 | Setup up to `npm run build` | Run from a fresh clone | [Run it yourself](#run-it-yourself) |
 | Panel opens inside a Jira job | Seen working | Checked by hand |
@@ -42,12 +42,13 @@ The app is deployed to production and installed on one Jira site. Four things ha
 | A mark saves on a phone in Jira | Seen working | Checked by hand |
 | Live check recognises the marked part on a phone in Jira | Seen working | Checked by hand, one phone |
 | Live check catches the wrong part on a phone in Jira | Not yet proven | Works in a desktop browser test |
-| Start gate on a real transition | Not yet proven | None |
-| Near miss comment on a real job | Not yet proven | None |
-| Dashboard inside Jira | Not yet proven | None |
-| Sample photos inside Jira | Not yet proven | Works in a desktop browser test |
-| Warning from a connected job, using Teamwork Graph | Not yet proven | None |
-| Rovo agent and MCP answers | Not yet proven | None |
+| Start gate on a real transition | Seen working | Checked by hand on the demo site, 22 December 2026: blocked, still blocked after a wrong check, then allowed |
+| Near miss comment on a real job | Seen working | Checked by hand on the demo site, 22 December 2026 |
+| Dashboard inside Jira | Seen working | Checked by hand on the demo site, 22 December 2026 |
+| Sample photos inside Jira | Seen working | Checked by hand on the demo site, 22 December 2026 |
+| Warning from a nearby job, using Teamwork Graph | Seen working | Checked by hand on the demo site, 22 December 2026. The graph returned the jobs in the space. The link itself came from Jira, because the graph listed no links |
+| Rovo agent answers, and declines to confirm a part | Seen working | Checked by hand on the demo site, 22 December 2026 |
+| Answers through an outside MCP client | Not yet proven | None |
 
 ## Table of contents
 
@@ -195,8 +196,8 @@ npm run build
 These commands, from `npm ci` on, were run in a fresh local clone on 22 December 2026 with Node v26.12.1 and npm 11.20.0. The test run ended with:
 
 ```
-ℹ tests 53
-ℹ pass 53
+ℹ tests 55
+ℹ pass 55
 ℹ fail 0
 ```
 

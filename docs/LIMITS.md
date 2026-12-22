@@ -6,15 +6,15 @@ A match means the worker's photo and aim agreed with the marked photo under the 
 
 ## Not yet proven
 
-Seen working in Jira: the panel opens on a job, the camera opens on a phone, a mark saves there, and a live check recognises the marked part. That was one person with one phone.
+The main path has been seen working in Jira on one site, by the people who built it: marking, catching the wrong part with the sample photos, the near miss comment, the start gate blocking and then allowing a job, the dashboard, the Rovo agent and the warning from a nearby job. A live phone check has recognised the marked part, with one phone.
 
-Written, but nobody has seen it work on a real site yet:
+Nobody has seen these work on a real site yet:
 
-- the wrong part being caught on a phone in Jira
-- the workflow validator blocking and then allowing a real transition
-- the near miss comment appearing on a job
-- the dashboard inside Jira
-- the Rovo agent answering a question, or an MCP client calling the tools
+- the wrong part being caught with a live phone camera in Jira
+- an outside MCP client calling the tools
+- the app installed from another account
+
+Teamwork Graph listed no links between two linked jobs in our test, and it refuses queries that name a kind of link. The app therefore reads links from Jira as well.
 
 Poor light, glare, motion blur and dirty lenses have not been tested with a phone either.
 

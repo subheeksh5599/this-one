@@ -2,19 +2,16 @@
 
 You can follow this alone, on a computer, with the sample photos built into the app. There is nothing to download. You mark a valve on a Jira job, check the wrong valve, check the right one, and then start the job. A [phone route](#try-it-with-a-phone) follows.
 
-**What has been seen working in Jira:** the panel opens, the camera opens on a phone, a mark saves there, and a live check recognises the marked part. The other steps come from the code and from Atlassian's documentation:
+**What has been seen working in Jira,** on the developer's own site:
 
 | Step | Status in Jira |
 |---|---|
-| 1. Install the app | Installed on one site by its developer. Installing from another account is unproven. |
-| 2 and 5. Add the start gate and see it refuse | Unproven |
-| 3 and 4. Open the panel and save a mark | Seen working |
-| 6 and 7. Check with the sample photos | Unproven inside Jira. The engine gives these answers when run on the same files outside Jira. |
-| 6. Near miss comment | Unproven |
-| 8. Start the job | Unproven |
-| 9. Dashboard | Unproven |
-| 10. Rovo and MCP | Unproven |
-| 11. Warning from a connected job | Unproven |
+| 1. Install the app | Installed by its developer. Installing from another account is unproven. |
+| 2 to 8. Block, mark, catch the wrong part, confirm, start | Seen working |
+| 9. Dashboard | Seen working |
+| 10. Rovo | Seen working |
+| 10. Outside MCP client | Unproven |
+| 11. Warning from a nearby job | Seen working |
 | Phone route, right part recognised | Seen working |
 | Phone route, wrong part caught | Unproven |
 
@@ -70,7 +67,7 @@ The first block was run from a fresh clone. The Forge block was not run for this
 
 ## 2. Add the start gate
 
-The app cannot block a job until its rule, **Right part confirmed**, is on the transition that starts work. That is usually the one into In Progress. These steps were checked against Atlassian's pages on 22 December 2026, but have not been tried with this app.
+The app cannot block a job until its rule, **Right part confirmed**, is on the transition that starts work. That is usually the one into In Progress. These steps were checked against Atlassian's pages on 22 December 2026.
 
 To see which kind of space you have, select **More actions (•••)** next to its name. The details are at the bottom of the menu.
 
@@ -165,7 +162,7 @@ Atlassian describes this [on the Rovo MCP page](https://developer.atlassian.com/
 1. Create a second job and link it to the first one, where you checked the wrong valve.
 2. Open **This One** on the second job and select **Try with sample photos**.
 
-The panel should say **Mixed up before**, with the key of the first job. The app asks Teamwork Graph which jobs are connected, so a new link can take a while to appear. If the graph has no answer, the panel leaves the warning out and works as before.
+The panel should say **Mixed up before**, with the key of the first job. The app asks Teamwork Graph for connected and recent jobs in the same space, and also reads Jira's own links. Sample jobs are only compared with sample jobs. If nothing is found, the panel leaves the warning out.
 
 ## Try it with a phone
 
