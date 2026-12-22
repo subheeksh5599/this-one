@@ -12,6 +12,7 @@
 ![Stage](https://img.shields.io/badge/stage-early%20release-f59e0b)
 
 [![Demo video](https://img.shields.io/badge/demo%20video-2%20min%2044%20s-FF0000)](https://youtu.be/jWpVWSlN7c0)
+[![Try it in your browser](https://img.shields.io/badge/try%20it-in%20your%20browser-ffc400)](https://this-one-indol.vercel.app/#try)
 [![Judge guide](https://img.shields.io/badge/judge%20guide-step%20by%20step-24292f)](docs/JUDGES.md)
 [![Architecture](https://img.shields.io/badge/architecture-how%20it%20decides-24292f)](docs/ARCHITECTURE.md)
 [![Limits](https://img.shields.io/badge/limits-where%20it%20fails-24292f)](docs/LIMITS.md)
@@ -37,6 +38,8 @@ newest check on the current mark is a match  →  the job may start
 [![Watch the demo: two identical valves, one circled as This one, the other crossed out as Not this one](docs/assets/demo.jpg)](https://youtu.be/jWpVWSlN7c0)
 
 [Watch the demo on YouTube](https://youtu.be/jWpVWSlN7c0) (2 min 44 s). The Jira screens are timed captures of the production app. The valve photos are the built-in computer-made samples.
+
+**[Try the matcher in your browser](https://this-one-indol.vercel.app/#try)**, with no Jira and no sign-in. It runs the same matching code on the sample photos.
 
 ## Live status
 

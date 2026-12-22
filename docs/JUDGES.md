@@ -141,7 +141,7 @@ To see what happens when dirt or bad light keeps the app from telling, select **
 
 ## 9. Open the dashboard
 
-Open **Part checks** from the Apps menu. It lists the marked jobs you can see, from at most 500. The filters are **All**, **Wrong part**, **Not clear**, **Not checked**, **Confirmed** and **Finished**. A filter with no jobs in it is hidden. Select a job to see its last check beside the marked part.
+Open **Part checks** from the Apps menu. It lists the marked jobs you can see, from at most 500. The filters are **All**, **Wrong part**, **Not clear**, **Not checked**, **Approved**, **Confirmed** and **Finished**. A filter with no jobs in it is hidden. Select a job to see its last check beside the marked part.
 
 ## 10. Ask Rovo
 
