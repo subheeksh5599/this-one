@@ -86,20 +86,23 @@ It is not a safety system, and a match does not mean the equipment is safe to wo
 
 ## How a check works
 
-1. The browser loads the marked photo and the worker's photo, both 1280 pixels wide.
-2. OpenCV.js finds features in each and pairs the ones that agree in both directions.
-3. The pairs nearest the mark decide where the circled spot went.
-4. The same step runs backwards. If the spot does not land near where it began, the app refuses.
-5. The browser sends the position and four evidence numbers to the server.
-6. The server applies the decision rules to those numbers and records the answer. It ignores any answer the browser sends.
+1. The browser resizes the marked photo and the worker's photo so the longer side is 1280 pixels.
+2. OpenCV.js evens out shadows and harsh light, finds features in each photo and pairs the ones that choose each other.
+3. The pairs nearest the mark decide where the circled spot went. If the close surroundings are too plain, the search widens from 190 to 380 pixels.
+4. Pairs farther away must support that answer. This is what separates the right part from an identical one beside it.
+5. The first step runs backwards too. If the spot does not land near where it began, the app refuses.
+6. The browser sends the position and the evidence numbers to the server.
+7. The server applies the decision rules to those numbers and records the answer. It ignores any answer the browser sends.
+
+The live check repeats steps 1 to 5 on camera frames and saves only when there is something to record: a match the worker confirms, or one steady aim at the wrong part.
 
 | Answer | When | What the worker sees |
 |---|---|---|
-| Match | The cross is inside the circled spot | This one |
-| Wrong part | The evidence is good and the cross is outside it | Not this one, with a direction such as "up and right" |
+| Match | The evidence is good and the aim is inside the circled spot | This one |
+| Wrong part | The evidence is good and the aim is outside it | Not this one, with a direction such as "to the left" |
 | Can't tell | Any evidence rule fails | I can't tell from here, with advice on the next photo |
 
-The thresholds and the reason for each refusal are in [ARCHITECTURE.md](docs/ARCHITECTURE.md#how-a-decision-is-made).
+The limits and the reason for each refusal are in [ARCHITECTURE.md](docs/ARCHITECTURE.md#how-a-decision-is-made).
 
 ## Architecture
 
