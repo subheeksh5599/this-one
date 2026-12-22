@@ -1,4 +1,8 @@
-import { matcher } from './matcher.js';
+// Jira gives workers a stricter policy than the page and blocks what OpenCV needs. Find out now, before
+// the 10 MB download, so the page can do the work instead.
+new Function('');
+
+const { matcher } = await import('./matcher.js');
 
 // One message at a time: the engine keeps state between frames.
 let queue = Promise.resolve();
