@@ -1,0 +1,41 @@
+:root {
+  color-scheme: light;
+
+  /* Cool painted-steel greys. Yellow is only ever paint: the ring, and nothing else. */
+  --color-paper: oklch(97% 0.004 235);
+  --color-paper-2: oklch(93.5% 0.006 235);
+  --color-paper-3: oklch(88% 0.008 235);
+  --color-rule: oklch(80% 0.01 235);
+  --color-muted: oklch(50% 0.014 235);
+  --color-ink-2: oklch(38% 0.014 235);
+  --color-ink: oklch(21% 0.012 235);
+  --color-focus: oklch(21% 0.012 235);
+  --color-accent: #ffc400;
+  --color-edge: oklch(15% 0.01 235 / 0.62);
+  --color-point: oklch(98% 0.003 235);
+  --color-wrong: oklch(52% 0.2 27);
+  --color-wrong-paint: #ff5a4f;
+  --color-right: oklch(47% 0.12 152);
+  --color-right-paint: #3ddc84;
+
+  /* Overpass descends from road-sign lettering: made to be read once, at a distance. */
+  --font-display: 'Overpass Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Overpass Variable', ui-sans-serif, system-ui, sans-serif;
+  --text-sm: 0.9375rem;
+  --text-md: 1.0625rem;
+  --text-lead: clamp(1.1875rem, 0.45vw + 1.05rem, 1.5rem);
+  --text-title: clamp(1.5rem, 1vw + 1.1rem, 2rem);
+  --text-section: clamp(2.25rem, 3.4vw + 1rem, 4rem);
+  --text-display: clamp(2.75rem, 6.4vw, 6.5rem);
+
+  --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px;
+  --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --container: 1440px;
+  --gutter: clamp(16px, 4.4vw, 64px);
+  --gap-columns: clamp(16px, 2.3vw, 32px);
+  --radius: 4px;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-draw: 620ms;
+  --z-raised: 10;
+}
