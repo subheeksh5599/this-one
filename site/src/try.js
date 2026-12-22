@@ -16,11 +16,15 @@ const load = (() => {
   const images = new Map();
   return (file) => {
     if (!images.has(file)) {
-      const image = new Image();
-      image.src = `./sample/${file}`;
-      images.set(file, image.decode().then(() => image, () => {
-        images.delete(file);
-        throw new Error('The sample photo could not be loaded. Try again.');
+      // Not image.decode(): browsers can leave that waiting while the tab is in the background.
+      images.set(file, new Promise((done, fail) => {
+        const image = new Image();
+        image.onload = () => done(image);
+        image.onerror = () => {
+          images.delete(file);
+          fail(new Error('The sample photo could not be loaded. Try again.'));
+        };
+        image.src = `./sample/${file}`;
       }));
     }
     return images.get(file);
