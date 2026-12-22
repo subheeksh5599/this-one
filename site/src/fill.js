@@ -7,6 +7,26 @@ const BLOCKED = 'Check the part with your phone before starting this job.';
 
 export const WIDE = 1280; // sample photos and the engine both work at this width
 
+// Photos in the order the page offers them, starting with views of the marked wall that are easy to compare.
+// Only the order and the words are chosen here. Every answer comes from the engine.
+const VIEWS = [
+  { file: 'check-low.jpg', name: 'Lower down' },
+  { file: 'check-dim.jpg', name: 'Low light' },
+  { file: 'check-left.jpg', name: 'From the left', hint: 'A harder view, so it may not be able to tell.' },
+  { file: 'check-side.jpg', name: 'Far right', hint: 'A much harder view, so it may not be able to tell.' },
+  { file: 'other-place.jpg', name: 'Another room', hint: 'This is a different room. The circled part is not in it.' },
+];
+
+/** The scene with its photos in page order, each with a name and a hint for the harder ones. */
+export function arrange(scene) {
+  const checks = VIEWS.map((view) => {
+    const photo = scene.checks.find((c) => c.file === view.file);
+    if (!photo) throw new Error(`scene.json has no ${view.file}`);
+    return { ...photo, ...view };
+  });
+  return { ...scene, checks };
+}
+
 const image = (photo) =>
   `<image href="./sample/${photo.file}" width="${WIDE}" height="${photo.height}" preserveAspectRatio="none"/>`;
 
@@ -69,11 +89,9 @@ function pair(scene) {
   }).join('\n        ');
 }
 
-/** check-left.jpg becomes "Left", other-place.jpg becomes "Other place". */
-const name = (file) => {
-  const words = file.replace(/^check-|\.jpg$/g, '').replaceAll('-', ' ');
-  return words[0].toUpperCase() + words.slice(1);
-};
+/** One group of photo buttons. Both groups share a name, so they act as a single choice. */
+const picks = (checks, wanted) => checks.map((photo, i) => (wanted(photo)
+  ? `<label class="pick"><input type="radio" name="photo" value="${i}"${i ? '' : ' checked'}><span>${photo.name}</span></label>` : '')).join('');
 
 /** Upright crop, as if held in one hand, with the cross on the part the worker chose. */
 const checkPhoto = (photo) =>
@@ -94,8 +112,8 @@ export function fill(html, scene) {
     markBox: `0 0 ${WIDE} ${mark.height}`,
     markInside: image(mark) + ringMarkup(mark.spot),
     blocked: BLOCKED,
-    choices: checks.map((_, i) =>
-      `<label class="pick"><input type="radio" name="photo" value="${i}"${i ? '' : ' checked'}><span>${name(checks[i].file)}</span></label>`).join(''),
+    choices: picks(checks, (photo) => !photo.hint),
+    harder: picks(checks, (photo) => photo.hint),
     engineSize: scene.engineSize,
     refusals: Object.values(ADVICE).map((words) => `<li>${words}</li>`).join('\n            '),
   };

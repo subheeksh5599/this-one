@@ -60,7 +60,7 @@ function clear() {
   svg('mark-points', '');
   answer.dataset.verdict = '';
   $('verdict').textContent = 'Which one would you touch?';
-  $('detail').textContent = 'Tap a part in the photo to move the cross, then check it.';
+  $('detail').textContent = `${photo.hint ?? ''} Tap a part in the photo to move the cross, then check it.`.trim();
   $('proof').textContent = '';
 }
 

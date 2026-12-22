@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { defineConfig } from 'vite';
-import { fill } from './src/fill.js';
+import { arrange, fill } from './src/fill.js';
 
 const root = import.meta.dirname;
 // SCENE points at another folder while working on the page. The published page uses ../samples.
@@ -26,7 +26,7 @@ function jpegHeight(bytes) {
 /** Serves the shared sample photos without keeping a second copy of them in git. */
 function sample() {
   const read = () => {
-    const scene = JSON.parse(readFileSync(resolve(folder, 'scene.json'), 'utf8'));
+    const scene = arrange(JSON.parse(readFileSync(resolve(folder, 'scene.json'), 'utf8')));
     for (const photo of [scene.mark, ...scene.checks]) photo.height = jpegHeight(readFileSync(resolve(folder, photo.file)));
     return { ...scene, engineSize };
   };
