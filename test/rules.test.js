@@ -62,5 +62,6 @@ test('directions use screen coordinates', () => {
 });
 
 test('directions read as plain words', () => {
-  assert.deepEqual(['left', 'up', 'down', 'up and right'].map(place), ['to the left', 'above', 'below', 'up and to the right']);
+  assert.equal(place(undefined), '');
+  assert.deepEqual(['left', 'up', 'down', 'up and right'].map((where) => place(where)), ['to the left', 'above', 'below', 'up and to the right']);
 });

@@ -61,7 +61,7 @@ export function direction(dx, dy) {
 }
 
 /** The same direction as words that follow "the marked part is". */
-export function place(where) {
+export function place(where = '') {
   if (where === 'up') return 'above';
   if (where === 'down') return 'below';
   return where.replace(/left|right/, 'to the $&');
