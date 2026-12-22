@@ -49,3 +49,10 @@ export function headline(jobs) {
   if (!missing) return open.length === 1 ? 'The part is confirmed on the only open job' : `The part is confirmed on all ${open.length} open jobs`;
   return `${missing} of ${open.length} open ${open.length === 1 ? 'job' : 'jobs'} ${missing === 1 ? 'needs' : 'need'} a confirmed part`;
 }
+
+/**
+ * Near misses still in the job's history, newest first. The server marks each one when it is saved.
+ * Checks from before it did so have no mark: they were wrong, but may repeat one another.
+ */
+export const nearMisses = (job) =>
+  job.checks.filter((c) => c.verdict === 'wrong' && c.nearMiss !== false).map((c) => ({ ...c, known: c.nearMiss === true }));

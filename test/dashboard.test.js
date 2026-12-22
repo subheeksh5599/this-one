@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ADVICE } from '../engine/rules.js';
-import { arrange, headline, sort, unclear } from '../ui/dashboard-jobs.js';
+import { arrange, headline, nearMisses, sort, unclear } from '../ui/dashboard-jobs.js';
 
 const at = (minute) => new Date(Date.UTC(2026, 0, 1, 12, minute)).toISOString();
 let n = 0;
@@ -69,4 +69,12 @@ test('every reason for refusing has its own words for the supervisor', () => {
     assert.notEqual(unclear({ reason }), ADVICE[reason], reason);
     assert.notEqual(unclear({ reason }), unclear({}), reason);
   }
+});
+
+test('near misses are the ones the server marked, and unmarked older ones are kept as unknown', () => {
+  const list = nearMisses(job('a', [
+    check('match', 9, { nearMiss: false }), check('wrong', 8, { id: 'repeat', nearMiss: false }), check('wrong', 7, { id: 'yes', nearMiss: true }),
+    check('unsure', 6, { nearMiss: false }), check('wrong', 1, { id: 'before', markId: 'old' }),
+  ]));
+  assert.deepEqual(list.map((c) => [c.id, c.known]), [['yes', true], ['before', false]]);
 });
