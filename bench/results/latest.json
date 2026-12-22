@@ -1,0 +1,30 @@
+{
+  "measuredAt": "2026-12-22T06:12:45.839Z",
+  "limits": {
+    "votes": 12,
+    "gap": 180,
+    "drift": 8,
+    "likeness": 0.7
+  },
+  "width": 1280,
+  "scenes": {
+    "pipes": {
+      "photos": 14,
+      "trials": 1224,
+      "right": 210,
+      "close": 1,
+      "wrong": 1,
+      "refused": 1012,
+      "reasons": {
+        "too-little": 221,
+        "edge": 280,
+        "unstable": 21,
+        "different-place": 481,
+        "changed": 9
+      },
+      "medianErrorPx": 1.25,
+      "medianPairMs": 1002,
+      "medianLocateMs": 0
+    }
+  }
+}
