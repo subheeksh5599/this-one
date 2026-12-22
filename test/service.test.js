@@ -78,7 +78,8 @@ test('photos from another job and impossible positions are refused', async () =>
   await assert.rejects(check(m.id, { photo: { ...checkPhoto, key: '11/check/a' } }), Refused);
   await assert.rejects(check(m.id, { photo: { ...checkPhoto, key: '10/mark/a' } }), Refused);
   await assert.rejects(check(m.id, { aim: { x: -1, y: 5 } }), Refused);
-  assert.equal((await check(m.id, { found: { x: 5000, y: 300, r: 40 } })).verdict, 'unsure');
+  const outside = await check(m.id, { found: { x: 5000, y: 300, r: 40 } });
+  assert.deepEqual([outside.verdict, outside.reason], ['unsure', 'out-of-view']);
   await assert.rejects(
     service.setMark({ issueId: '10', accountId: 'boss', photo: markPhoto, spot: { ...spot, r: NaN } }),
     Refused,
@@ -97,16 +98,18 @@ test('repeated wrong aims count as one near miss until two minutes pass', async 
   const mark = await service.setMark({ issueId: '10', accountId: 'boss', photo: markPhoto, spot });
   const aimAt = async (x, seconds) => {
     clock += seconds * 1000;
-    const check = await service.addCheck({
+    const { nearMiss } = await service.addCheck({
       issueId: '10', accountId: 'worker', markId: mark.id, photo: checkPhoto,
       aim: { x, y: 300 }, found: { x: 500, y: 300, r: 40 }, evidence: good,
     });
-    return service.isNewNearMiss('10', check);
+    return nearMiss;
   };
   assert.equal(await aimAt(500, 0), false);
   assert.equal(await aimAt(900, 10), true);
   assert.equal(await aimAt(900, 30), false);
   assert.equal(await aimAt(900, 121), true);
+  // Wrong aims every 100 seconds must not keep pushing the quiet period back.
+  assert.deepEqual([await aimAt(900, 100), await aimAt(900, 100), await aimAt(900, 100)], [false, true, false]);
 });
 
 test('history is capped and newest first', async () => {

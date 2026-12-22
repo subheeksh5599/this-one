@@ -3,7 +3,7 @@
 // The mark and the checks live under separate keys. A confirmation names the mark it was made
 // against, so replacing the mark cancels it even if both are saved at the same moment.
 
-import { ADVICE, SIDE, judge } from '../engine/rules.js';
+import { ADVICE, SIDE, doubt, judge } from '../engine/rules.js';
 
 const HISTORY = 20;
 const QUIET_MS = 2 * 60 * 1000; // repeat wrong aims inside this window are one near miss
@@ -23,6 +23,10 @@ function photoFor(issueId, photo, kind) {
   if (!ok) throw new Refused('That photo does not belong to this job.');
   return { key: photo.key, width: photo.width, height: photo.height };
 }
+
+/** Counts from the last near miss that was logged, so steady repeats cannot hide later ones. */
+const recentNearMiss = (checks, markId, at) =>
+  checks.some((c) => c.nearMiss && c.markId === markId && Date.parse(at) - Date.parse(c.at) < QUIET_MS);
 
 export function createService({ store, now = () => new Date().toISOString(), newId }) {
   const markKey = (id) => `mark:${id}`;
@@ -58,8 +62,10 @@ export function createService({ store, now = () => new Date().toISOString(), new
       if (mark.id !== markId) throw new Refused('The mark changed while you were checking. Check again.');
       const saved = photoFor(issueId, photo, 'check');
       if (!inside(aim, saved)) throw new Refused('Point at the part you are about to touch.');
-      // A location outside the photo cannot be pointed at, so it counts as not found.
+      // A location outside the photo cannot be pointed at, so it is never a match or a wrong aim.
       const answer = judge({ found: inside(found, saved) ? found : null, aim, evidence });
+      if (found && !inside(found, saved) && !doubt(evidence)) answer.reason = 'out-of-view';
+      const at = now();
       const check = {
         id: newId(),
         markId,
@@ -67,24 +73,15 @@ export function createService({ store, now = () => new Date().toISOString(), new
         aim: { x: aim.x, y: aim.y },
         found: answer.verdict === 'unsure' ? null : { x: found.x, y: found.y, r: found.r },
         ...answer,
+        nearMiss: answer.verdict === 'wrong' && !recentNearMiss(checks, markId, at),
         by: accountId,
-        at: now(),
+        at,
       };
       await store.set(checksKey(issueId), [check, ...checks].slice(0, HISTORY));
       return check;
     },
 
     read,
-
-    /** True when this wrong aim should be written on the job, false when it repeats a recent one. */
-    async isNewNearMiss(issueId, check) {
-      if (check.verdict !== 'wrong') return false;
-      const { checks } = await read(issueId);
-      return !checks.some((c) => {
-        const gap = Date.parse(check.at) - Date.parse(c.at);
-        return c.id !== check.id && c.markId === check.markId && c.verdict === 'wrong' && gap >= 0 && gap < QUIET_MS;
-      });
-    },
 
     /** The newest check decides, so aiming at the wrong part later locks the job again. */
     async gate(issueId) {
