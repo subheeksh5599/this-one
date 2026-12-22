@@ -249,7 +249,7 @@ this-one/
 | Plain JavaScript | Screens and functions, with no UI framework |
 | esbuild | Bundling the screens |
 | Node's test runner | Tests |
-| sharp | Reading photos in the benchmark |
+| sharp | Reading photos in the benchmark and the sample check |
 
 ## Documentation
 
@@ -258,6 +258,7 @@ this-one/
 | [Judge guide](docs/JUDGES.md) | Install it, then see a wrong check, a right check and a started job |
 | [Architecture](docs/ARCHITECTURE.md) | Data flow, storage, permissions and how a decision is made |
 | [Limits](docs/LIMITS.md) | Where it fails and what the server can trust |
+| [Sample photos](samples/README.md) | What each sample shows and how it was made |
 
 ## License
 
