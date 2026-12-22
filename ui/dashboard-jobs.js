@@ -57,5 +57,49 @@ export function headline(jobs) {
 export const nearMisses = (job) =>
   job.checks.filter((c) => c.verdict === 'wrong' && c.nearMiss !== false).map((c) => ({ ...c, known: c.nearMiss === true }));
 
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+/** Near misses over a set of jobs, and the job with the most. A tie goes to the more urgent job. */
+function countMisses(jobs) {
+  const counted = jobs.map((job) => ({ job, times: nearMisses(job).length })).filter((c) => c.times);
+  const top = counted.reduce((most, c) => (c.times > (most?.times ?? 0) ? c : most), null);
+  return { total: counted.reduce((sum, c) => sum + c.times, 0), jobs: counted.length, top };
+}
+
+/** One line on near misses, or null if there are none. Practice with sample photos is counted apart from real work. */
+export function missLine(jobs) {
+  const real = countMisses(jobs.filter((j) => !j.mark.sample));
+  const sample = countMisses(jobs.filter((j) => j.mark.sample));
+  const say = (c) => `${plural(c.total, 'near miss', 'near misses')} on ${plural(c.jobs, 'job', 'jobs')}`;
+  const most = (c) => (c.jobs > 1 && c.top.times > 1 ? `, most on ${c.top.job.key} (${c.top.times})` : '');
+  if (!real.total && !sample.total) return null;
+  if (!real.total) return `${say(sample)} with sample photos${most(sample)}`;
+  return `${say(real)}${most(real)}${sample.total ? `. ${sample.total} more with sample photos` : ''}`;
+}
+
+const RESULT = { wrong: 'Wrong part', unsure: 'Not clear', match: 'Right part' };
+const COLUMNS = [
+  ['Job', (j) => j.key],
+  ['Summary', (j) => j.summary],
+  ['Assignee', (j) => j.assignee ?? 'Unassigned'],
+  ['Jira status', (j) => j.status],
+  ['Part confirmed', (j) => (j.confirmed ? 'Yes' : 'No')],
+  ['Last check', (j) => RESULT[j.last?.verdict] ?? 'Not checked'],
+  ['Last check time (UTC)', (j) => j.last?.at ?? ''],
+  ['Near misses kept', (j) => nearMisses(j).length],
+  ['Last near miss (UTC)', (j) => nearMisses(j)[0]?.at ?? ''],
+  ['Sample photos', (j) => (j.mark.sample ? 'Yes' : 'No')],
+];
+
+/** Quotes a cell. A leading = + - or @ would run as a formula in a spreadsheet, so it is made plain text. */
+function cell(value) {
+  const text = String(value);
+  return `"${(/^\s*[=+\-@]/.test(text) ? `'${text}` : text).replaceAll('"', '""')}"`;
+}
+
+/** Every listed job as a spreadsheet file, one row each. The first character tells Excel the text is UTF-8. */
+export const toCsv = (jobs) =>
+  `\uFEFF${[COLUMNS.map(([name]) => name), ...jobs.map((j) => COLUMNS.map(([, read]) => read(j)))].map((row) => row.map(cell).join(',')).join('\r\n')}\r\n`;
+
 /** The job to look at before any other, when a check has actually gone wrong. */
 export const mostUrgent = (jobs) => (['wrong', 'unsure'].includes(jobs[0]?.group) ? jobs[0].id : null);

@@ -89,6 +89,9 @@ input[type='text'] {
 .board header { display: flex; justify-content: space-between; align-items: start; gap: 16px; }
 .board h1 { font-size: 28px; line-height: 32px; }
 .board header p { margin-top: 4px; }
+.board .miss-line { color: var(--text); font-weight: 500; }
+.export { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+.export p { flex: 1 1 280px; font-size: 13px; }
 .board .refresh { min-width: 112px; }
 .refresh[aria-disabled] { opacity: 0.6; cursor: default; }
 .body { display: grid; gap: 20px; }
@@ -111,6 +114,7 @@ input[type='text'] {
 .what strong { font-weight: 500; overflow-wrap: anywhere; }
 .what span, .state { color: var(--soft); font-size: 13px; font-weight: 400; }
 .what .first { color: var(--text); font-weight: 600; }
+.what .tag { justify-self: start; margin-block: 2px; padding: 0 6px; border: 1px solid var(--edge); border-radius: 4px; font-size: 12px; line-height: 18px; }
 .state { display: grid; justify-items: end; font-variant-numeric: tabular-nums; }
 .dot { width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; border: 2px solid var(--edge); }
 .dot.wrong { background: var(--wrong); border-color: var(--wrong); }

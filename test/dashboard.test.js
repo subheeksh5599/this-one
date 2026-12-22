@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ADVICE } from '../engine/rules.js';
-import { arrange, headline, mostUrgent, nearMisses, sort, unclear } from '../ui/dashboard-jobs.js';
+import { arrange, headline, missLine, mostUrgent, nearMisses, sort, toCsv, unclear } from '../ui/dashboard-jobs.js';
 
 const at = (minute) => new Date(Date.UTC(2026, 0, 1, 12, minute)).toISOString();
 let n = 0;
@@ -83,4 +83,29 @@ test('only a check that went wrong makes a job the one to look at first', () => 
   assert.equal(mostUrgent(arrange([job('waiting'), job('unsure', [check('unsure', 1)])])), 'unsure');
   assert.equal(mostUrgent(arrange([job('waiting')])), null);
   assert.equal(mostUrgent([]), null);
+});
+
+const miss = (minute) => check('wrong', minute, { nearMiss: true });
+const named = (key, checks, extra = {}) => job(key, checks, { key, summary: `Job ${key}`, assignee: null, ...extra });
+const practice = { mark: { id: 'm1', at: at(0), sample: true } };
+
+test('the near miss line names the worst job and keeps sample photos apart', () => {
+  const real = [named('A-1', [miss(5)]), named('A-2', [miss(9), miss(3)])];
+  assert.equal(missLine(arrange([named('A-0', [check('match', 1)])])), null);
+  assert.equal(missLine(arrange([real[0]])), '1 near miss on 1 job');
+  assert.equal(missLine(arrange(real)), '3 near misses on 2 jobs, most on A-2 (2)');
+  assert.equal(missLine(arrange([named('S-1', [miss(4)], practice)])), '1 near miss on 1 job with sample photos');
+  assert.equal(missLine(arrange([...real, named('S-1', [miss(4)], practice)])), '3 near misses on 2 jobs, most on A-2 (2). 1 more with sample photos');
+});
+
+test('the log has one row per job, with quotes escaped and formulas made harmless', () => {
+  const text = toCsv(arrange([
+    named('A-1', [check('match', 9), miss(5)], { summary: 'Close "left", valve' }),
+    named('S-1', [], { summary: '=HYPERLINK("x")', assignee: '@sam', ...practice }),
+  ]));
+  const [head, waiting, ready, end] = text.split('\r\n');
+  assert.ok(head.startsWith('\uFEFF"Job","Summary"'));
+  assert.equal(waiting, `"S-1","'=HYPERLINK(""x"")","'@sam","To Do","No","Not checked","","0","","Yes"`);
+  assert.equal(ready, `"A-1","Close ""left"", valve","Unassigned","To Do","Yes","Right part","${at(9)}","1","${at(5)}","No"`);
+  assert.equal(end, '');
 });

@@ -1,7 +1,7 @@
 import { router } from '@forge/bridge';
 import { place } from '../engine/rules.js';
 import { call, photos } from './api.js';
-import { arrange, headline, mostUrgent, nearMisses, unclear } from './dashboard-jobs.js';
+import { arrange, headline, missLine, mostUrgent, nearMisses, toCsv, unclear } from './dashboard-jobs.js';
 import { h, when } from './dom.js';
 import { MARKER, RIGHT, paint } from './photo.js';
 
@@ -29,10 +29,11 @@ export async function dashboardView(root) {
 
   // The header stays in place, so focus and the spoken status survive every redraw.
   const title = h('h1', {}, 'Part checks');
+  const misses = h('p', { class: 'miss-line', hidden: true });
   const status = h('p', { role: 'status' });
   const refresh = h('button', { type: 'button', class: 'refresh', onclick: load }, 'Refresh');
   const body = h('div', { class: 'body' });
-  root.replaceChildren(h('div', { class: 'board' }, h('header', {}, h('div', {}, title, status), refresh), body));
+  root.replaceChildren(h('div', { class: 'board' }, h('header', {}, h('div', {}, title, misses, status), refresh), body));
 
   async function load() {
     if (busy) return;
@@ -60,6 +61,8 @@ export async function dashboardView(root) {
   function draw() {
     const focused = document.activeElement?.dataset.key;
     title.textContent = jobs.length ? headline(jobs) : 'Part checks';
+    misses.textContent = missLine(jobs) ?? '';
+    misses.hidden = !misses.textContent;
     body.replaceChildren(...(jobs.length ? board() : [empty()]));
     if (!focused || refresh === document.activeElement) return;
     const same = body.querySelector(`[data-key="${CSS.escape(focused)}"]`); // gone if that button no longer applies
@@ -81,7 +84,16 @@ export async function dashboardView(root) {
         h('button', { type: 'button', 'data-key': `filter-${key}`, 'aria-pressed': String(filter === key), onclick: () => { filter = key; closed = false; draw(); } },
           label, ' ', h('span', { class: 'count' }, String(number))))),
       jobList(list, job),
+      h('div', { class: 'export' }, h('button', { type: 'button', 'data-key': 'export', onclick: download }, 'Download check log (CSV)'),
+        h('p', {}, `One row for every marked job, whichever filter is on. Each job keeps its last 20 checks, so older near misses are not counted.`)),
     ];
+  }
+
+  /** Built here from the jobs already on screen, so nothing new is read or sent. */
+  function download() {
+    const url = URL.createObjectURL(new Blob([toCsv(jobs)], { type: 'text/csv;charset=utf-8' }));
+    h('a', { href: url, download: `part-checks-${new Date().toISOString().slice(0, 10)}.csv` }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 10000); // some browsers read the file after the click returns
   }
 
   /** The details sit right after their row, so tabbing and phone layout follow. Wide screens place them beside the list. */
@@ -103,7 +115,7 @@ export async function dashboardView(root) {
     },
   },
   h('span', { class: `dot ${job.group}` }),
-  h('span', { class: 'what' }, job.id === mostUrgent(jobs) && h('span', { class: 'first' }, 'Look at this first'), h('strong', {}, job.summary), h('span', {}, `${job.key} · ${job.assignee ?? 'Unassigned'}`)),
+  h('span', { class: 'what' }, job.id === mostUrgent(jobs) && h('span', { class: 'first' }, 'Look at this first'), h('strong', {}, job.summary), job.mark.sample && h('span', { class: 'tag' }, 'Sample photos'), h('span', {}, `${job.key} · ${job.assignee ?? 'Unassigned'}`)),
   h('span', { class: 'state' }, h('span', {}, GROUPS[job.group][0]), h('span', {}, when(job.last?.at ?? job.mark.at))));
 
   function detail(job) {
@@ -124,6 +136,7 @@ export async function dashboardView(root) {
         job.stage === 'indeterminate' && !job.confirmed && h('span', {}, `Work has already started. Jira shows this job as ${job.status}.`)),
       h('div', { class: 'photos' }, main,
         shown && h('div', { class: 'small' }, photo(mark.photo, 'The marked photo. A ring shows the part.', { spot: mark.spot }, 'Marked photo now'))),
+      mark.sample && h('p', {}, 'This job uses the built-in sample photos, not real equipment.'),
       mark.note && h('p', {}, `Note on the mark: ${mark.note}`),
       h('div', { class: 'actions' }, h('button', { type: 'button', class: 'primary', 'data-key': 'open', onclick: () => router.open(`/browse/${job.key}`) }, `Open ${job.key}`),
         h('span', { class: 'muted' }, job.status)),
