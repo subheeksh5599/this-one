@@ -126,16 +126,32 @@ If the worker or a comparison fails, or a live check is still looking after 12 s
 
 `engine/locate.js` never tries to recognise the part. It asks where the marked spot went between two photos.
 
-1. Find visual features in both photos with two detectors, ORB and AKAZE.
-2. Pair features that choose each other in both directions.
-3. Take up to 30 pairs nearest the mark, all within 190 pixels of it. With fewer than 6, stop.
-4. Fit one affine movement to them with RANSAC. At least 6 pairs, and 30% of those used, must agree.
-5. Reject movements a camera could not plausibly make: mirrored, stretched more than 3 to 1, or scaled below a quarter or above four times.
-6. Move the mark's centre with that fit. This is the position in the worker's photo.
-7. Do the same from the worker's photo back to the marked one and measure how far the spot lands from where it began.
-8. Compare a small close-up of the spot in both photos.
+1. Even out shadows and harsh light in small tiles of both photos (local contrast correction).
+2. Find visual features with two detectors, ORB and AKAZE. Keep at most 3000 from each.
+3. Pair features that choose each other in both directions.
+4. Take up to 30 pairs nearest the mark, all within 190 pixels of it. With fewer than 6, this ring gives no answer.
+5. Fit one affine movement to them with RANSAC. At least 6 pairs, and 30% of those used, must agree.
+6. Reject movements a camera could not plausibly make: mirrored, stretched more than 3 to 1, or scaled below a quarter or above four times.
+7. If fewer than 8 pairs agree, or they leave a gap wider than 220 degrees, try again with up to 90 pairs within 380 pixels.
+8. Move the mark's centre with that fit. This is the position in the worker's photo.
+9. Look at the pairs beyond that ring, up to 700 pixels from the mark. Count how many landed where the fit says they should. The allowance grows with distance, because the scene is not flat.
+10. Carry the position back to the marked photo and measure how far it lands from where it began.
+11. Compare a small close-up of the spot in both photos.
 
-The output is a position and the four numbers the rules use: `votes`, `gap`, `drift` and `likeness`. It also reports `matches`, the total number of pairs, which no rule reads.
+Step 9 is there for identical neighbours. Two matching doors with matching signs also have matching close surroundings. Things farther away tell them apart.
+
+The output is a position and the six numbers the rules use:
+
+| Number | Meaning |
+|---|---|
+| `votes` | Nearby pairs that agree on the movement |
+| `gap` | Widest empty angle around the mark, in degrees |
+| `drift` | Pixels between the start and the end of the trip there and back |
+| `likeness` | How alike the two close-ups are, where 1 is identical |
+| `far` | Distant pairs that support the answer |
+| `share` | The part of all distant pairs that support it, from 0 to 1 |
+
+It also reports `matches`, the total number of pairs, which no rule reads.
 
 ## How a decision is made
 
