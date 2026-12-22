@@ -123,6 +123,9 @@ Photos go to Forge object storage. Marks and checks go to Forge's key-value stor
 | Rule | Code | Test |
 |---|---|---|
 | Weak evidence is never a match | `engine/rules.js` | `weak evidence is never a match, even when aimed perfectly` |
+| An identical neighbour is refused | `engine/rules.js` | `too few distant matches is refused even when all of them agree` |
+| A live answer needs agreeing frames | `engine/lock.js` | `three agreeing frames from a moving camera lock` |
+| A still camera never locks | `engine/lock.js` | `copies of one frame never lock, they ask the worker to move` |
 | A verdict sent by the browser is ignored | `src/service.js` | `a verdict sent by the client is ignored` |
 | A job stays blocked until a match | `src/service.js` | `a job stays blocked until the right part is confirmed` |
 | The newest check decides | `src/service.js` | `a later wrong check locks the job again` |
