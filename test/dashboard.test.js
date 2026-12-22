@@ -52,3 +52,13 @@ test('the headline fits one job, all confirmed and all finished', () => {
   assert.equal(headline(arrange([job('a', [check('match', 1)]), job('b', [check('match', 1)])])), 'The part is confirmed on all 2 open jobs');
   assert.equal(headline(arrange([job('a', [], { stage: 'done' })])), 'Every marked job is finished');
 });
+
+test('work already started without a confirmed part is above work that has not', () => {
+  const jobs = [job('new', [check('wrong', 9)]), job('started', [check('wrong', 1)], { stage: 'indeterminate' })];
+  assert.deepEqual(ids(arrange(jobs)), ['started', 'new']);
+});
+
+test('unchecked jobs are listed longest wait first', () => {
+  const jobs = [job('late', [], { mark: { id: 'm1', at: at(30) } }), job('early', [], { mark: { id: 'm1', at: at(2) } })];
+  assert.deepEqual(ids(arrange(jobs)), ['early', 'late']);
+});

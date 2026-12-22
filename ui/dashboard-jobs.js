@@ -16,10 +16,15 @@ export function sort(job) {
 }
 
 const rank = (job) => GROUPS.indexOf(job.group);
-const latest = (job) => job.last?.at ?? job.mark.at;
+const started = (job) => Number(job.stage === 'indeterminate' && !job.confirmed);
 
-export const arrange = (jobs) =>
-  jobs.map(sort).sort((a, b) => rank(a) - rank(b) || latest(b).localeCompare(latest(a)));
+/**
+ * In each group, work that already started without a confirmed part is first. Then the newest check,
+ * because that worker is most likely still at the equipment. Unchecked jobs go longest wait first.
+ */
+export const arrange = (jobs) => jobs.map(sort).sort((a, b) =>
+  rank(a) - rank(b) || started(b) - started(a) ||
+  (a.last && b.last ? b.last.at.localeCompare(a.last.at) : a.mark.at.localeCompare(b.mark.at)));
 
 /** The one line a supervisor needs. Finished jobs are left out, because nobody can act on them. */
 export function headline(jobs) {
