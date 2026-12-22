@@ -1,6 +1,6 @@
 # Judge guide
 
-You can follow this alone, on a computer, with the sample photos in this repository. You mark a valve on a Jira job, check the wrong valve, check the right one, and then start the job. A [phone route](#try-it-with-a-phone) follows.
+You can follow this alone, on a computer, with the sample photos built into the app. There is nothing to download. You mark a valve on a Jira job, check the wrong valve, check the right one, and then start the job. A [phone route](#try-it-with-a-phone) follows.
 
 **What has been seen working in Jira:** the panel opens, the camera opens on a phone, a mark saves there, and a live check recognises the marked part. The other steps come from the code and from Atlassian's documentation:
 
@@ -14,6 +14,7 @@ You can follow this alone, on a computer, with the sample photos in this reposit
 | 8. Start the job | Unproven |
 | 9. Dashboard | Unproven |
 | 10. Rovo and MCP | Unproven |
+| 11. Warning from a connected job | Unproven |
 | Phone route, right part recognised | Seen working |
 | Phone route, wrong part caught | Unproven |
 
@@ -28,19 +29,20 @@ You can follow this alone, on a computer, with the sample photos in this reposit
 - [8. Start the job](#8-start-the-job)
 - [9. Open the dashboard](#9-open-the-dashboard)
 - [10. Ask Rovo](#10-ask-rovo)
+- [11. See the warning on a connected job](#11-see-the-warning-on-a-connected-job)
 - [Try it with a phone](#try-it-with-a-phone)
 - [If something is off](#if-something-is-off)
 
 ## What you need
 
 - A Jira Cloud site where you are an admin. If you were given access to a site that already has the app, skip step 1.
-- Three files from [`samples/`](../samples), saved to your computer: [`mark.jpg`](../samples/mark.jpg), [`check-dim.jpg`](../samples/check-dim.jpg) and [`check-low.jpg`](../samples/check-low.jpg) as a harder extra. On GitHub, open each file and select **Download raw file**.
+- Nothing else. The sample photos are in the app, behind **Try with sample photos**.
 
-The photos show a computer-made room with two identical red valves. The **left** valve, under the blue WATER label, is the right one. The **right** valve, above the white RETURN label, is the wrong one. They let you try the app without two real valves. They say nothing about its accuracy.
+The photos show a computer-made room with two identical red valves. The **left** valve, under the blue WATER label, is the right one. The **right** valve, above the white RETURN label, is the wrong one. They go through the same comparison, server rules and start gate as real photos. They say nothing about the app's accuracy.
 
 ## 1. Install the app
 
-**With an installation link.** Open the link, choose your site, choose Jira and accept the permissions. You must be an admin of that site.
+**With an installation link.** Open the link, choose your site, choose Jira and accept the permissions. You must be an admin of that site. One permission, reading connected jobs from Teamwork Graph, needs an organisation admin.
 
 **From the code.** You need Git, access to this repository, an Atlassian account and a Node.js version the Forge CLI supports. Atlassian [currently lists](https://developer.atlassian.com/platform/forge/getting-started/) 22.x (22.23.4 or later) and 24.x (24.22.1 or later).
 
@@ -101,11 +103,11 @@ The panel opens on **Mark the right part**.
 
 ## 4. Mark the right part
 
-1. Select **Choose a photo** and pick `mark.jpg`.
-2. Click the hub in the middle of the **left** red wheel. A circle appears around it. Click again if it is off centre.
-3. Add a note if you like, then select **Save mark**.
+Select **Try with sample photos**. The app marks the left valve for you.
 
 The panel should say **This job cannot start yet**, with "Check the part with your phone before starting this job."
+
+To mark your own photo instead, select **Use camera** or **Choose a photo**, tap the part, then select **Save mark**.
 
 ## 5. Try to start the job
 
@@ -113,21 +115,17 @@ Move the job to In Progress. Jira should refuse and show the same message. If th
 
 ## 6. Check the wrong part
 
-1. Select **Check the part**, then **Choose a photo**, and pick `check-dim.jpg`.
-2. Click the **right** red wheel, so the cross sits on the wrong valve.
-3. Select **Check this part**. The first check loads the matching library, about 10.8 MB, so it takes longer.
+1. Select **Check the part**. A worker's photo opens with the cross already on the wrong valve.
+2. Select **Check this part**. The first check loads the matching library, about 10.8 MB, so it takes longer.
 
-Expected answer: **Not this one**, "The marked part is to the left." The marked valve is circled on your photo.
+Expected answer: **Not this one**, "The marked part is to the left." The marked valve is circled.
 
-If you get **I can't tell from here** instead, go back, select **Change the mark** and circle the wheel again, closer to its hub. `check-low.jpg` is a harder photo: a small shift in the circle can turn its answer into a refusal.
-
-The app also tries to add a near miss comment to the job. If that works, the answer screen says so. Repeats within two minutes add no comment.
+The app also tries to add a near miss comment to the job, starting with "Sample photos." If that works, the answer screen says so. Repeats within two minutes add no comment.
 
 ## 7. Check the right part
 
-1. Select **Check again**, then **Choose a photo**, and pick the same photo as in step 6.
-2. Click the **left** red wheel, the one you marked.
-3. Select **Check this part**.
+1. Select **Check again**.
+2. Tap the valve on the **left**, then select **Check this part**.
 
 Expected answer: **This one**, "The job can start." Select **Done** and the panel should say **Right part confirmed**.
 
@@ -137,7 +135,7 @@ Move the job to In Progress again. This time Jira should allow it.
 
 To see the gate close again, move the job back to To Do and repeat step 6. The newest check decides, so a wrong check after a match blocks the job.
 
-To see a refusal, check [`other-place.jpg`](../samples/other-place.jpg). It shows the same kind of valve in another room. The answer should be **I can't tell from here**, and the job is blocked again.
+To see a refusal, select **Check again**, then **Try a photo of another room**, then **Check this part**. It shows the same kind of valve somewhere else. The answer should be **I can't tell from here**, and the job is blocked again.
 
 ## 9. Open the dashboard
 
@@ -148,6 +146,7 @@ Open **Part checks** from the Apps menu. It lists the marked jobs you can see, f
 This needs a site with Rovo turned on. Open **Chat** in Jira's navigation bar, select **Agents**, find **This One** and ask:
 
 - "Which jobs can't start yet?"
+- "What went wrong this week, and who needs to act?"
 - "Why is this job blocked?"
 
 The agent can only read. It should decline if you ask it to confirm a part. Its list covers marked jobs that are still in To Do, so mark a second job and leave it unchecked if you want something in it.
@@ -160,6 +159,13 @@ For an outside MCP client, an organisation or site admin first turns on the app'
 4. Approve the access request and ask which jobs are blocked.
 
 Atlassian describes this [on the Rovo MCP page](https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-mcp/).
+
+## 11. See the warning on a connected job
+
+1. Create a second job and link it to the first one, where you checked the wrong valve.
+2. Open **This One** on the second job and select **Try with sample photos**.
+
+The panel should say **Mixed up before**, with the key of the first job. The app asks Teamwork Graph which jobs are connected, so a new link can take a while to appear. If the graph has no answer, the panel leaves the warning out and works as before.
 
 ## Try it with a phone
 
@@ -179,7 +185,7 @@ The app needs some movement between frames, so a phone held perfectly still gets
 
 | What you see | What to do |
 |---|---|
-| I can't tell from here | Read the advice under it. With the samples, use `check-dim.jpg`, or mark the wheel again closer to its hub. With your own photos, stand closer to where the marked photo was taken and keep more of the surroundings in view. |
+| I can't tell from here | Read the advice under it. With the samples, tap closer to the middle of the wheel. With your own photos, stand closer to where the marked photo was taken and keep more of the surroundings in view. |
 | "The marked part is outside this photo" | Step back until the marked part is in the picture. |
 | "Another part here could look the same" | Step back so more of the area is in the photo. |
 | The live check stays on "Looking" | Go back and use **Choose a photo** with a photo taken from the same place. |
