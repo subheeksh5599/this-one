@@ -26,7 +26,7 @@ It refuses often. In [`bench/results/latest.json`](../bench/results/latest.json)
 
 It needs detail around the part. At least 8 nearby matches must agree, and the widest empty side around the mark can be at most 220 degrees. The search reaches 190 pixels from the mark, or 380 when the close surroundings are plain. At least 10 matches farther out must also agree. A valve on a blank wall, a part at the edge of the photo or a close-up with no background will usually be refused.
 
-Two places that look the same can fool it. The engine tells identical valves apart by what is around them. If a plant has two identical skids with the same pipes, labels and background, the surroundings match too, and a check at the wrong skid could come back as a match. Nothing in the app reads GPS, a barcode or an asset tag. Mark from a position that includes something unique, such as a number plate.
+Two places that look the same can still fool it. The engine tells identical valves apart by what is around them, near and far. If only the close surroundings match, the farther ones should disagree and the answer is a refusal. If a plant has two identical skids with the same pipes, labels and background, everything can match, and a check at the wrong skid could come back as a match. Nothing in the app reads GPS, a barcode or an asset tag. Mark from a position that includes something unique, such as a number plate.
 
 Changes at the site cause refusals. New insulation, moved hoses, scaffolding or a repainted part can all leave too little to match, or make the close-up look different.
 
