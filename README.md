@@ -4,7 +4,7 @@
 
 ### Shows a worker the exact part they are meant to touch before a Jira job can start.
 
-![Tests](https://img.shields.io/badge/tests-56%20passing-2ecc71)
+![Tests](https://img.shields.io/badge/tests-62%20passing-2ecc71)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
 ![Atlassian Forge](https://img.shields.io/badge/Atlassian-Forge-0052CC)
 ![OpenCV.js](https://img.shields.io/badge/OpenCV.js-in%20the%20browser-5C3EE8)
@@ -34,8 +34,8 @@ The app is deployed to production and installed on one Jira site. The main path 
 
 | Part | Status | Evidence |
 |---|---|---|
-| Decision rules, live lock, start gate and dashboard sorting | Tested with a fake store and made-up numbers | `npm test`, 56 tests |
-| Photo matching | Measured on two public photo sets | [`bench/results/latest.json`](bench/results/latest.json) |
+| Decision rules, live lock, start gate and dashboard sorting | Tested with a fake store and made-up numbers | `npm test`, 62 tests |
+| Photo matching | Measured on three public photo sets | [`bench/results/latest.json`](bench/results/latest.json) |
 | Setup up to `npm run build` | Run from a fresh clone | [Run it yourself](#run-it-yourself) |
 | Panel opens inside a Jira job | Seen working | Checked by hand |
 | Camera opens on a phone in Jira | Seen working | Checked by hand |
@@ -44,6 +44,7 @@ The app is deployed to production and installed on one Jira site. The main path 
 | Live check catches the wrong part on a phone in Jira | Not yet proven | Works in a desktop browser test |
 | Start gate on a real transition | Seen working | Checked by hand on the production version, 22 December 2026: blocked, still blocked after a wrong check, then allowed |
 | Near miss comment on a real job | Seen working | Checked by hand on the production version, 22 December 2026 |
+| Photo check before marking, and approval without a match | Not yet seen in Jira | Work in a desktop browser test |
 | Dashboard inside Jira | Seen working | Checked by hand on the production version, 22 December 2026 |
 | Sample photos inside Jira | Seen working | Checked by hand on the production version, 22 December 2026: wrong part, right part and another room |
 | Warning from a nearby job, using Teamwork Graph | Seen working | Checked by hand on the production version, 22 December 2026. The graph found the other job in the space. For linked jobs, the link comes from Jira, because the graph listed none |
@@ -77,12 +78,13 @@ This One adds that check to the Jira job, at the point where the job is about to
 
 ## What it does
 
-- **Marking.** A supervisor takes or chooses a photo on the job, taps the part or drags a circle around it, and can leave a note.
+- **Marking.** A supervisor takes or chooses a photo on the job, taps the part or drags a circle around it, and can leave a note. The app refuses a photo that no check could ever pass, such as a part at the very edge, and warns about a blurred one.
 - **Live check.** A worker keeps the part in the ring on the camera screen. The app answers only after three frames in a row agree and the camera has moved between them. The worker then confirms the match.
 - **Photo check.** Without a camera, the worker chooses a photo and puts a cross on the part they are about to touch.
 - **Blocking.** A workflow validator can hold the job until the newest check on the current mark is a match. An admin has to add it to the transition.
+- **Approval without a match.** If dirt, light or access keeps the app from telling, a project admin can let the job start with a reason. Jira records it as a comment from that admin. The part is never shown as confirmed, a check on the wrong part cannot be approved, and the next check cancels the approval.
 - **Near miss log.** A saved check on the wrong part adds a comment to the job, at most one every two minutes for each mark.
-- **Dashboard.** The Part checks page lists marked jobs as wrong part, not clear, not checked, confirmed or finished.
+- **Dashboard.** The Part checks page lists marked jobs as wrong part, not clear, not checked, approved, confirmed or finished. It counts near misses, tags jobs that use sample photos and saves a check log as a CSV file.
 - **Rovo agent and MCP tools.** They read which jobs are blocked and why. They cannot mark or confirm a part.
 
 ## What it is not
@@ -142,23 +144,23 @@ Photos go to Forge object storage. Marks and checks go to Forge's key-value stor
 
 ## What the benchmark measures
 
-`bench/run.mjs` carries points from one real photo to another and measures how far each lands from its reference position. It uses the `pipes` and `office` scenes from [ETH3D](https://www.eth3d.net). Those photos are not redistributed here.
+`bench/run.mjs` carries points from one real photo to another and measures how far each lands from its reference position. It uses the `pipes`, `office` and `electro` scenes from [ETH3D](https://www.eth3d.net). Those photos are not redistributed here.
 
 Every figure below comes from [`bench/results/latest.json`](bench/results/latest.json), measured 22 December 2026.
 
-| Result | `pipes` | `office` |
-|---|---|---|
-| Photos | 14 | 26 |
-| Trials | 1224 | 2640 |
-| Refused | 1071 | 1820 |
-| Answered, within 20 pixels | 152 | 807 |
-| Answered, 20 to 40 pixels away | 1 | 12 |
-| Answered, more than 40 pixels away | 0 | 1 |
-| Median error when it answered | 1.65 pixels | 1.09 pixels |
+| Result | `pipes` | `office` | `electro` |
+|---|---|---|---|
+| Photos | 14 | 26 | 45 |
+| Trials | 1224 | 2640 | 7152 |
+| Refused | 1071 | 1820 | 5617 |
+| Answered, within 20 pixels | 152 | 807 | 1508 |
+| Answered, 20 to 40 pixels away | 1 | 12 | 8 |
+| Answered, more than 40 pixels away | 0 | 1 | 19 |
+| Median error when it answered | 1.65 pixels | 1.09 pixels | 1.04 pixels |
 
-It refuses most trials: 87% on `pipes` and 69% on `office`. Many of those pairs were taken from very different angles. When it did answer on `office`, 807 of 820 positions were within 20 pixels, on photos whose longer side is 1280 pixels.
+It refuses most trials: 87% on `pipes`, 69% on `office` and 79% on `electro`. Many of those pairs were taken from very different angles. When it did answer on `office`, 807 of 820 positions were within 20 pixels, on photos whose longer side is 1280 pixels. `electro` was worse: 19 of its 1535 answers (1.2%) were more than 40 pixels off.
 
-`pipes` was used to choose the limits, so its result is optimistic. So was a third scene, `electro`, which has not been rerun with this version. `office` was not used to choose any limit. The engine's search and feature settings did change shortly before this run, without looking at `office`.
+`pipes` and `electro` were used to choose the limits, so their results are optimistic. `office` was not used to choose any limit. The engine's search and feature settings did change shortly before this run, without looking at `office`.
 
 The reference positions are points that ETH3D matched across the photos with COLMAP. They were not surveyed, and ETH3D [does not call them ground truth](https://www.eth3d.net/documentation). They also sit on textured spots, which are easier to match than a plain handle.
 
@@ -180,7 +182,7 @@ The full list is in [LIMITS.md](docs/LIMITS.md).
 - The job and the account come from Forge, never from the request.
 - Each panel action checks the user's own Jira permission on that job.
 - The dashboard and agent tools leave out jobs the user cannot see.
-- The app asks for `read:jira-work`, `write:jira-work` (for the near miss comment), `storage:app` and `read:graph:issue:jira` (to find connected jobs in Teamwork Graph). The last one needs an organisation admin's approval.
+- The app asks for `read:jira-work`, `write:jira-work` (for the near miss and approval comments), `storage:app` and `read:graph:issue:jira` (to find connected jobs in Teamwork Graph). The last one needs an organisation admin's approval.
 - When matching fails or a live check stays stuck, the browser sends a short text with numbers to the app's log. It never sends a photo there.
 - The server cannot verify the evidence numbers. [What the server can trust](docs/LIMITS.md#what-the-server-can-trust) goes through each field.
 
@@ -197,8 +199,8 @@ npm run build
 These commands, from `npm ci` on, were run in a fresh local clone on 22 December 2026 with Node v26.12.1 and npm 11.20.0. The test run ended with:
 
 ```
-ℹ tests 56
-ℹ pass 56
+ℹ tests 62
+ℹ pass 62
 ℹ fail 0
 ```
 
@@ -221,9 +223,9 @@ forge install
 | `npm test` | Runs the rule, live lock, start gate and dashboard sorting tests |
 | `npm run build` | Bundles the screens into `static/app/build` |
 | `node samples/verify.mjs` | Runs the engine on the sample photos and fails on a wrong answer |
-| `npm run bench -- <folder> pipes office` | Runs the benchmark and overwrites `bench/results/latest.json` |
+| `npm run bench -- <folder> pipes office electro` | Runs the benchmark and overwrites `bench/results/latest.json` |
 
-The benchmark needs the undistorted DSLR images for each scene, [downloaded from ETH3D](https://www.eth3d.net/datasets) and unpacked into `<folder>/pipes` and `<folder>/office`.
+The benchmark needs the undistorted DSLR images for each scene, [downloaded from ETH3D](https://www.eth3d.net/datasets) and unpacked into `<folder>/pipes`, `<folder>/office` and `<folder>/electro`.
 
 ## Project layout
 

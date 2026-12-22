@@ -8,6 +8,7 @@ You can follow this alone, on a computer, with the sample photos built into the 
 |---|---|
 | 1. Install the app | Installed by its developer. Installing from another account is unproven. |
 | 2 to 8. Block, mark, catch the wrong part, confirm, start | Seen working |
+| 8. Approve without a match | Unproven in Jira, works in a browser test |
 | 9. Dashboard | Seen working |
 | 10. Rovo | Seen working |
 | 10. Outside MCP client | Seen working, with one client |
@@ -133,6 +134,8 @@ Move the job to In Progress again. This time Jira should allow it.
 To see the gate close again, move the job back to To Do and repeat step 6. The newest check decides, so a wrong check after a match blocks the job.
 
 To see a refusal, select **Check again**, then **Try a photo of another room**, then **Check this part**. It shows the same kind of valve somewhere else. The answer should be **I can't tell from here**, and the job is blocked again.
+
+To see what happens when dirt or bad light keeps the app from telling, select **Approve without a match** on that same screen. As a project admin you can choose a reason and let the job start. The panel then says **Approved without a match**, never confirmed, and a comment from you records it. The next check cancels it.
 
 ## 9. Open the dashboard
 
