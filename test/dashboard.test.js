@@ -105,7 +105,16 @@ test('the log has one row per job, with quotes escaped and formulas made harmles
   ]));
   const [head, waiting, ready, end] = text.split('\r\n');
   assert.ok(head.startsWith('\uFEFF"Job","Summary"'));
-  assert.equal(waiting, `"S-1","'=HYPERLINK(""x"")","'@sam","To Do","No","Not checked","","0","","Yes"`);
-  assert.equal(ready, `"A-1","Close ""left"", valve","Unassigned","To Do","Yes","Right part","${at(9)}","1","${at(5)}","No"`);
+  assert.equal(waiting, `"S-1","'=HYPERLINK(""x"")","'@sam","To Do","No","","Not checked","","0","","Yes"`);
+  assert.equal(ready, `"A-1","Close ""left"", valve","Unassigned","To Do","Yes","","Right part","${at(9)}","1","${at(5)}","No"`);
   assert.equal(end, '');
+});
+
+test('an approved job is not waiting, and is never called confirmed', () => {
+  const gate = { open: true, confirmed: false, approved: true, reason: 'Bad light', note: '', at: at(5) };
+  const [approved] = arrange([named('A-1', [check('unsure', 4)], { gate })]);
+  assert.deepEqual([approved.group, approved.confirmed, approved.approved], ['approved', false, true]);
+  assert.equal(headline([approved]), 'No open job is waiting. 1 was approved without a match');
+  assert.ok(toCsv([approved]).includes('"No","Bad light","Not clear"'));
+  assert.equal(sort(named('A-2', [check('wrong', 4)], { gate })).group, 'wrong');
 });

@@ -9,9 +9,11 @@ const GROUPS = {
   wrong: ['Wrong part', (j) => `The worker pointed at the wrong part. The marked part was ${place(j.last.direction)}.`],
   unsure: ['Not clear', (j) => unclear(j.last)],
   waiting: ['Not checked', () => 'Nobody has checked the part against this mark yet.'],
+  approved: ['Approved', (j) => `A project admin let this job start ${when(j.gate.at)} without a match. The part was not confirmed. Reason: ${j.gate.reason}.${j.gate.note ? ` Note: ${j.gate.note}` : ''}`],
   ready: ['Confirmed', (j) => `The right part was confirmed ${when(j.last.at)}.`],
   done: ['Finished', (j) => {
     if (j.confirmed) return `The right part was confirmed ${when(j.last.at)}.`;
+    if (j.approved) return `A project admin approved the start without a match. Reason: ${j.gate.reason}.`;
     return j.last ? 'The last check did not confirm the part.' : 'Nobody checked the part against this mark.';
   }],
 };
@@ -133,7 +135,7 @@ export async function dashboardView(root) {
     return h('section', { class: closed ? 'detail closed' : 'detail', 'aria-labelledby': 'detail-title' },
       h('h2', { id: 'detail-title' }, `${job.key} ${job.summary}`),
       h('div', { class: `verdict ${job.group}` }, h('strong', {}, label), h('span', {}, explain(job)),
-        job.stage === 'indeterminate' && !job.confirmed && h('span', {}, `Work has already started. Jira shows this job as ${job.status}.`)),
+        job.stage === 'indeterminate' && !job.confirmed && !job.approved && h('span', {}, `Work has already started. Jira shows this job as ${job.status}.`)),
       h('div', { class: 'photos' }, main,
         shown && h('div', { class: 'small' }, photo(mark.photo, 'The marked photo. A ring shows the part.', { spot: mark.spot }, 'Marked photo now'))),
       mark.sample && h('p', {}, 'This job uses the built-in sample photos, not real equipment.'),

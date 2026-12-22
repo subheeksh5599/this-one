@@ -5,6 +5,14 @@
 
 import { ADVICE, SIDE, doubt, judge } from '../engine/rules.js';
 
+/** Why a project admin may let a job start although no check could confirm the part. */
+export const REASONS = Object.freeze({
+  dirt: 'Dirt, steam or frost on the equipment',
+  light: 'Bad light',
+  access: 'The marked viewpoint cannot be reached',
+  changed: 'The equipment looks different since it was marked',
+});
+
 const HISTORY = 20;
 const QUIET_MS = 2 * 60 * 1000; // repeat wrong aims inside this window are one near miss
 
@@ -31,10 +39,11 @@ const recentNearMiss = (checks, markId, at) =>
 export function createService({ store, now = () => new Date().toISOString(), newId }) {
   const markKey = (id) => `mark:${id}`;
   const checksKey = (id) => `checks:${id}`;
+  const approvalKey = (id) => `approval:${id}`;
 
   async function read(issueId) {
-    const [mark, checks] = await Promise.all([store.get(markKey(issueId)), store.get(checksKey(issueId))]);
-    return { mark: mark ?? null, checks: checks ?? [] };
+    const [mark, checks, approval] = await Promise.all([markKey, checksKey, approvalKey].map((key) => store.get(key(issueId))));
+    return { mark: mark ?? null, checks: checks ?? [], approval: approval ?? null };
   }
 
   return {
@@ -80,17 +89,41 @@ export function createService({ store, now = () => new Date().toISOString(), new
       return check;
     },
 
+    /**
+     * Lets a job start when the app cannot tell. It names one unclear check, so any later check, or a
+     * new mark, cancels it. A check that found the wrong part can never be approved.
+     * @param announce writes the public record. If it fails, nothing is approved.
+     */
+    async approve({ issueId, checkId, reason, note, announce }) {
+      const { mark, checks } = await read(issueId);
+      const last = checks.find((c) => c.markId === mark?.id);
+      if (last?.verdict === 'wrong') throw new Refused('The last check was on the wrong part, so this cannot be approved. Check again.');
+      if (last?.verdict !== 'unsure') throw new Refused('Only a check that could not tell can be approved.');
+      if (last.id !== checkId) throw new Refused('Somebody checked again in the meantime. Look at the newest photo first.');
+      if (!Object.hasOwn(REASONS, reason ?? '')) throw new Refused('Choose a reason.');
+      const approval = { checkId, reason, note: typeof note === 'string' ? note.trim().slice(0, 200) : '', at: now() };
+      await announce(approval);
+      await store.set(approvalKey(issueId), approval);
+      return approval;
+    },
+
     read,
 
-    /** The newest check decides, so aiming at the wrong part later locks the job again. */
+    /**
+     * The newest check decides, so aiming at the wrong part later locks the job again. `open` means the
+     * job may start. Only `confirmed` means the part was matched: an approval opens the job without it.
+     */
     async gate(issueId) {
-      const { mark, checks } = await read(issueId);
+      const { mark, checks, approval } = await read(issueId);
       if (!mark) return { open: false, message: 'Mark the right part on this job before starting it.' };
       const last = checks.find((c) => c.markId === mark.id);
       if (!last) return { open: false, message: 'Check the part with your phone before starting this job.' };
-      if (last.verdict === 'match') return { open: true, at: last.at };
+      if (last.verdict === 'match') return { open: true, confirmed: true, at: last.at };
       if (last.verdict === 'wrong') {
         return { open: false, message: 'The last check was on the wrong part. Check again before starting.' };
+      }
+      if (approval?.checkId === last.id) {
+        return { open: true, confirmed: false, approved: true, reason: REASONS[approval.reason], note: approval.note, at: approval.at };
       }
       return { open: false, message: `The last check was not clear. ${ADVICE[last.reason] ?? ''}`.trim() };
     },

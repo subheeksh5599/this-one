@@ -1,8 +1,9 @@
-import { ADVICE, place } from '../engine/rules.js';
+import { ADVICE, MARK_ADVICE, looksBlurred, markDoubt, place } from '../engine/rules.js';
+import { REASONS } from '../src/service.js';
 import { call, photos, upload } from './api.js';
 import { h, when } from './dom.js';
 import { liveCheck } from './live.js';
-import { begin, compare, warm } from './match.js';
+import { begin, compare, inspect, warm } from './match.js';
 import { MARKER, RIGHT, WRONG, capture, fromFile, paint, pointIn, toBlob, toCanvas } from './photo.js';
 
 // Lets the button label paint before heavy work. A timer still fires if the worker switches apps.
@@ -54,15 +55,17 @@ export async function jobView(root) {
     const canvas = h('canvas', { role: 'img', 'aria-label': 'The marked part' });
     const before = h('p', { class: 'before', hidden: true });
     show(
-      h('div', { class: `status ${gate.open ? 'right' : ''}` },
-        h('strong', {}, gate.open ? 'Right part confirmed' : 'This job cannot start yet'),
-        h('span', {}, gate.open ? `Checked ${when(gate.at)}` : gate.message)),
+      h('div', { class: `status ${gate.confirmed ? 'right' : ''}` },
+        h('strong', {}, gate.approved ? 'Approved without a match' : gate.open ? 'Right part confirmed' : 'This job cannot start yet'),
+        h('span', {}, gate.approved ? `A project admin let this job start on ${when(gate.at)}. The part was not confirmed. Reason: ${gate.reason}.`
+          : gate.open ? `Checked ${when(gate.at)}` : gate.message)),
       before,
       h('figure', {}, canvas, mark.note && h('figcaption', {}, mark.note)),
       notice,
       h('div', { class: 'actions' },
         h('button', { type: 'button', class: 'primary', onclick: checkNext }, last ? 'Check again' : 'Check the part'),
-        h('button', { type: 'button', onclick: markStart }, 'Change the mark')),
+        h('button', { type: 'button', onclick: markStart }, 'Change the mark'),
+        last?.verdict === 'unsure' && !gate.open && approveButton()),
     );
     related ??= call('related').catch(() => []);
     related.then(([job]) => {
@@ -75,6 +78,40 @@ export async function jobView(root) {
       if (image) paint(canvas, image, { spot: mark.spot });
       else say(new Error('The marked photo could not be loaded. Reload the page.'));
     }).catch(say);
+  }
+
+  const approveButton = () => h('button', { type: 'button', onclick: approveStart }, 'Approve without a match');
+
+  /** For a project admin, when dirt or light keeps the app from telling. Both photos are shown side by side. */
+  function approveStart() {
+    say(null);
+    camera?.stop();
+    const { mark, checks } = state;
+    const last = checks.find((c) => c.markId === mark.id);
+    const pictures = [[mark.photo.key, { spot: mark.spot }, 'The marked part'], [last.photo.key, { aim: last.aim }, 'The last check. The cross is where the worker pointed.']]
+      .map(([key, marks, name]) => ({ key, marks, name, canvas: h('canvas', { role: 'img', 'aria-label': name }) }));
+    const reason = h('select', { id: 'reason' }, h('option', { value: '' }, 'Choose a reason'), Object.entries(REASONS).map(([value, label]) => h('option', { value }, label)));
+    const note = h('input', { id: 'approve-note', type: 'text', maxlength: '200', autocomplete: 'off' });
+    const save = h('button', { type: 'button', class: 'primary' }, 'Approve this start');
+    save.addEventListener('click', () => act(save, 'Saving', async () => {
+      if (!reason.value) throw new Error('Choose a reason.');
+      state = await call('approve', { checkId: last.id, reason: reason.value, note: note.value });
+      home();
+    }));
+    show(
+      h('h1', {}, 'Let this job start without a match'),
+      h('p', {}, `The app could not tell: ${ADVICE[last.reason] ?? 'the check was not clear.'} Only a project admin can approve. Compare the photos and check the label on the equipment first.`),
+      h('div', { class: 'compare' }, pictures.map(({ canvas, name }) => h('figure', {}, canvas, h('figcaption', {}, name)))),
+      h('label', { for: 'reason' }, 'Why the app cannot tell'), reason,
+      h('label', { for: 'approve-note' }, 'Note (optional)'), note,
+      h('p', {}, 'Your approval is added to the job as a comment from you. It does not mark the part as confirmed, and the next check cancels it.'),
+      notice,
+      h('div', { class: 'actions' }, save, h('button', { type: 'button', onclick: home }, 'Back')),
+    );
+    photos(pictures.map((p) => p.key)).then((got) => pictures.forEach(({ key, marks, canvas }) => {
+      if (got.has(key)) paint(canvas, got.get(key), marks);
+      else say(new Error('A photo could not be loaded. Reload the page before you approve.'));
+    })).catch(say);
   }
 
   function markStart() {
@@ -105,6 +142,7 @@ export async function jobView(root) {
   }
 
   function markDraw(photo) {
+    warm().catch(() => {}); // the photo is checked before it is saved
     let spot;
     let from;
     const canvas = h('canvas', { class: 'draw', tabindex: '0', 'aria-label': 'Photo. Drag from the middle of the part outwards, or use arrow keys to move the circle and plus or minus to resize it.' });
@@ -142,7 +180,23 @@ export async function jobView(root) {
       settle();
     });
     const note = h('input', { id: 'note', type: 'text', maxlength: '200', autocomplete: 'off' });
-    save.addEventListener('click', () => act(save, 'Saving', () => saveMark(photo, { spot, note: note.value })));
+    let warned = false;
+    save.addEventListener('click', async () => {
+      let blurred = false;
+      await act(save, 'Checking the photo', async () => {
+        // If the engine cannot load, saving still works. The check itself will refuse a bad photo.
+        const quality = await inspect(photo, spot).catch(() => null);
+        const doubt = quality && markDoubt(quality);
+        if (doubt) throw new Error(MARK_ADVICE[doubt]);
+        blurred = !warned && Boolean(quality) && looksBlurred(quality);
+        if (blurred) throw new Error(MARK_ADVICE.blurred);
+        save.textContent = 'Saving';
+        await saveMark(photo, { spot, note: note.value });
+      });
+      if (!blurred) return;
+      warned = true;
+      save.textContent = 'Save anyway';
+    });
     redraw();
     show(
       h('h1', {}, 'Circle the right part'), hint, canvas, notice,
@@ -272,7 +326,8 @@ export async function jobView(root) {
       logged && h('p', {}, 'This near miss was added to the job as a comment.'),
       h('div', { class: 'actions' },
         !done && h('button', { type: 'button', class: 'primary', onclick: checkNext }, 'Check again'),
-        h('button', { type: 'button', class: done ? 'primary' : '', onclick: home }, done ? 'Done' : 'Back to the job')),
+        h('button', { type: 'button', class: done ? 'primary' : '', onclick: home }, done ? 'Done' : 'Back to the job'),
+        check.verdict === 'unsure' && approveButton()),
     );
   }
 

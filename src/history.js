@@ -44,7 +44,7 @@ export function nearMissesSince(jobs, days, now = Date.now()) {
         at: c.at,
         // A full sentence: given only "left", an agent took it for the part that was pointed at.
         whatHappened: `Pointed at the wrong part. The right part was ${c.direction ? place(c.direction) : 'somewhere else'}.`,
-        partConfirmedSince: gate.open,
+        partConfirmedSince: gate.confirmed === true,
         samplePhotos: mark?.sample === true,
       })))
     .sort((a, b) => Date.parse(b.at) - Date.parse(a.at));

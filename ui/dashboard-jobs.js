@@ -16,7 +16,7 @@ const UNCLEAR = {
 export const unclear = (check) => UNCLEAR[check.reason] ?? ADVICE[check.reason] ?? 'The last check could not be confirmed. Ask for another one.';
 
 /** Most urgent first. */
-export const GROUPS = ['wrong', 'unsure', 'waiting', 'ready', 'done'];
+export const GROUPS = ['wrong', 'unsure', 'waiting', 'approved', 'ready', 'done'];
 
 /** Newest check against the current mark, and which list the job belongs in. */
 export function sort(job) {
@@ -25,13 +25,15 @@ export function sort(job) {
   // The server reads the gate and the checks separately, so a check saved in between can make them
   // disagree. Only a job where both say yes is confirmed.
   if (group === 'match') group = job.gate.open ? 'ready' : 'unsure';
+  if (group === 'unsure' && job.gate.approved) group = 'approved';
   const confirmed = group === 'ready';
+  const approved = group === 'approved';
   if (job.stage === 'done') group = 'done';
-  return { ...job, last, group, confirmed };
+  return { ...job, last, group, confirmed, approved };
 }
 
 const rank = (job) => GROUPS.indexOf(job.group);
-const started = (job) => Number(job.stage === 'indeterminate' && !job.confirmed);
+const started = (job) => Number(job.stage === 'indeterminate' && !job.confirmed && !job.approved);
 
 /**
  * In each group, work that already started without a confirmed part is first. Then the newest check,
@@ -45,7 +47,9 @@ export const arrange = (jobs) => jobs.map(sort).sort((a, b) =>
 export function headline(jobs) {
   const open = jobs.filter((j) => j.group !== 'done');
   if (!open.length) return 'Every marked job is finished';
-  const missing = open.filter((j) => !j.confirmed).length;
+  const approved = open.filter((j) => j.approved).length;
+  const missing = open.filter((j) => !j.confirmed && !j.approved).length;
+  if (!missing && approved) return `No open job is waiting. ${approved} ${approved === 1 ? 'was' : 'were'} approved without a match`;
   if (!missing) return open.length === 1 ? 'The part is confirmed on the only open job' : `The part is confirmed on all ${open.length} open jobs`;
   return `${missing} of ${open.length} open ${open.length === 1 ? 'job' : 'jobs'} ${missing === 1 ? 'needs' : 'need'} a confirmed part`;
 }
@@ -84,6 +88,7 @@ const COLUMNS = [
   ['Assignee', (j) => j.assignee ?? 'Unassigned'],
   ['Jira status', (j) => j.status],
   ['Part confirmed', (j) => (j.confirmed ? 'Yes' : 'No')],
+  ['Approved without a match', (j) => (j.approved ? j.gate.reason : '')],
   ['Last check', (j) => RESULT[j.last?.verdict] ?? 'Not checked'],
   ['Last check time (UTC)', (j) => j.last?.at ?? ''],
   ['Near misses kept', (j) => nearMisses(j).length],

@@ -131,3 +131,36 @@ test('a mark is only called a sample when it was set as one', async () => {
   assert.deepEqual([(await mark(true)).sample, (await mark('yes')).sample, (await mark()).sample], [true, false, false]);
   assert.equal((await service.gate('10')).open, false); // a sample still needs a check
 });
+
+test('an admin can let a job start only when the last check could not tell', async () => {
+  const { service, mark, check } = setup();
+  const said = [];
+  const approve = (checkId, change = {}) => service.approve({ issueId: '10', checkId, reason: 'dirt', announce: async (a) => void said.push(a.reason), ...change });
+  await assert.rejects(approve('none'), Refused);
+  const m = await mark();
+  await assert.rejects(approve('none'), Refused);
+  const wrong = await check(m.id, { aim: { x: 900, y: 300 } });
+  await assert.rejects(approve(wrong.id), /wrong part/);
+  const unclear = { evidence: { ...good, votes: 5 } };
+  const unsure = await check(m.id, unclear);
+  await assert.rejects(approve(wrong.id), Refused);
+  await assert.rejects(approve(unsure.id, { reason: 'toString' }), Refused);
+  await assert.rejects(approve(unsure.id, { announce: async () => { throw new Error('Jira is down'); } }));
+  assert.equal((await service.gate('10')).open, false);
+  await approve(unsure.id, { note: ' label read ' });
+  const gate = await service.gate('10');
+  assert.deepEqual([gate.open, gate.confirmed, gate.approved, gate.note, said], [true, false, true, 'label read', ['dirt']]);
+  await check(m.id, unclear); // a later check cancels it
+  assert.equal((await service.gate('10')).open, false);
+});
+
+test('a new mark cancels an approval, and only a match counts as confirmed', async () => {
+  const { service, mark, check } = setup();
+  const m = await mark();
+  const unsure = await check(m.id, { evidence: { ...good, votes: 5 } });
+  await service.approve({ issueId: '10', checkId: unsure.id, reason: 'light', announce: async () => {} });
+  const next = await mark();
+  assert.equal((await service.gate('10')).open, false);
+  await check(next.id);
+  assert.equal((await service.gate('10')).confirmed, true);
+});

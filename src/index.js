@@ -3,7 +3,7 @@ import { WhereConditions, kvs } from '@forge/kvs';
 import { Resolver, api, fos, route } from './forge.js';
 import { place } from '../engine/rules.js';
 import { graphIds, linkedIds, mixUps, nearMissesSince } from './history.js';
-import { Refused, createService } from './service.js';
+import { REASONS, Refused, createService } from './service.js';
 
 const service = createService({ store: kvs, newId: randomUUID });
 const MAX_PHOTO_BYTES = 6 * 1024 * 1024;
@@ -14,21 +14,21 @@ async function json(response) {
 }
 
 /** Throws unless the person using the app holds this permission on this job. */
-async function requirePermission(issueId, permission) {
+async function requirePermission(issueId, permission, refusal = 'You do not have permission to do that on this job.') {
   const query = route`/rest/api/3/mypermissions?issueId=${issueId}&permissions=${permission}`;
   const response = await api.asUser().requestJira(query);
   const body = response.ok ? await response.json() : null;
   if (!body?.permissions?.[permission]?.havePermission) {
-    throw new Refused('You do not have permission to do that on this job.');
+    throw new Refused(refusal);
   }
 }
 
 /** Resolver wrapper: the job comes from Jira's own context, never from the request body. */
-const onJob = (permission, work) => async ({ payload, context }) => {
+const onJob = (permission, work, refusal) => async ({ payload, context }) => {
   try {
     const issueId = context.extension?.issue?.id;
     if (!issueId) throw new Refused('Open this from a Jira job.');
-    await requirePermission(issueId, permission);
+    await requirePermission(issueId, permission, refusal);
     return { ok: true, value: await work({ payload: payload ?? {}, issueId, cloudId: context.cloudId }) };
   } catch (error) {
     if (error instanceof Refused) return { ok: false, message: error.message };
@@ -61,17 +61,20 @@ const jobState = async (issueId) => ({ ...(await service.read(issueId)), gate: a
 // On service desk jobs, keeps the comment away from the customer. Other jobs ignore it.
 const INTERNAL = [{ key: 'sd.public.comment', value: { internal: true } }];
 
+async function comment(as, issueId, text) {
+  await json(await as.requestJira(route`/rest/api/3/issue/${issueId}/comment`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ properties: INTERNAL, body: { type: 'doc', version: 1, content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] } }),
+  }));
+}
+
 /** Writes a near miss on the job. The check is already saved, so a failure here must not undo it. */
 async function logNearMiss(issueId, check, sample) {
   try {
     if (!check.nearMiss) return false;
     const text = `${sample ? 'Sample photos. ' : ''}Near miss: a check pointed at the wrong part. The marked part was ${place(check.direction)}. Check the marked part before starting.`;
-    const response = await api.asApp().requestJira(route`/rest/api/3/issue/${issueId}/comment`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ properties: INTERNAL, body: { type: 'doc', version: 1, content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] } }),
-    });
-    await json(response);
+    await comment(api.asApp(), issueId, text);
     return true;
   } catch (error) {
     console.error(error);
@@ -95,6 +98,19 @@ resolver.define('addCheck', onJob('TRANSITION_ISSUES', async ({ payload, issueId
   const logged = await logNearMiss(issueId, check, state.mark?.sample);
   return { check, logged, ...state };
 }));
+// The comment is written as the admin, so Jira shows who approved. The app itself stores no names.
+resolver.define('approve', onJob('ADMINISTER_PROJECTS', async ({ payload, issueId }) => {
+  const { mark } = await service.read(issueId);
+  await service.approve({
+    issueId,
+    checkId: payload.checkId,
+    reason: payload.reason,
+    note: payload.note,
+    announce: ({ reason, note }) => comment(api.asUser(), issueId,
+      `${mark?.sample ? 'Sample photos. ' : ''}Approved to start without a photo match. This One could not confirm the part. Reason: ${REASONS[reason]}.${note ? ` Note: ${note}` : ''}`),
+  });
+  return jobState(issueId);
+}, 'Only a project admin can approve a job without a match.'));
 resolver.define('report', ({ payload }) => {
   console.warn('Browser:', JSON.stringify(String(payload?.text ?? '').slice(0, 500)));
 });
@@ -215,7 +231,8 @@ const brief = ({ key, summary, status, assignee, gate, mark, checks }) => {
   const last = checks.find((c) => c.markId === mark?.id); // checks of a replaced mark no longer count
   return {
     key, summary, status, assignee,
-    partConfirmed: gate.open,
+    partConfirmed: gate.confirmed === true,
+    approvedWithoutMatch: gate.approved ? { reason: gate.reason, note: gate.note, at: gate.at } : null,
     samplePhotos: mark?.sample === true,
     whyBlocked: gate.open ? null : gate.message,
     lastCheck: last ? { result: last.verdict, at: last.at } : null,
