@@ -230,7 +230,7 @@ External MCP clients are [off by default](https://developer.atlassian.com/platfo
 
 ## Build
 
-`npm run build` bundles `ui/` into `static/app/build` with esbuild. OpenCV.js goes in a separate file that loads only when a worker runs a check. The build folder is not in git, so build before you deploy.
+`npm run build` bundles `ui/` into `static/app/build` with esbuild. OpenCV.js goes in a separate file that loads only when someone runs a check. The build folder is not in git, so build before you deploy.
 
 ## Benchmark
 
@@ -238,9 +238,9 @@ External MCP clients are [off by default](https://developer.atlassian.com/platfo
 
 | Label in the results file | Meaning |
 |---|---|
-| `right` | Within 20 pixels, at 1280 pixels wide |
+| `right` | Within 20 pixels, on photos whose longer side is 1280 pixels |
 | `close` | More than 20 and up to 40 pixels away |
 | `wrong` | More than 40 pixels away |
 | `refused` | The engine declined to answer |
 
-The photos are not redistributed here. The README has the [current figures](../README.md#what-the-benchmark-measures), and [LIMITS.md](LIMITS.md#what-the-benchmark-does-not-show) explains why they are optimistic.
+The photos are not redistributed here. The README has the [current figures](../README.md#what-the-benchmark-measures), and [LIMITS.md](LIMITS.md#what-the-benchmark-does-not-show) explains what they leave out.
