@@ -38,6 +38,15 @@ Depth is approximated. The engine fits a flat (affine) movement to the matches n
 
 If the right part falls outside the worker's photo, the saved answer is "I can't tell from here", with advice to step back until the part is in view. That case is not logged as a near miss.
 
+## Limits of the live check
+
+- It needs three agreeing frames and some camera movement. A phone on a stand will not lock.
+- Agreement between frames catches a wobbling answer. It does not catch a wrong answer that stays the same from frame to frame.
+- Jira's content policy blocks the background worker, so the matching runs on the page. The camera picture may pause during each comparison. Speed on a phone in Jira has not been measured.
+- A wrong aim is saved only if the worker holds it through three frames, and only once per live session.
+- The live screen does not say whether a near miss comment was added. Look at the job's comments.
+- If the marked part is outside the picture, the live screen can say "Not this one" with a direction, while the server records the check as unclear.
+
 ## What the benchmark does not show
 
 - The limits were tuned on `pipes`, the same scene the figures come from, so the result is optimistic.
