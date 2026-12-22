@@ -1,4 +1,4 @@
-// The decision, with no image code in it. The browser uses it to draw the answer and the server
+// The decision, with no image code in it. The live check uses it to guide the worker, and the server
 // uses it again before anything is recorded, so the client cannot send a bare "yes".
 
 export const SIDE = 1280; // photos are resized so their longer side is this many pixels
@@ -34,6 +34,7 @@ export const ADVICE = Object.freeze({
   edge: 'The marked part is near the edge of what I can recognise. Step back a little.',
   unstable: 'I get two different answers from here. Move closer to where the photo was taken.',
   twin: 'Another part here could look the same. Step back so more of the area is in the photo.',
+  'out-of-view': 'The marked part is outside this photo. Step back until it is in view.',
   changed: 'The spot is here, but it looks different from the marked photo. Ask whoever marked it.',
 });
 
