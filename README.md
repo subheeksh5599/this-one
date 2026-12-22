@@ -52,6 +52,7 @@ The app is deployed to a Forge development environment and installed on one demo
 - [How a check works](#how-a-check-works)
 - [Architecture](#architecture)
 - [Where each rule is enforced](#where-each-rule-is-enforced)
+- [What the benchmark measures](#what-the-benchmark-measures)
 
 ## The problem
 
@@ -116,3 +117,23 @@ Photos go to Forge object storage. Marks and checks go to Forge's key-value stor
 | Repeated wrong aims are one near miss | `src/service.js` | `repeated wrong aims count as one near miss until two minutes pass` |
 | Jira permissions are checked on each job action | `src/index.js` | No automated test |
 | Errors keep the job blocked | `mayStart` in `src/index.js` | No automated test |
+
+## What the benchmark measures
+
+`bench/run.mjs` carries points from one real photo to another and measures how far each lands from its reference position. It uses the `pipes` scene from [ETH3D](https://www.eth3d.net). Those photos are not redistributed here.
+
+Every figure below comes from [`bench/results/latest.json`](bench/results/latest.json), measured 22 December 2026.
+
+| Result on `pipes` | Count |
+|---|---|
+| Photos | 14 |
+| Trials | 1224 |
+| Refused | 1012 |
+| Answered, within 20 pixels | 210 |
+| Answered, 20 to 40 pixels away | 1 |
+| Answered, more than 40 pixels away | 1 |
+| Median error when it answered | 1.25 pixels |
+
+It refused 83% of the trials. When it did answer, 210 of 212 positions were within 20 pixels, on photos 1280 pixels wide.
+
+Read this as an optimistic result. The limits were tuned on this same scene, and the reference points sit on textured spots that are easier to match than a plain handle. ETH3D also [does not treat those points as ground truth](https://www.eth3d.net/documentation). [LIMITS.md](docs/LIMITS.md#what-the-benchmark-does-not-show) has the rest.
