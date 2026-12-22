@@ -39,7 +39,9 @@ The photos show a computer-made room with two identical red valves. The **left**
 
 ## 1. Install the app
 
-You need Git, access to this repository, an Atlassian account and a Node.js version the Forge CLI supports. Atlassian [currently lists](https://developer.atlassian.com/platform/forge/getting-started/) 22.x and 24.x.
+**With an installation link.** Open the link, choose your site, choose Jira and accept the permissions. You must be an admin of that site.
+
+**From the code.** You need Git, access to this repository, an Atlassian account and a Node.js version the Forge CLI supports. Atlassian [currently lists](https://developer.atlassian.com/platform/forge/getting-started/) 22.x (22.23.4 or later) and 24.x (24.22.1 or later).
 
 ```bash
 git clone https://github.com/subheeksh5599/this-one.git
