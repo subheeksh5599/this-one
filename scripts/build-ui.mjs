@@ -5,7 +5,7 @@ const out = 'static/app/build';
 await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
 await build({
-  entryPoints: ['ui/main.js'],
+  entryPoints: ['ui/main.js', 'ui/worker.js'],
   outdir: out,
   bundle: true,
   minify: true,

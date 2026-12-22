@@ -1,34 +1,52 @@
-// Runs the engine in the browser. OpenCV is large, so it loads only when a photo is compared.
-import { describe, locate, release } from '../engine/locate.js';
+// Talks to the engine. Prefers a worker so the camera stays smooth while photos are compared.
+const pixels = (canvas) => canvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, canvas.width, canvas.height);
 
-let loading;
-function opencv() {
-  loading ??= import('@techstark/opencv-js').then(async ({ default: cv }) => {
-    // This module has its own `then` that resolves to itself, so awaiting or returning it never ends.
-    if (!cv.Mat) await new Promise((done) => { cv.onRuntimeInitialized = () => done(); });
-    return { cv };
+function startWorker() {
+  return new Promise((done, fail) => {
+    const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
+    const waiting = new Map();
+    let next = 0;
+    let ready = false;
+    const giveUp = setTimeout(() => stop('The checker did not start.'), 15000);
+    const stop = (message) => {
+      clearTimeout(giveUp);
+      worker.terminate();
+      // A worker that ran and then died can be started again. One that never started is not retried.
+      if (ready) engine = undefined;
+      fail(new Error(message));
+      waiting.forEach((call) => call.fail(new Error(message)));
+      waiting.clear();
+    };
+    worker.onerror = () => stop('The checker stopped. Try again.');
+    worker.onmessage = ({ data }) => {
+      if (data.ready) {
+        clearTimeout(giveUp);
+        ready = true;
+        done((method, payload) => new Promise((ok, bad) => {
+          waiting.set(next, { done: ok, fail: bad });
+          worker.postMessage({ id: next++, method, payload });
+        }));
+        return;
+      }
+      const call = waiting.get(data.id);
+      waiting.delete(data.id);
+      if (data.error) console.error(data.error);
+      if (data.error) call?.fail(new Error('The photos could not be compared. Try again.'));
+      else call?.done(data.value);
+    };
   });
-  loading.catch(() => { loading = undefined; });
-  return loading;
 }
 
-function grayscale(cv, canvas) {
-  const { width, height } = canvas;
-  const rgba = cv.matFromImageData(canvas.getContext('2d').getImageData(0, 0, width, height));
-  const gray = new cv.Mat();
-  cv.cvtColor(rgba, gray, cv.COLOR_RGBA2GRAY);
-  rgba.delete();
-  return gray;
-}
+let engine;
+const run = async (method, payload) => {
+  engine ??= startWorker().catch(async () => {
+    const { matcher } = await import('./matcher.js');
+    return (name, data) => matcher[name](data);
+  });
+  return (await engine)(method, payload);
+};
 
-export async function compare(reference, view, spot) {
-  const { cv } = await opencv();
-  const a = describe(cv, grayscale(cv, reference));
-  const b = describe(cv, grayscale(cv, view));
-  try {
-    return locate(cv, a, b, spot);
-  } finally {
-    release(a);
-    release(b);
-  }
-}
+export const begin = (reference, mark) => run('begin', { image: pixels(reference), mark });
+export const compare = (view) => run('compare', { image: pixels(view) });
+export const track = (frame) => run('track', { image: pixels(frame) });
+export const end = () => (engine ? run('end') : undefined);

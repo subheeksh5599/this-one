@@ -1,0 +1,78 @@
+// The engine with its photos held in memory. Runs in a worker, or on the page if workers are blocked.
+import { createLock } from '../engine/lock.js';
+import { describe, follow, locate, release } from '../engine/locate.js';
+
+let loading;
+function opencv() {
+  loading ??= import('@techstark/opencv-js').then(async ({ default: cv }) => {
+    // This module has its own `then` that resolves to itself, so awaiting or returning it never ends.
+    if (!cv.Mat) await new Promise((done) => { cv.onRuntimeInitialized = () => done(); });
+    return { cv };
+  });
+  loading.catch(() => { loading = undefined; });
+  return loading;
+}
+
+function read(cv, image) {
+  const rgba = cv.matFromImageData(image);
+  const gray = new cv.Mat();
+  cv.cvtColor(rgba, gray, cv.COLOR_RGBA2GRAY);
+  rgba.delete();
+  return describe(cv, gray);
+}
+
+let reference;
+let spot;
+let lock;
+let held = [];
+
+const middleOf = (photo) => ({ x: photo.gray.cols / 2, y: photo.gray.rows / 2 });
+
+export const matcher = {
+  /** Sets the marked photo and starts a new live run. */
+  async begin({ image, mark }) {
+    const { cv } = await opencv();
+    matcher.end();
+    reference = read(cv, image);
+    spot = mark;
+    lock = createLock({ follow: (a, b, point) => follow(cv, a, b, point) });
+  },
+
+  async compare({ image }) {
+    const { cv } = await opencv();
+    const view = read(cv, image);
+    try {
+      return locate(cv, reference, view, spot);
+    } finally {
+      release(view);
+    }
+  },
+
+  /** One live frame. `dwelt` means the worker kept aiming at the same thing for the whole lock. */
+  async track({ image }) {
+    const { cv } = await opencv();
+    const frame = read(cv, image);
+    const result = locate(cv, reference, frame, spot);
+    const step = lock.add(frame, result);
+    const keep = lock.frames();
+    let dwelt = false;
+    if (step.state === 'locked') {
+      const now = middleOf(frame);
+      dwelt = keep.slice(0, -1).every((old) => {
+        const then = follow(cv, old, frame, middleOf(old));
+        return then && Math.hypot(then.point.x - now.x, then.point.y - now.y) <= Math.max(60, result.found.r);
+      });
+    }
+    for (const old of [...held, frame]) if (!keep.includes(old)) release(old);
+    held = keep;
+    return { ...step, dwelt, evidence: result.evidence };
+  },
+
+  end() {
+    held.forEach(release);
+    held = [];
+    if (reference) release(reference);
+    reference = undefined;
+    lock = undefined;
+  },
+};
