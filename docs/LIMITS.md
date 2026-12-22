@@ -49,10 +49,12 @@ If the right part falls outside the worker's photo, the saved answer is "I can't
 
 ## What the benchmark does not show
 
-- The limits were tuned on `pipes`, the same scene the figures come from, so the result is optimistic.
+- `pipes` was used to choose the limits, so its result is optimistic. `electro` was used too, and it has not been rerun with this version.
+- `office` was not used to choose any limit. The search and feature settings changed shortly before that run, without looking at `office`. It is still only one indoor scene.
+- One of the 820 answers on `office` was more than 40 pixels off. Wrong answers do happen.
 - The reference positions come from the keypoints in ETH3D's `images.txt`. ETH3D computed them from the photos with COLMAP and [says they are not ground truth](https://www.eth3d.net/documentation). The laser scans are not used here.
 - Those keypoints sit on spots with visible texture. A smooth handle is harder.
-- It measures where the engine places a spot. It does not measure the final match or wrong answer, the start gate, or anything a person does.
+- It measures where the engine places a spot. It does not measure the final match or wrong answer, the live check, the start gate, or anything a person does.
 - The photos come from a DSLR, not a phone.
 - It runs in Node, so its timings do not predict a phone browser.
 
