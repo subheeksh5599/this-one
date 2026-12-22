@@ -13,12 +13,14 @@ function opencv() {
   return loading;
 }
 
-function read(cv, image) {
+const LIVE = 1500; // features per detector for live frames, where speed matters and more frames follow
+
+function read(cv, image, most) {
   const rgba = cv.matFromImageData(image);
   const gray = new cv.Mat();
   cv.cvtColor(rgba, gray, cv.COLOR_RGBA2GRAY);
   rgba.delete();
-  return describe(cv, gray);
+  return describe(cv, gray, most);
 }
 
 let reference;
@@ -29,11 +31,16 @@ let held = [];
 const middleOf = (photo) => ({ x: photo.gray.cols / 2, y: photo.gray.rows / 2 });
 
 export const matcher = {
+  /** Loads OpenCV ahead of time. Must not return it: see the note on `then` above. */
+  async warm() {
+    await opencv();
+  },
+
   /** Sets the marked photo and starts a new live run. */
-  async begin({ image, mark }) {
+  async begin({ image, mark, live }) {
     const { cv } = await opencv();
     matcher.end();
-    reference = read(cv, image);
+    reference = read(cv, image, live ? LIVE : undefined);
     spot = mark;
     lock = createLock({ follow: (a, b, point) => follow(cv, a, b, point) });
   },
@@ -51,7 +58,7 @@ export const matcher = {
   /** One live frame. `dwelt` means the worker kept aiming at the same thing for the whole lock. */
   async track({ image }) {
     const { cv } = await opencv();
-    const frame = read(cv, image);
+    const frame = read(cv, image, LIVE);
     const result = locate(cv, reference, frame, spot);
     const step = lock.add(frame, result);
     const keep = lock.frames();
@@ -65,7 +72,7 @@ export const matcher = {
     }
     for (const old of [...held, frame]) if (!keep.includes(old)) release(old);
     held = keep;
-    return { ...step, dwelt, evidence: result.evidence };
+    return { ...step, dwelt, evidence: result.evidence, details: [reference.count, frame.count] };
   },
 
   end() {
