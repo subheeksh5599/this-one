@@ -178,3 +178,20 @@ The dashboard, the photo links and the agent tools ask Jira for jobs as the curr
 `blocked-jobs` lists marked jobs whose status is in the To Do category and whose gate is closed. `job-status` answers for one job key. Both return the key, summary, status, assignee, whether the part is confirmed, why it is blocked and the last check. Neither changes anything: there is no tool that marks a part or confirms one, and the agent's prompt tells it never to offer that.
 
 External MCP clients are [off by default](https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-mcp/). A site or organisation admin has to turn the tools on for the installed app.
+
+## Build
+
+`npm run build` bundles `ui/` into `static/app/build` with esbuild. OpenCV.js goes in a separate file that loads only when a worker runs a check. The build folder is not in git, so build before you deploy.
+
+## Benchmark
+
+`bench/run.mjs` runs the same `engine/locate.js` in Node on photos from [ETH3D](https://www.eth3d.net). For each ordered pair of photos that share at least 40 keypoints, it carries up to 12 of them from one photo to the other and measures the distance to ETH3D's position for the same point.
+
+| Label in the results file | Meaning |
+|---|---|
+| `right` | Within 20 pixels, at 1280 pixels wide |
+| `close` | More than 20 and up to 40 pixels away |
+| `wrong` | More than 40 pixels away |
+| `refused` | The engine declined to answer |
+
+The photos are not redistributed here. The README has the [current figures](../README.md#what-the-benchmark-measures), and [LIMITS.md](LIMITS.md#what-the-benchmark-does-not-show) explains why they are optimistic.
