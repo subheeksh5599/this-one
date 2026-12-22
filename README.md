@@ -55,6 +55,7 @@ The app is deployed to a Forge development environment and installed on one demo
 - [What the benchmark measures](#what-the-benchmark-measures)
 - [Limitations](#limitations)
 - [Security](#security)
+- [Run it yourself](#run-it-yourself)
 
 ## The problem
 
@@ -157,3 +158,43 @@ The full list is in [LIMITS.md](docs/LIMITS.md).
 - The dashboard and agent tools leave out jobs the user cannot see.
 - The app asks for `read:jira-work`, `write:jira-work` (for the near miss comment) and `storage:app`.
 - The server cannot verify the evidence numbers. [What the server can trust](docs/LIMITS.md#what-the-server-can-trust) goes through each field.
+
+## Run it yourself
+
+```bash
+git clone https://github.com/subheeksh5599/this-one.git
+cd this-one
+npm ci
+npm test
+npm run build
+```
+
+These commands were run from a fresh local clone with Node v26.12.1 and npm 11.20.0. The test run ended with:
+
+```
+ℹ tests 15
+ℹ pass 15
+ℹ fail 0
+```
+
+To put it on your own Jira site, use a Node.js version the [Forge CLI supports](https://developer.atlassian.com/platform/forge/getting-started/), then:
+
+```bash
+npm install -g @forge/cli
+forge login
+forge register
+forge deploy
+forge install
+```
+
+`forge register` replaces `app.id` in `manifest.yml` with your own. Run `npm run build` before every deploy, because the built screens are not in git. The Forge commands were not rerun for this README. The [judge guide](docs/JUDGES.md) carries on from here, including how to add the start gate.
+
+### Commands
+
+| Command | What it does |
+|---|---|
+| `npm test` | Runs the rule and start gate tests |
+| `npm run build` | Bundles the screens into `static/app/build` |
+| `npm run bench -- <folder> pipes` | Runs the benchmark and overwrites `bench/results/latest.json` |
+
+The benchmark needs the undistorted DSLR images for the scene, [downloaded from ETH3D](https://www.eth3d.net/datasets) and unpacked into `<folder>/pipes`. It was not rerun for this README.
