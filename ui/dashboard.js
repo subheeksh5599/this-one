@@ -107,11 +107,13 @@ export async function dashboardView(root) {
       }, `Last check, ${when(last.at)}. ${last.found ? 'Ring: the marked part. ' : ''}Cross: where the worker pointed.`)
       : photo(mark.photo, 'The marked photo. A ring shows the part.', { spot: mark.spot }, `Marked ${when(mark.at)}`);
     const [label, explain] = GROUPS[job.group];
-    return h('section', { class: closed ? 'detail closed' : 'detail', 'aria-label': job.key },
-      h('div', { class: `verdict ${job.group}` }, h('strong', {}, label), h('span', {}, explain(job))),
+    return h('section', { class: closed ? 'detail closed' : 'detail', 'aria-labelledby': 'detail-title' },
+      h('h2', { id: 'detail-title' }, `${job.key} ${job.summary}`),
+      h('div', { class: `verdict ${job.group}` }, h('strong', {}, label), h('span', {}, explain(job)),
+        job.stage === 'indeterminate' && !job.confirmed && h('span', {}, `Work has already started. Jira shows this job as ${job.status}.`)),
       h('div', { class: 'photos' }, main,
         last && h('div', { class: 'small' }, photo(mark.photo, 'The marked photo. A ring shows the part.', { spot: mark.spot }, 'Marked photo'))),
-      mark.note && h('p', {}, mark.note),
+      mark.note && h('p', {}, `Note on the mark: ${mark.note}`),
       h('div', { class: 'actions' }, h('button', { type: 'button', class: 'primary', 'data-key': 'open', onclick: () => router.open(`/browse/${job.key}`) }, `Open ${job.key}`),
         h('span', { class: 'muted' }, job.status)));
   }
