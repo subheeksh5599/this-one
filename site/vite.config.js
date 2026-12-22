@@ -15,6 +15,8 @@ const address = process.env.SITE_URL;
 const opencv = createRequire(import.meta.url).resolve('@techstark/opencv-js');
 const engineSize = `${Math.round(gzipSync(readFileSync(opencv)).length / 1e6)}\u00a0MB`;
 
+const results = () => JSON.parse(readFileSync(resolve(root, '../bench/results/latest.json'), 'utf8'));
+
 /** Height of a JPEG, from its first frame header. */
 function jpegHeight(bytes) {
   let at = 2;
@@ -38,7 +40,7 @@ function sample() {
     name: 'sample-scene',
     resolveId: (id) => (id === 'virtual:scene' ? '\0scene' : undefined),
     load: (id) => (id === '\0scene' ? `export default ${JSON.stringify(read())}` : undefined),
-    transformIndexHtml: { order: 'pre', handler: (html) => fill(html, read()) },
+    transformIndexHtml: { order: 'pre', handler: (html) => fill(html, read(), results()) },
     configureServer(server) {
       server.middlewares.use('/sample/', (req, res, next) => {
         const name = req.url.slice(1).split('?')[0];

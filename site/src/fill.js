@@ -110,13 +110,32 @@ function social(address) {
   ].join('\n  ');
 }
 
-export function fill(html, scene) {
+/** The benchmark in four numbers, added up over every scene in the results file. */
+function proof({ scenes }) {
+  const sum = (key) => Object.values(scenes).reduce((total, scene) => total + scene[key], 0);
+  const trials = sum('trials');
+  const answers = trials - sum('refused');
+  const count = (n) => n.toLocaleString('en-US');
+  const share = (n, of) => `${Math.round((n / of) * 1000) / 10}%`;
+  return {
+    proofTrials: count(trials),
+    proofPhotos: count(sum('photos')),
+    proofRefused: `${Math.round((sum('refused') / trials) * 100)}%`,
+    proofAnswers: count(answers),
+    proofRight: share(sum('right'), answers),
+    proofWrong: count(sum('wrong')),
+    proofWrongShare: share(sum('wrong'), answers),
+  };
+}
+
+export function fill(html, scene, results) {
   const { mark, checks } = scene;
   if (!checks[0]?.right) throw new Error('scene.json has no worker photos yet. Render the samples first.');
   const elsewhere = checks.find((c) => !c.right);
   if (!elsewhere) throw new Error('scene.json needs a photo of another place, without a right part');
   const values = {
     ...hero(scene),
+    ...proof(results),
     social: social(scene.address),
     pair: pair(scene),
     heroFile: 'check-low.jpg',

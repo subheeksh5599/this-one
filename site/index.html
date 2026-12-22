@@ -102,7 +102,7 @@
         <li class="step-start">
           <h3>The job waits for the right one</h3>
           <blockquote>{{blocked}}</blockquote>
-          <p>An admin adds the “Right part confirmed” rule to a workflow step. It is built to hold the job with that message until the newest check is a match.</p>
+          <p>An admin adds the “Right part confirmed” rule to a workflow step. It holds the job with that message until the newest check is a match. If dirt or bad light keeps the app from telling, a project admin can approve the start with a reason.</p>
         </li>
       </ol>
     </section>
@@ -119,6 +119,15 @@
             <figcaption>The same kind of valve in another room.</figcaption>
             <a class="button" id="show-refusal" href="#try">Check this photo</a>
           </figure>
+        </div>
+        <div class="measured">
+          <h3>Measured on {{proofTrials}} trials with real photos</h3>
+          <dl>
+            <div><dt>of trials it refused to answer</dt><dd>{{proofRefused}}</dd></div>
+            <div><dt>of its {{proofAnswers}} answers were within 20 pixels</dt><dd>{{proofRight}}</dd></div>
+            <div><dt>answers were more than 40 pixels off, or {{proofWrongShare}}</dt><dd>{{proofWrong}}</dd></div>
+          </dl>
+          <p>{{proofPhotos}} photos of three indoor scenes from the public ETH3D set, 1280 pixels on the longer side. Many pairs were taken from very different angles. Two of the scenes were also used to choose the limits, so expect worse on a new site. This tests where the matcher places a spot in a photo, not the live camera. <a href="https://github.com/subheeksh5599/this-one#what-the-benchmark-measures">See the results for each scene</a></p>
         </div>
         <div class="limits">
           <h3>Where it falls short</h3>

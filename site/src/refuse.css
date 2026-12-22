@@ -8,6 +8,12 @@
 .reasons strong { font-size: 1.1875rem; line-height: 1.35; font-weight: 700; letter-spacing: -0.01em; text-wrap: balance; }
 .reasons span { padding-top: 1px; color: var(--color-ink-2); text-wrap: balance; }
 .refuse .button { margin-top: var(--space-lg); }
+.measured { margin-top: var(--space-3xl); }
+.measured dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-lg) var(--space-2xl); margin-block: var(--space-lg); }
+.measured dl div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: var(--space-2xs); }
+.measured dd { margin: 0; font-size: clamp(2.25rem, 5vw, 3.5rem); line-height: 1; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.measured dt { color: var(--color-ink-2); text-wrap: balance; }
+.measured p { max-width: 78ch; color: var(--color-ink-2); }
 .limits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-md) var(--space-2xl); margin-top: var(--space-3xl); }
 .limits h3 { grid-column: 1 / -1; }
 .limits p { color: var(--color-ink-2); }
@@ -30,6 +36,7 @@ footer .button { justify-self: start; }
 @media (max-width: 600px) {
   .cases { grid-template-columns: minmax(0, 1fr); }
   .limits { grid-template-columns: minmax(0, 1fr); margin-top: var(--space-2xl); }
+  .measured dl { grid-template-columns: minmax(0, 1fr); }
   footer { grid-template-columns: minmax(0, 1fr); }
   footer .status { grid-row: auto; }
 }
