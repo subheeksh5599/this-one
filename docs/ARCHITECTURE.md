@@ -139,3 +139,36 @@ The workflow validator calls `mayStart`, which looks the job up as the app and r
 ## Near misses
 
 When the server's answer is "wrong part", `addCheck` saves the check and then writes a comment on the job as the app. The comment gives the direction of the right part. Another wrong check on the same mark within two minutes of an earlier one adds no comment. If the comment fails, the check stays saved.
+
+## Storage
+
+| Where | Key | Contents |
+|---|---|---|
+| Key-value store | `mark:<job id>` | Mark ID, photo key and size, circle, note, who, when |
+| Key-value store | `checks:<job id>` | The 20 newest checks: mark ID, photo key and size, aim, position found, answer, who, when |
+| Object store | `<job id>/mark/<uuid>` | Marked photo |
+| Object store | `<job id>/check/<uuid>` | Check photo |
+
+Marks and checks have separate keys. If a supervisor replaces the mark while a worker is checking, the check still names the old mark and cannot open the gate.
+
+The evidence numbers are not stored. Nothing deletes photos yet.
+
+## Permissions
+
+| Scope | Why |
+|---|---|
+| `read:jira-work` | Read jobs, and ask Jira what the current user may do |
+| `write:jira-work` | Add the near miss comment |
+| `storage:app` | Keep marks, checks and photos |
+
+The manifest also allows `unsafe-eval` for scripts, which the OpenCV.js build needs.
+
+Installing the app does not give everyone access to everything. For each request from the panel, the function asks Jira what that user may do on that job:
+
+| Action | Jira permission |
+|---|---|
+| See the mark and checks | Browse Projects |
+| Mark a part | Edit Issues |
+| Check a part | Transition Issues |
+
+The dashboard, the photo links and the agent tools ask Jira for jobs as the current user, so jobs that user cannot see are left out. Two calls run as the app instead: the validator's lookup and the near miss comment.
