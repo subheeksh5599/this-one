@@ -89,6 +89,9 @@ resolver.define('addCheck', onJob('TRANSITION_ISSUES', async ({ payload, issueId
   const logged = await logNearMiss(issueId, check);
   return { check, logged, ...(await jobState(issueId)) };
 }));
+resolver.define('report', ({ payload }) => {
+  console.warn('Browser:', JSON.stringify(String(payload?.text ?? '').slice(0, 500)));
+});
 resolver.define('photos', async ({ payload }) => {
   // The dashboard has no single job in context, so check every job the keys belong to.
   const keys = (payload?.keys ?? []).filter((k) => typeof k === 'string' && /^\d+\/(mark|check)\//.test(k)).slice(0, 40);
