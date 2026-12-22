@@ -1,5 +1,5 @@
 {
-  "measuredAt": "2026-12-22T08:02:17.642Z",
+  "measuredAt": "2026-12-22T08:27:48.857Z",
   "limits": {
     "votes": 8,
     "gap": 220,
@@ -10,25 +10,6 @@
   },
   "side": 1280,
   "scenes": {
-    "pipes": {
-      "photos": 14,
-      "trials": 1224,
-      "right": 152,
-      "close": 1,
-      "wrong": 0,
-      "refused": 1071,
-      "reasons": {
-        "edge": 323,
-        "too-little": 70,
-        "unstable": 48,
-        "different-place": 453,
-        "twin": 116,
-        "changed": 61
-      },
-      "medianErrorPx": 1.65,
-      "medianPairMs": 504,
-      "medianLocateMs": 0
-    },
     "office": {
       "photos": 26,
       "trials": 2640,
@@ -45,7 +26,26 @@
         "too-little": 130
       },
       "medianErrorPx": 1.09,
-      "medianPairMs": 422,
+      "medianPairMs": 17,
+      "medianLocateMs": 0
+    },
+    "pipes": {
+      "photos": 14,
+      "trials": 1224,
+      "right": 152,
+      "close": 1,
+      "wrong": 0,
+      "refused": 1071,
+      "reasons": {
+        "edge": 323,
+        "too-little": 70,
+        "unstable": 48,
+        "different-place": 453,
+        "twin": 116,
+        "changed": 61
+      },
+      "medianErrorPx": 1.65,
+      "medianPairMs": 21,
       "medianLocateMs": 0
     }
   }
