@@ -75,7 +75,7 @@ The app is a check for honest mistakes. It is not a defence against a worker who
 ## Limits of the near miss log
 
 - Only a "wrong part" answer is logged. Refusals are not.
-- Another wrong check on the same mark within two minutes of an earlier one adds no comment. Someone who keeps failing at shorter intervals produces one comment for the whole run.
+- Another wrong check on the same mark within two minutes of an earlier one adds no comment. The two minutes restart with each wrong check, so a long run of them produces a single comment.
 - If Jira refuses the comment, the check is still saved and the worker is not told that logging failed.
 - "Near miss" here means a photo check pointed at the wrong part. It is not evidence that anyone was about to be hurt.
 
