@@ -116,6 +116,12 @@ The worker keeps the part in the ring in the middle of the screen. Each camera f
 
 The matching runs on the worker's device, so the function receives numbers rather than proof. It ignores any verdict in the request and decides from the numbers itself. Someone could still forge the numbers; see [Forged numbers](LIMITS.md#forged-numbers).
 
+### Where the matching runs
+
+`ui/match.js` first tries a background worker, so the camera picture stays smooth. Jira's content policy blocks OpenCV.js there. The app then loads the same code on the page and carries on. The picture may pause while a frame is compared.
+
+If the worker or a comparison fails, or a live check is still looking after 12 seconds, the browser sends a line of text and numbers to the app's log. It is cut to 500 characters and never contains a photo.
+
 ## How the engine finds the spot
 
 `engine/locate.js` never tries to recognise the part. It asks where the marked spot went between two photos.
