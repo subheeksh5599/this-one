@@ -1,0 +1,17 @@
+.steps { padding-block: var(--space-4xl) var(--space-3xl); }
+.steps ol { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-3xl) var(--gap-columns); margin-top: var(--space-xl); }
+.steps h3 { margin-top: var(--space-lg); }
+.steps h3 + p, blockquote + p { margin-top: var(--space-xs); color: var(--color-ink-2); }
+.step-mark { grid-column: 1 / 8; }
+.step-check { grid-column: 8 / 13; padding-top: var(--space-4xl); }
+.step-start { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: start; }
+.step-start h3 { grid-column: 1 / 4; margin-top: 0; padding-top: 0.35em; }
+.step-start blockquote { grid-column: 4 / 13; margin: 0; font-size: var(--text-section); line-height: 1.08; font-weight: 800; letter-spacing: -0.03em; text-wrap: balance; }
+.step-start p { grid-column: 4 / 10; margin-top: var(--space-md); }
+
+@media (max-width: 860px) {
+  .steps { padding-block: var(--space-3xl) var(--space-2xl); }
+  .steps ol { gap: var(--space-2xl) 0; }
+  .step-mark, .step-check, .step-start, .step-start > * { grid-column: 1 / -1; }
+  .step-check { padding-top: 0; }
+}

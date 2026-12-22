@@ -2,6 +2,9 @@
 import { ADVICE } from '../../engine/rules.js';
 import { crossMarkup, ringMarkup } from './ring.js';
 
+// What a job says while it waits for a check. Same words as gate() in src/service.js.
+const BLOCKED = 'Check the part with your phone before starting this job.';
+
 export const WIDE = 1280; // sample photos and the engine both work at this width
 
 const image = (photo) =>
@@ -71,6 +74,7 @@ export function fill(html, scene) {
     markFile: mark.file,
     markBox: `0 0 ${WIDE} ${mark.height}`,
     markInside: image(mark) + ringMarkup(mark.spot),
+    blocked: BLOCKED,
     choices: checks.map((_, i) =>
       `<label class="pick"><input type="radio" name="photo" value="${i}"${i ? '' : ' checked'}><span>Photo ${i + 1}</span></label>`).join(''),
     engineSize: scene.engineSize,

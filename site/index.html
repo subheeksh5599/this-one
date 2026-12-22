@@ -34,7 +34,7 @@
       <div class="back">
         <label for="step-back">Step back</label>
         <input type="range" id="step-back" min="0" max="100" value="100">
-        <p class="lead">So This One doesn’t go by the part. It goes by the pipes, labels and marks around it, and works out where the circled spot sits in the new photo.</p>
+        <p class="lead">So This One doesn’t go by the part alone. It uses the pipes, labels and marks around it, and works out where the circled spot sits in the new photo.</p>
       </div>
     </section>
     <section class="try" id="try" aria-labelledby="try-title">
@@ -74,8 +74,29 @@
         </div>
       </div>
     </section>
+    <section class="steps wrap" aria-labelledby="steps-title">
+      <h2 id="steps-title">Circle it, check it, start.</h2>
+      <ol>
+        <li class="step-mark">
+          <div class="photo">{{markPhoto}}</div>
+          <h3>The supervisor circles the part</h3>
+          <p>They photograph the equipment on the Jira job and draw round the part that needs work.</p>
+        </li>
+        <li class="step-check">
+          <div class="photo">{{checkPhoto}}</div>
+          <h3>The worker photographs theirs</h3>
+          <p>They put the cross on the part they are about to touch. The answer is “This one”, “Not this one” with a direction, or “I can’t tell from here”.</p>
+        </li>
+        <li class="step-start">
+          <h3>The job waits for the right one</h3>
+          <blockquote>{{blocked}}</blockquote>
+          <p>An admin adds the “Right part confirmed” rule to a workflow step, and it holds the job with that message. The newest check decides, so a later wrong one closes the gate again.</p>
+        </li>
+      </ol>
+    </section>
   </main>
   <script type="module" src="./src/try.js"></script>
   <script type="module" src="./src/step-back.js"></script>
+  <script type="module" src="./src/reveal.js"></script>
 </body>
 </html>
