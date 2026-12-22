@@ -115,11 +115,14 @@ input[type='text'] {
 .dot.unsure { background: var(--edge); }
 .dot.ready { background: var(--right); border-color: var(--right); }
 .detail { display: grid; gap: 16px; grid-column: 2; grid-row: 1 / -1; }
-.photos { display: grid; grid-template-columns: minmax(0, 1fr) 200px; gap: 16px; align-items: start; }
-.photos figure:only-child { grid-column: 1 / -1; }
+.photos { display: flex; gap: 16px; align-items: start; }
+.photos figure { min-width: 0; }
+.photos canvas { width: auto; max-width: 100%; max-height: 520px; }
+.small { flex: 0 0 200px; }
+.missing { display: grid; gap: 12px; justify-items: start; padding: 24px; border-radius: 8px; background: var(--raised); }
 .empty { padding: 48px 0; max-width: 420px; display: grid; gap: 8px; }
 
-@media (max-width: 1000px) { .photos { grid-template-columns: minmax(0, 1fr); } .small { max-width: 200px; } }
+@media (max-width: 1000px) { .photos { flex-direction: column; } .small { flex-basis: auto; max-width: 200px; } }
 @media (max-width: 700px) {
   .board { padding: 16px; }
   .jobs { display: block; }

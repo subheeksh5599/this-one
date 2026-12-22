@@ -3,7 +3,7 @@ import { place } from '../engine/rules.js';
 import { call, photos } from './api.js';
 import { arrange, headline, unclear } from './dashboard-jobs.js';
 import { h, when } from './dom.js';
-import { MARKER, RIGHT, WRONG, paint } from './photo.js';
+import { MARKER, RIGHT, paint } from './photo.js';
 
 const GROUPS = {
   wrong: ['Wrong part', (j) => `The worker pointed at the wrong part. The marked part was ${place(j.last.direction)}.`],
@@ -101,29 +101,31 @@ export async function dashboardView(root) {
 
   function detail(job) {
     const { mark, last } = job;
-    const canvas = h('canvas', { role: 'img', 'aria-label': last ? 'Photo from the last check' : 'The marked part' });
-    const small = last && h('canvas', { role: 'img', 'aria-label': 'The marked part' });
-    const failed = h('p', { class: 'notice', hidden: true }, 'A photo could not be loaded.');
-    photos([mark.photo.key, last?.photo.key].filter(Boolean)).then((got) => {
-      const marked = got.get(mark.photo.key);
-      const checked = last && got.get(last.photo.key);
-      failed.hidden = Boolean(marked && (!last || checked));
-      if (marked) paint(small ?? canvas, marked, { spot: mark.spot });
-      if (checked) {
-        paint(canvas, checked, {
-          spot: last.found ?? undefined, spotColor: last.verdict === 'match' ? RIGHT : MARKER,
-          aim: last.aim, aimColor: last.verdict === 'wrong' ? WRONG : '#ffffff',
-        });
-      }
-    }).catch(() => { failed.hidden = false; });
+    const main = last
+      ? photo(last.photo, `Photo from the check. ${last.found ? 'A ring shows the marked part and a cross' : 'A cross'} shows where the worker pointed.`, {
+        spot: last.found ?? undefined, spotColor: last.verdict === 'match' ? RIGHT : MARKER, aim: last.aim,
+      }, `Last check, ${when(last.at)}. ${last.found ? 'Ring: the marked part. ' : ''}Cross: where the worker pointed.`)
+      : photo(mark.photo, 'The marked photo. A ring shows the part.', { spot: mark.spot }, `Marked ${when(mark.at)}`);
     const [label, explain] = GROUPS[job.group];
     return h('section', { class: closed ? 'detail closed' : 'detail', 'aria-label': job.key },
       h('div', { class: `verdict ${job.group}` }, h('strong', {}, label), h('span', {}, explain(job))),
-      h('div', { class: 'photos' }, h('figure', {}, canvas, h('figcaption', {}, last ? `Last check, ${when(last.at)}` : `Marked ${when(mark.at)}`)),
-        small && h('figure', { class: 'small' }, small, h('figcaption', {}, 'Marked part'))),
-      failed, mark.note && h('p', {}, mark.note),
+      h('div', { class: 'photos' }, main,
+        last && h('div', { class: 'small' }, photo(mark.photo, 'The marked photo. A ring shows the part.', { spot: mark.spot }, 'Marked photo'))),
+      mark.note && h('p', {}, mark.note),
       h('div', { class: 'actions' }, h('button', { type: 'button', class: 'primary', 'data-key': 'open', onclick: () => router.open(`/browse/${job.key}`) }, `Open ${job.key}`),
         h('span', { class: 'muted' }, job.status)));
+  }
+
+  /** One stored photo with its markings. Each loads alone, so one that fails does not hide the other. */
+  function photo({ key, width, height }, name, marks, caption) {
+    const canvas = h('canvas', { role: 'img', 'aria-label': name, width, height });
+    const figure = h('figure', {}, canvas, h('figcaption', {}, caption));
+    photos([key]).then((got) => {
+      if (!got.has(key)) throw new Error('missing');
+      paint(canvas, got.get(key), marks);
+    }).catch(() => canvas.replaceWith(h('div', { class: 'missing' }, h('p', { role: 'status' }, 'This photo could not be loaded'),
+      h('button', { type: 'button', 'data-key': `retry-${key}`, onclick: draw }, 'Try again'))));
+    return figure;
   }
 
   phone.addEventListener('change', () => { if (jobs.length) draw(); });
