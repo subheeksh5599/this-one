@@ -1,0 +1,196 @@
+import { ADVICE } from '../engine/rules.js';
+import { call, photos, upload } from './api.js';
+import { h, when } from './dom.js';
+import { MARKER, RIGHT, WRONG, capture, paint, pointIn, toBlob, toCanvas } from './photo.js';
+
+// Lets the button label paint before heavy work. A timer still fires if the worker switches apps.
+const nextFrame = () => new Promise((done) => { setTimeout(done, 50); });
+
+export async function jobView(root) {
+  let state = await call('job');
+  let camera;
+
+  const show = (...children) => {
+    camera?.stop();
+    camera = undefined;
+    root.replaceChildren(h('div', { class: 'job' }, ...children));
+  };
+  const notice = h('p', { class: 'notice', role: 'alert', hidden: true });
+  const say = (error) => {
+    notice.textContent = error?.message ?? '';
+    notice.hidden = !error;
+  };
+
+  /** Runs one action with its button disabled, and shows any failure in place. */
+  const act = async (button, busy, work) => {
+    const label = button.textContent;
+    button.disabled = true;
+    button.textContent = busy;
+    say(null);
+    try {
+      await nextFrame();
+      await work();
+    } catch (error) {
+      say(error);
+      button.disabled = false;
+      button.textContent = label;
+    }
+  };
+
+  function home() {
+    say(null);
+    if (!state.mark) return markStart();
+    const { mark, checks, gate } = state;
+    const last = checks.find((c) => c.markId === mark.id);
+    const canvas = h('canvas', { role: 'img', 'aria-label': 'The marked part' });
+    show(
+      h('div', { class: `status ${gate.open ? 'right' : ''}` },
+        h('strong', {}, gate.open ? 'Right part confirmed' : 'This job cannot start yet'),
+        h('span', {}, gate.open ? `Checked ${when(gate.at)}` : gate.message)),
+      h('figure', {}, canvas, mark.note && h('figcaption', {}, mark.note)),
+      notice,
+      h('div', { class: 'actions' },
+        h('button', { type: 'button', class: 'primary', onclick: checkStart }, last ? 'Check again' : 'Check the part'),
+        h('button', { type: 'button', onclick: markStart }, 'Change the mark')),
+    );
+    photos([mark.photo.key]).then((got) => {
+      const image = got.get(mark.photo.key);
+      if (image) paint(canvas, image, { spot: mark.spot });
+      else say(new Error('The marked photo could not be loaded. Reload the page.'));
+    }).catch(say);
+  }
+
+  function markStart() {
+    say(null);
+    camera = undefined;
+    const c = capture({ label: 'Use camera', onPhoto: markDraw, onError: say });
+    show(
+      h('h1', {}, 'Mark the right part'),
+      h('p', {}, 'Take a photo from where the worker will stand. Include plenty of what is around the part.'),
+      c.root, notice,
+      state.mark && h('button', { type: 'button', class: 'quiet', onclick: home }, 'Back'),
+    );
+    camera = c;
+  }
+
+  function markDraw(photo) {
+    let spot;
+    let from;
+    const canvas = h('canvas', { class: 'draw', tabindex: '0', 'aria-label': 'Photo. Drag from the middle of the part outwards, or use arrow keys to move the circle and plus or minus to resize it.' });
+    const hint = h('p', { 'aria-live': 'polite' }, 'Drag from the middle of the part outwards.');
+    const save = h('button', { type: 'button', class: 'primary', disabled: true }, 'Save mark');
+    const redraw = () => paint(canvas, photo, { spot });
+    const settle = () => {
+      save.disabled = !spot;
+      if (spot) hint.textContent = 'Drag again to change the circle.';
+    };
+    const change = (next) => { spot = next; redraw(); };
+    canvas.addEventListener('pointerdown', (e) => {
+      canvas.setPointerCapture(e.pointerId);
+      from = pointIn(canvas, e);
+      change({ ...from, r: 36 });
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!from) return;
+      const p = pointIn(canvas, e);
+      change({ ...from, r: Math.min(400, Math.max(24, Math.hypot(p.x - from.x, p.y - from.y))) });
+    });
+    canvas.addEventListener('pointerup', () => { from = undefined; settle(); });
+    canvas.addEventListener('pointercancel', () => { from = undefined; settle(); });
+    canvas.addEventListener('keydown', (e) => {
+      const s = spot ?? { x: photo.width / 2, y: photo.height / 2, r: 60 };
+      const move = { ArrowLeft: [-12, 0, 0], ArrowRight: [12, 0, 0], ArrowUp: [0, -12, 0], ArrowDown: [0, 12, 0], '+': [0, 0, 6], '=': [0, 0, 6], '-': [0, 0, -6] }[e.key];
+      if (!move) return;
+      e.preventDefault();
+      change({
+        x: Math.min(photo.width, Math.max(0, s.x + move[0])),
+        y: Math.min(photo.height, Math.max(0, s.y + move[1])),
+        r: Math.min(400, Math.max(24, s.r + move[2])),
+      });
+      settle();
+    });
+    const note = h('input', { id: 'note', type: 'text', maxlength: '200', autocomplete: 'off' });
+    save.addEventListener('click', () => act(save, 'Saving', async () => {
+      const key = await upload('uploadMark', await toBlob(photo));
+      state = await call('setMark', { photo: { key, width: photo.width, height: photo.height }, spot, note: note.value });
+      home();
+    }));
+    redraw();
+    show(
+      h('h1', {}, 'Circle the right part'), hint, canvas,
+      h('label', { for: 'note' }, 'Note for the worker (optional)'), note, notice,
+      h('div', { class: 'actions' }, save, h('button', { type: 'button', onclick: markStart }, 'Use another photo')),
+    );
+  }
+
+  function checkStart() {
+    say(null);
+    const c = capture({ label: 'Use camera', onPhoto: checkAim, onError: say });
+    show(
+      h('h1', {}, 'Point at the part you are about to touch'),
+      h('p', {}, 'Stand close to where the marked photo was taken and keep the surroundings in view.'),
+      c.root, notice,
+      h('button', { type: 'button', class: 'quiet', onclick: home }, 'Back'),
+    );
+    camera = c;
+  }
+
+  function checkAim(photo) {
+    let aim = { x: photo.width / 2, y: photo.height / 2 };
+    const canvas = h('canvas', { class: 'draw', tabindex: '0', 'aria-label': 'Your photo. Tap the part you are about to touch, or move the cross with the arrow keys.' });
+    const redraw = () => paint(canvas, photo, { aim });
+    canvas.addEventListener('pointerdown', (e) => { aim = pointIn(canvas, e); redraw(); });
+    canvas.addEventListener('keydown', (e) => {
+      const move = { ArrowLeft: [-12, 0], ArrowRight: [12, 0], ArrowUp: [0, -12], ArrowDown: [0, 12] }[e.key];
+      if (!move) return;
+      e.preventDefault();
+      aim = { x: Math.min(photo.width, Math.max(0, aim.x + move[0])), y: Math.min(photo.height, Math.max(0, aim.y + move[1])) };
+      redraw();
+    });
+    const go = h('button', { type: 'button', class: 'primary' }, 'Check this part');
+    go.addEventListener('click', () => act(go, 'Comparing photos', async () => {
+      const { mark } = state;
+      const image = (await photos([mark.photo.key])).get(mark.photo.key);
+      if (!image) throw new Error('The marked photo could not be loaded. Try again.');
+      const { compare } = await import('./match.js');
+      const { found, evidence } = await compare(toCanvas(image), photo, mark.spot);
+      const key = await upload('uploadCheck', await toBlob(photo));
+      const result = await call('addCheck', {
+        markId: mark.id, photo: { key, width: photo.width, height: photo.height }, aim, found, evidence,
+      });
+      state = { mark: result.mark, checks: result.checks, gate: result.gate };
+      answer(photo, result.check);
+    }));
+    redraw();
+    show(
+      h('h1', {}, 'Is the cross on the part you will touch?'),
+      h('p', {}, 'Tap the photo to move it.'), canvas, notice,
+      h('div', { class: 'actions' }, go, h('button', { type: 'button', onclick: checkStart }, 'Retake')),
+    );
+  }
+
+  function answer(photo, check) {
+    const canvas = h('canvas', { role: 'img', 'aria-label': 'Your photo with the result' });
+    const text = {
+      match: ['This one', 'The job can start.'],
+      wrong: ['Not this one', `The right part is ${check.direction} from where you pointed.`],
+      unsure: ["I can't tell from here", ADVICE[check.reason] ?? 'Take another photo.'],
+    }[check.verdict];
+    paint(canvas, photo, {
+      spot: check.found ?? undefined,
+      spotColor: check.verdict === 'match' ? RIGHT : MARKER,
+      aim: check.aim,
+      aimColor: check.verdict === 'wrong' ? WRONG : '#ffffff',
+    });
+    const done = check.verdict === 'match';
+    show(
+      h('div', { class: `verdict ${check.verdict}`, role: 'status' }, h('strong', {}, text[0]), h('span', {}, text[1])),
+      canvas,
+      h('div', { class: 'actions' },
+        !done && h('button', { type: 'button', class: 'primary', onclick: checkStart }, 'Check again'),
+        h('button', { type: 'button', class: done ? 'primary' : '', onclick: home }, done ? 'Done' : 'Back to the job')),
+    );
+  }
+
+  home();
+}
