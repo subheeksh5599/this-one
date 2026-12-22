@@ -22,9 +22,9 @@ The unit tests cover the decision rules, the live lock and the start gate with a
 
 ## Where the matching fails
 
-It refuses often. In [`bench/results/latest.json`](../bench/results/latest.json) the engine declined 1012 of 1224 trials on the `pipes` scene. Most photo pairs taken from very different angles end in "I can't tell from here". The worker has to stand close to where the marked photo was taken.
+It refuses often. In [`bench/results/latest.json`](../bench/results/latest.json) the engine declined 1071 of 1224 trials on the `pipes` scene and 1820 of 2640 on `office`. Many photo pairs taken from very different angles end in "I can't tell from here". The worker has to stand close to where the marked photo was taken.
 
-It needs detail around the part. At least 12 nearby matches must agree, and they must surround the mark. A valve on a blank wall, a part at the edge of the photo or a close-up with no background will usually be refused.
+It needs detail around the part. At least 8 nearby matches must agree, and the widest empty side around the mark can be at most 220 degrees. The search reaches 190 pixels from the mark, or 380 when the close surroundings are plain. At least 10 matches farther out must also agree. A valve on a blank wall, a part at the edge of the photo or a close-up with no background will usually be refused.
 
 Two places that look the same can fool it. The engine tells identical valves apart by what is around them. If a plant has two identical skids with the same pipes, labels and background, the surroundings match too, and a check at the wrong skid could come back as a match. Nothing in the app reads GPS, a barcode or an asset tag. Mark from a position that includes something unique, such as a number plate.
 
