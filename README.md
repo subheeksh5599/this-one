@@ -62,6 +62,7 @@ The app is deployed to production and installed on one Jira site. The main path 
 
 ## Table of contents
 
+- [Demo](#demo)
 - [Live status](#live-status)
 - [The problem](#the-problem)
 - [What it does](#what-it-does)
