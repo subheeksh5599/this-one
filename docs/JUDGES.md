@@ -6,6 +6,9 @@ Status: the app is deployed to a Forge development environment and installed on 
 
 - [What you need](#what-you-need)
 - [1. Install the app](#1-install-the-app)
+- [2. Add the start gate](#2-add-the-start-gate)
+- [3. Open a job and add the panel](#3-open-a-job-and-add-the-panel)
+- [4. Mark the right part](#4-mark-the-right-part)
 
 ## What you need
 
@@ -39,3 +42,33 @@ forge install
 `forge register` gives the copy its own app ID and changes `app.id` in `manifest.yml`. For `forge install`, choose Jira and enter your site address.
 
 The first block was run from a fresh clone. The Forge block was not run for this guide.
+
+## 2. Add the start gate
+
+The app cannot block a job until its rule is on the transition that starts work, usually To Do to In Progress.
+
+In a team-managed space:
+
+1. Next to the space name, open **More actions (•••)**, then **Space settings**, then **Work types**.
+2. Pick the work type and select **Edit workflow**.
+3. Select **Rules**, choose **Right part confirmed**, and pick the transition that starts work.
+4. Add the rule and save the workflow.
+
+In a company-managed space, edit the workflow, select the same transition and add **Right part confirmed** as a validator.
+
+Leave the Create transition alone. A new job has no mark yet, so the rule would refuse it.
+
+## 3. Open a job and add the panel
+
+1. Open or create a job that is still in To Do.
+2. Find **This One** among the app buttons on the job and select it. Jira shows app panel buttons only to people who can edit the job.
+
+The panel opens on **Mark the right part**.
+
+## 4. Mark the right part
+
+1. Select **Choose a photo** and pick photo A, or select **Use camera** and then **Take photo**.
+2. Drag from the middle of one object outwards. Keep the circle tight, because anything inside it will count as the right part.
+3. Add a note if you like, then select **Save mark**.
+
+The panel should say **This job cannot start yet**, with "Check the part with your phone before starting this job."
