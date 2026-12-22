@@ -75,6 +75,10 @@ The new ID matters. Checks name the mark they were made against, so replacing th
 
 ## Checking a part
 
+A worker can choose a photo or use the live camera. Both end in the same `addCheck` call.
+
+### With a photo
+
 ```mermaid
 sequenceDiagram
   actor W as Worker
@@ -92,6 +96,23 @@ sequenceDiagram
   F-->>B: match, wrong or unsure
   B-->>W: Answer drawn on the photo
 ```
+
+### With the live camera
+
+The worker keeps the part in the ring in the middle of the screen. Each camera frame is compared with the marked photo, and `engine/lock.js` decides when to trust the result:
+
+- Three frames in a row must pass every rule.
+- Their positions must agree within 18 pixels, once carried into the newest frame.
+- The scene must have shifted by at least 12 pixels across those frames. Copies of one frame, or a phone held still, only get "Move a little".
+- One unclear or disagreeing frame starts the count again.
+
+| Result | What happens |
+|---|---|
+| Locked, aim inside the circle | The frame freezes. The worker selects **Confirm this part**, and only then is the check saved. |
+| Locked, aim outside the circle | The screen says "Not this one" with a direction. If the worker held that aim through the three frames, one wrong check is saved for that live session. |
+| Not locked | Nothing is saved. The screen shows advice. |
+
+### What the server receives
 
 The matching runs on the worker's device, so the function receives numbers rather than proof. It ignores any verdict in the request and decides from the numbers itself. Someone could still forge the numbers; see [Forged numbers](LIMITS.md#forged-numbers).
 
