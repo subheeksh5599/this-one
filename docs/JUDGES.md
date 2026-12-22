@@ -13,6 +13,8 @@ Status: the app is deployed to a Forge development environment and installed on 
 - [6. Check the wrong part](#6-check-the-wrong-part)
 - [7. Check the right part](#7-check-the-right-part)
 - [8. Start the job](#8-start-the-job)
+- [9. Open the dashboard](#9-open-the-dashboard)
+- [10. Ask Rovo](#10-ask-rovo)
 
 ## What you need
 
@@ -104,3 +106,18 @@ Expected answer: **This one**, "The job can start." Select **Done** and the pane
 Move the job to In Progress again. This time Jira should allow it.
 
 To see the gate close again, move the job back to To Do and repeat step 6. The newest check decides, so a wrong check after a match blocks the job.
+
+## 9. Open the dashboard
+
+Open **Part checks** from the Apps menu. It lists every marked job you can see, up to 500. The filters are **All**, **Wrong part**, **Not clear**, **Not checked** and **Confirmed**. Select a job to see its last check beside the marked part.
+
+## 10. Ask Rovo
+
+This needs a site with Rovo turned on. Open Rovo chat, choose the **This One** agent and ask:
+
+- "Which jobs can't start yet?"
+- "Why is this job blocked?"
+
+The agent can only read. It should decline if you ask it to confirm a part. Its list covers marked jobs that are still in To Do, so mark a second job and leave it unchecked if you want something in it.
+
+For an outside MCP client, an admin first has to turn on the app's tools. Atlassian describes this [on the Rovo MCP page](https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-mcp/).
