@@ -36,7 +36,7 @@ function hero(scene) {
     + crossMarkup(wrong).replace('class="cross"', 'class="cross is-wrong"')
     + ringMarkup({ ...right, r: scene.mark.spot.r * ROOMY });
   const label = 'A wall of pipes with two identical red valves. One has a red cross, the other a hand-drawn yellow ring.';
-  const wide = frame(photo, middle, WIDE, 2.7);
+  const wide = frame(photo, middle, WIDE, 2.4);
   const narrow = frame(photo, middle, Math.max(apart * 1.75, 640), 1.12);
   const split = (box) => pct((middle.x - box[0]) / box[2]);
   const words = [
