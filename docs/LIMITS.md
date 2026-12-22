@@ -102,7 +102,8 @@ The app is a check for honest mistakes. It is not a defence against a worker who
 - Nothing deletes photos. Replaced marks, and checks that drop out of the history, leave their photos in Forge storage.
 - Each job keeps its 20 newest checks.
 - The dashboard and the blocked jobs tool read at most 500 marked jobs. Later ones are left out without a warning.
-- The blocked jobs tool returns at most 50 jobs, although its `count` includes all it found.
+- The blocked jobs tool returns at most 50 jobs, and also reports how many it found.
 - Jobs without a mark never appear on the dashboard or in the blocked jobs list, even when the validator is blocking them.
+- Browser failures are logged as text and numbers, never as photos. A failure can only be traced from that short line.
 - The app needs a connection. There is no offline mode.
 - The matching library is about 10.8 MB before compression, and loads the first time someone runs a check.
