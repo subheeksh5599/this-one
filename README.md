@@ -137,23 +137,25 @@ Photos go to Forge object storage. Marks and checks go to Forge's key-value stor
 
 ## What the benchmark measures
 
-`bench/run.mjs` carries points from one real photo to another and measures how far each lands from its reference position. It uses the `pipes` scene from [ETH3D](https://www.eth3d.net). Those photos are not redistributed here.
+`bench/run.mjs` carries points from one real photo to another and measures how far each lands from its reference position. It uses the `pipes` and `office` scenes from [ETH3D](https://www.eth3d.net). Those photos are not redistributed here.
 
 Every figure below comes from [`bench/results/latest.json`](bench/results/latest.json), measured 22 December 2026.
 
-| Result on `pipes` | Count |
-|---|---|
-| Photos | 14 |
-| Trials | 1224 |
-| Refused | 1012 |
-| Answered, within 20 pixels | 210 |
-| Answered, 20 to 40 pixels away | 1 |
-| Answered, more than 40 pixels away | 1 |
-| Median error when it answered | 1.25 pixels |
+| Result | `pipes` | `office` |
+|---|---|---|
+| Photos | 14 | 26 |
+| Trials | 1224 | 2640 |
+| Refused | 1071 | 1820 |
+| Answered, within 20 pixels | 152 | 807 |
+| Answered, 20 to 40 pixels away | 1 | 12 |
+| Answered, more than 40 pixels away | 0 | 1 |
+| Median error when it answered | 1.65 pixels | 1.09 pixels |
 
-It refused 83% of the trials. When it did answer, 210 of 212 positions were within 20 pixels, on photos 1280 pixels wide.
+It refuses most trials: 87% on `pipes` and 69% on `office`. Many of those pairs were taken from very different angles. When it did answer on `office`, 807 of 820 positions were within 20 pixels, on photos whose longer side is 1280 pixels.
 
-Read this as an optimistic result. The limits were tuned on this same scene, and the reference points sit on textured spots that are easier to match than a plain handle. ETH3D also [does not treat those points as ground truth](https://www.eth3d.net/documentation). [LIMITS.md](docs/LIMITS.md#what-the-benchmark-does-not-show) has the rest.
+`pipes` was used to choose the limits, so its result is optimistic. So was a third scene, `electro`, which has not been rerun with this version. `office` was not used to choose any limit. The engine's search and feature settings did change shortly before this run, without looking at `office`.
+
+This measures where the engine places a spot in single photos. It does not measure the live check, a phone camera or a person at work. [LIMITS.md](docs/LIMITS.md#what-the-benchmark-does-not-show) has the rest.
 
 ## Limitations
 
