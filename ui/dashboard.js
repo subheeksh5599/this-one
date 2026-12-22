@@ -1,15 +1,9 @@
 import { router } from '@forge/bridge';
 import { ADVICE, place } from '../engine/rules.js';
 import { call, photos } from './api.js';
+import { arrange } from './dashboard-jobs.js';
 import { h, when } from './dom.js';
 import { MARKER, RIGHT, WRONG, paint } from './photo.js';
-
-/** Newest check against the current mark, and which list the job belongs in. */
-export function sort(job) {
-  const last = job.checks.find((c) => c.markId === job.mark.id) ?? null;
-  const group = job.gate.open ? 'ready' : last ? last.verdict : 'waiting';
-  return { ...job, last, group };
-}
 
 const GROUPS = [
   ['wrong', 'Wrong part', (j) => `Pointed at the wrong part. The marked one was ${place(j.last.direction)}.`],
@@ -17,11 +11,9 @@ const GROUPS = [
   ['waiting', 'Not checked', () => 'Nobody has checked the part yet.'],
   ['ready', 'Confirmed', (j) => `Checked ${when(j.gate.at)}`],
 ];
-const ORDER = GROUPS.map(([key]) => key);
 
 export async function dashboardView(root) {
-  const load = async () => (await call('dashboard')).map(sort)
-    .sort((a, b) => ORDER.indexOf(a.group) - ORDER.indexOf(b.group) || (b.last?.at ?? b.mark.at).localeCompare(a.last?.at ?? a.mark.at));
+  const load = async () => arrange(await call('dashboard'));
   let jobs = await load();
   let filter = 'all';
   let chosen = jobs[0]?.id;

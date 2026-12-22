@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { arrange, sort } from '../ui/dashboard-jobs.js';
+
+const at = (minute) => new Date(Date.UTC(2026, 0, 1, 12, minute)).toISOString();
+let n = 0;
+const check = (verdict, minute, extra = {}) => ({ id: `c${++n}`, markId: 'm1', verdict, at: at(minute), ...extra });
+/** A job as the server sends it, with the gate following the newest check on the current mark. */
+const job = (id, checks = [], extra = {}) => {
+  const last = checks.find((c) => c.markId === 'm1');
+  return { id, stage: 'new', status: 'To Do', mark: { id: 'm1', at: at(0) }, checks, gate: { open: last?.verdict === 'match' }, ...extra };
+};
+const ids = (jobs) => jobs.map((j) => j.id);
+
+test('a job is grouped by its newest check on the current mark', () => {
+  assert.equal(sort(job('a')).group, 'waiting');
+  assert.equal(sort(job('a', [check('wrong', 2), check('match', 1)])).group, 'wrong');
+  assert.equal(sort(job('a', [check('unsure', 2), check('wrong', 1)])).group, 'unsure');
+  assert.equal(sort(job('a', [check('match', 2), check('wrong', 1)])).group, 'ready');
+});
+
+test('a check on an older mark does not count', () => {
+  const moved = sort(job('a', [check('match', 2, { markId: 'old' })]));
+  assert.equal(moved.group, 'waiting');
+  assert.equal(moved.last, null);
+});
+
+test('wrong parts come first and confirmed jobs last', () => {
+  const list = [job('ready', [check('match', 9)]), job('waiting'), job('unsure', [check('unsure', 1)]), job('wrong', [check('wrong', 1)])];
+  assert.deepEqual(ids(arrange(list)), ['wrong', 'unsure', 'waiting', 'ready']);
+});
+
+test('the newest wrong part is above an older one', () => {
+  assert.deepEqual(ids(arrange([job('old', [check('wrong', 1)]), job('new', [check('wrong', 5)])])), ['new', 'old']);
+});
