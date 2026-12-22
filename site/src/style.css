@@ -1,0 +1,7 @@
+/* Hallmark · shape: one annotated photo, then a bench to test it · genre: modern-minimal · theme: custom · job: try · idea: "Identical parts, told apart only by what surrounds them" · vibe: "inspector's paint on cool steel"
+ * paper: oklch(97% 0.004 235) · accent: #ffc400 · display: Overpass · body: Overpass · hero: wide photo, the two answers set under the two parts · nav: wordmark and one link · footer: one plain statement and the code link · imagery: the computer-made sample scene · signature: a hand-drawn yellow ring that paints itself on
+ * axes: light/grotesk/yellow · posture: Restrained · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: H, two answers compete; the wrong one is set lighter */
+@import '@fontsource-variable/overpass/wght.css';
+@import './tokens.css';
+@import './base.css';

@@ -1,0 +1,52 @@
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+html { scroll-behavior: smooth; scrollbar-color: var(--color-muted) var(--color-paper); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--color-paper); color: var(--color-ink);
+  font: 400 var(--text-md) / 1.55 var(--font-body); -webkit-font-smoothing: antialiased;
+}
+::selection { background: var(--color-accent); color: var(--color-ink); }
+:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+[hidden] { display: none !important; }
+h1, h2, h3, p, figure, ul, ol { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h1, h2, h3 { font-family: var(--font-display); font-synthesis: none; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+h2 { font-size: var(--text-section); line-height: 1.04; font-weight: 800; letter-spacing: -0.03em; max-width: 18ch; }
+h3 { font-size: var(--text-title); line-height: 1.15; font-weight: 800; letter-spacing: -0.015em; }
+p { text-wrap: pretty; max-width: 56ch; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+a:hover { text-decoration-thickness: 2px; }
+svg { display: block; width: 100%; height: auto; }
+button, input { font: inherit; color: inherit; }
+figcaption { margin-top: var(--space-sm); font-size: var(--text-sm); line-height: 1.45; color: var(--color-ink-2); max-width: 60ch; }
+
+.wrap { width: 100%; max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); }
+.lead { font-size: var(--text-lead); line-height: 1.4; color: var(--color-ink-2); }
+.skip { position: absolute; left: var(--space-md); top: var(--space-md); z-index: var(--z-raised); padding: var(--space-sm) var(--space-md); background: var(--color-ink); color: var(--color-paper); transform: translateY(-200%); }
+.skip:focus { transform: none; }
+
+.button {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 2px var(--space-lg) 0;
+  border: 1px solid var(--color-ink); border-radius: var(--radius); background: var(--color-ink); color: var(--color-paper);
+  font-weight: 700; line-height: 1.2; white-space: nowrap; text-decoration: none; cursor: pointer;
+  transition: background-color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+}
+.button:hover { background: var(--color-ink-2); }
+.button:active { transform: scale(0.98); }
+.button:disabled { background: var(--color-paper-3); border-color: var(--color-paper-3); color: var(--color-ink-2); cursor: progress; transform: none; }
+
+/* Paint. Lengths are in photo pixels, so marks scale with the photo they are on. */
+.ring path, .cross path { fill: none; stroke-linecap: round; }
+.ring path { stroke-dasharray: 1; }
+.ring-edge { stroke: var(--color-edge); stroke-width: 13; }
+.ring-paint { stroke: var(--color-accent); stroke-width: 8; }
+.cross-edge { stroke: var(--color-edge); stroke-width: 11; }
+.cross-paint { stroke: var(--color-point); stroke-width: 5; }
+.cross.is-wrong .cross-paint { stroke: var(--color-wrong-paint); }
+
+.photo svg { border-radius: var(--radius); background: var(--color-paper-3); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
