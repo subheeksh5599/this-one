@@ -10,11 +10,12 @@
 ![OpenCV.js](https://img.shields.io/badge/OpenCV.js-in%20the%20browser-5C3EE8)
 ![Stage](https://img.shields.io/badge/stage-early%20release-f59e0b)
 
+[![Demo video](https://img.shields.io/badge/demo%20video-2%20min%2044%20s-FF0000)](https://youtu.be/jWpVWSlN7c0)
 [![Judge guide](https://img.shields.io/badge/judge%20guide-step%20by%20step-24292f)](docs/JUDGES.md)
 [![Architecture](https://img.shields.io/badge/architecture-how%20it%20decides-24292f)](docs/ARCHITECTURE.md)
 [![Limits](https://img.shields.io/badge/limits-where%20it%20fails-24292f)](docs/LIMITS.md)
 
-**[Live status](#live-status)** · **[How a check works](#how-a-check-works)** · **[Run it yourself](#run-it-yourself)** · **[Benchmark](#what-the-benchmark-measures)**
+**[Demo](#demo)** · **[Live status](#live-status)** · **[How a check works](#how-a-check-works)** · **[Run it yourself](#run-it-yourself)** · **[Benchmark](#what-the-benchmark-measures)**
 
 </div>
 
@@ -27,6 +28,12 @@ same-looking part   ≠  same part
 too little evidence →  "I can't tell from here"
 newest check on the current mark is a match  →  the job may start
 ```
+
+## Demo
+
+[![Watch the demo: two identical valves, one circled as This one, the other crossed out as Not this one](docs/assets/demo.jpg)](https://youtu.be/jWpVWSlN7c0)
+
+[Watch the demo on YouTube](https://youtu.be/jWpVWSlN7c0) (2 min 44 s). The Jira screens are timed captures of the production app. The valve photos are the built-in computer-made samples.
 
 ## Live status
 
