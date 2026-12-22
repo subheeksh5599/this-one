@@ -15,7 +15,8 @@ const NEAREST = 30; // matches closest to the mark that vote on where it went
 const REACH = [190, 380]; // px: matches further away do not vote. The wider ring is for plain surroundings
 const MOST = 3000; // strongest features kept from each detector, so a busy photo stays quick on a phone
 const FAR = 700; // px: how far out to look for things that confirm the nearby answer
-const PATCH = 24; // half-size of the close-up compared at the end
+const PATCH = 24; // half-size of the smallest close-up compared at the end
+const LARGE = 96; // and of the largest, for parts that fill much of the photo
 
 /** Evens out shadows and harsh lights in small tiles, so both photos show the same detail. */
 function evenLight(cv, gray) {
@@ -36,11 +37,11 @@ function rows(cv, all, kept) {
 }
 
 /** Detect features once per photo. Takes over `gray` and changes it. Free the result with `release`. */
-export function describe(cv, gray) {
+export function describe(cv, gray, most = MOST) {
   evenLight(cv, gray);
   const sets = [];
   const none = new cv.Mat();
-  const orb = new cv.ORB(MOST, 1.2, 8, 31, 0, 2, cv.ORB_HARRIS_SCORE ?? cv.HARRIS_SCORE, 31, 8);
+  const orb = new cv.ORB(most, 1.2, 8, 31, 0, 2, cv.ORB_HARRIS_SCORE ?? cv.HARRIS_SCORE, 31, 8);
   const akaze = new cv.AKAZE();
   akaze.setThreshold(0.0004);
   for (const detector of [orb, akaze]) {
@@ -50,7 +51,7 @@ export function describe(cv, gray) {
     const all = Array.from({ length: points.size() }, (_, i) => ({ i, ...points.get(i) }));
     points.delete();
     detector.delete();
-    const kept = detector === akaze && all.length > MOST ? all.sort((p, q) => q.response - p.response).slice(0, MOST) : all;
+    const kept = detector === akaze && all.length > most ? all.sort((p, q) => q.response - p.response).slice(0, most) : all;
     sets.push({ xy: Float32Array.from(kept.flatMap(({ pt }) => [pt.x, pt.y])), descriptors: rows(cv, descriptors, kept) });
   }
   none.delete();
@@ -177,30 +178,41 @@ export function farAgreement(pairs, spot, { m, scale, reach = REACH[0] }) {
   return { far: agree, share: seen ? agree / seen : 0 };
 }
 
-/** Compare the marked close-up with the same close-up in the new photo. 1 is identical. */
+/**
+ * Compare the marked close-up with the same close-up in the new photo. 1 is identical. It covers most
+ * of the circle, because the middle of a large part is often plain or shiny. Large ones are shrunk to
+ * the same small size first, which also evens out reflections.
+ */
 function lookAlike(cv, a, b, m, spot) {
-  const size = PATCH * 2;
-  const wide = PATCH + 10;
+  const half = Math.round(Math.min(LARGE, Math.max(PATCH, spot.r * 0.8)));
+  const wide = half + Math.round((half * 10) / PATCH);
   const flags = cv.INTER_LINEAR | cv.WARP_INVERSE_MAP;
   const [p, q, tx, r, s, ty] = m;
+  const cut = (photo, reach, matrix) => {
+    const warp = cv.matFromArray(2, 3, cv.CV_64F, matrix);
+    const out = new cv.Mat();
+    cv.warpAffine(photo, out, warp, new cv.Size(reach * 2, reach * 2), flags);
+    warp.delete();
+    if (half > PATCH) {
+      const side = Math.round((reach * 2 * PATCH) / half);
+      cv.resize(out, out, new cv.Size(side, side), 0, 0, cv.INTER_AREA);
+    }
+    return out;
+  };
   const ox = spot.x - wide;
   const oy = spot.y - wide;
-  const toA = cv.matFromArray(2, 3, cv.CV_64F, [1, 0, spot.x - PATCH, 0, 1, spot.y - PATCH]);
-  const toB = cv.matFromArray(2, 3, cv.CV_64F, [p, q, p * ox + q * oy + tx, r, s, r * ox + s * oy + ty]);
-  const cutA = new cv.Mat();
-  const cutB = new cv.Mat();
+  const cutA = cut(a, half, [1, 0, spot.x - half, 0, 1, spot.y - half]);
+  const cutB = cut(b, wide, [p, q, p * ox + q * oy + tx, r, s, r * ox + s * oy + ty]);
   const score = new cv.Mat();
   const mean = new cv.Mat();
   const spread = new cv.Mat();
-  cv.warpAffine(a, cutA, toA, new cv.Size(size, size), flags);
-  cv.warpAffine(b, cutB, toB, new cv.Size(wide * 2, wide * 2), flags);
   cv.meanStdDev(cutA, mean, spread);
   let likeness = 0;
   if (spread.data64F[0] >= 4) {
     cv.matchTemplate(cutB, cutA, score, cv.TM_CCOEFF_NORMED);
     likeness = Math.max(...score.data32F);
   }
-  [toA, toB, cutA, cutB, score, mean, spread].forEach((x) => x.delete());
+  [cutA, cutB, score, mean, spread].forEach((x) => x.delete());
   return likeness;
 }
 
