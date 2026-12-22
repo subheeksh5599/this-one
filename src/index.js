@@ -224,7 +224,11 @@ const brief = ({ key, summary, status, assignee, gate, mark, checks }) => {
 
 /** Agent tool: jobs that have not started and cannot start yet. Read only. */
 export async function blockedJobs() {
-  const jobs = (await listJobs()).filter((job) => job.stage === 'new' && !job.gate.open);
+  return blocked(await listJobs());
+}
+
+function blocked(all) {
+  const jobs = all.filter((job) => job.stage === 'new' && !job.gate.open);
   const shown = jobs.slice(0, 50).map(brief);
   return { count: jobs.length, shown: shown.length, jobs: shown };
 }
@@ -232,8 +236,10 @@ export async function blockedJobs() {
 /** Agent tool: near misses in a recent period. Read only. */
 export async function nearMisses({ days } = {}) {
   const period = Math.min(90, Math.max(1, Math.round(Number(days) || 7)));
-  const all = nearMissesSince(await listJobs(), period);
-  return { days: period, count: all.length, shown: Math.min(50, all.length), nearMisses: all.slice(0, 50) };
+  const jobs = await listJobs();
+  const all = nearMissesSince(jobs, period);
+  // Blocked jobs come along, because "who needs to act?" is also about jobs with no near miss.
+  return { days: period, count: all.length, shown: Math.min(50, all.length), nearMisses: all.slice(0, 50), blockedNow: blocked(jobs) };
 }
 
 /** Agent tool: one job's status. Read only. */

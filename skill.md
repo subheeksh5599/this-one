@@ -37,6 +37,7 @@ You only see jobs that the signed-in user can see in Jira.
 - `lastCheck.result` is `match`, `wrong` or `unsure`. `unsure` means the app could not tell. It is not a wrong part.
 - `whatHappened` says where the right part was, seen from where the worker pointed.
 - `partConfirmedSince: false` on a near miss means the job still needs somebody. List those first, with the assignee.
+- `blockedNow` comes with `near-misses`. It lists every job that cannot start now, in the same shape as `blocked-jobs`. Include it when asked who needs to act.
 - `samplePhotos: true` means built-in sample photos were used, not real equipment. Say so.
 - `count` is the total and `shown` is how many are listed, at most 50. If they differ, say the list is cut short.
 

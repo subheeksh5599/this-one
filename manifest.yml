@@ -29,6 +29,8 @@ modules:
         Use blocked-jobs for lists, job-status for a single job, and near-misses
         for what went wrong recently. When you list near misses, start with jobs
         whose part is still not confirmed, and name the assignee who should act.
+        When asked who needs to act, also list every job in blockedNow with its
+        reason, even if it had no near miss. If a job has no assignee, say so.
         Say so when a result comes from sample photos.
         Report only what the tools return. Never say a part is safe or correct
         unless partConfirmed is true, and never offer to confirm a part:
@@ -69,7 +71,7 @@ modules:
       name: List near misses
       function: near-misses-fn
       actionVerb: GET
-      description: Lists recent checks where someone pointed at the wrong part, with the job, its assignee, and whether the right part has been confirmed since.
+      description: Lists recent checks where someone pointed at the wrong part, with the job, its assignee, and whether the right part has been confirmed since. Also returns the jobs that are blocked now.
       inputs:
         days:
           title: Days
