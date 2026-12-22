@@ -116,7 +116,7 @@ flowchart LR
   store --> agent[Rovo and MCP tools]
 ```
 
-Photos go to Forge object storage. Marks and checks go to Forge's key-value store. The manifest declares no outside servers. [ARCHITECTURE.md](docs/ARCHITECTURE.md) covers storage, permissions and the full data flow.
+Photos go to Forge object storage. Marks and checks go to Forge's key-value store. The manifest declares no outside servers. Matching is meant to run in a background worker. Jira's content policy blocks that, so inside Jira it runs on the page instead. [ARCHITECTURE.md](docs/ARCHITECTURE.md) covers storage, permissions and the full data flow.
 
 ## Where each rule is enforced
 
