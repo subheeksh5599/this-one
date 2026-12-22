@@ -67,18 +67,29 @@ The first block was run from a fresh clone. The Forge block was not run for this
 
 ## 2. Add the start gate
 
-The app cannot block a job until its rule is on the transition that starts work, usually To Do to In Progress.
+The app cannot block a job until its rule, **Right part confirmed**, is on the transition that starts work. That is usually the one into In Progress. These steps were checked against Atlassian's pages on 22 December 2026, but have not been tried with this app.
 
-In a team-managed space:
+To see which kind of space you have, select **More actions (•••)** next to its name. The details are at the bottom of the menu.
 
-1. Next to the space name, open **More actions (•••)**, then **Space settings**, then **Work types**.
-2. Pick the work type and select **Edit workflow**.
-3. Select **Rules**, choose **Right part confirmed**, and pick the transition that starts work.
-4. Add the rule and save the workflow.
+In a team-managed space ([Atlassian's steps](https://support.atlassian.com/jira-software-cloud/docs/add-or-remove-workflow-rules-in-team-managed-projects/)):
 
-In a company-managed space, edit the workflow, select the same transition and add **Right part confirmed** as a validator.
+1. Next to the space name, select **More actions (•••)**, then **Space settings**, then **Work types**.
+2. Select the work type you will use, then **Edit workflow**.
+3. In the toolbar, select **Rules**. Choose **Right part confirmed**, then **Select**.
+4. Under **For transition**, pick the transition into In Progress. Select **Add**.
+5. Save the workflow with **Update workflow**.
 
-Leave the Create transition alone. A new job has no mark yet, so the rule would refuse it.
+In a company-managed space ([Atlassian's steps](https://support.atlassian.com/jira-cloud-administration/docs/edit-an-issue-workflow/)):
+
+1. Select **Settings**, then **Work items**, then **Workflows**.
+2. Find the workflow your space uses. Select **More actions (•••)**, then **Edit**.
+3. Select the line or label of the transition into In Progress.
+4. In the **Rules** panel, select **Add**. Look under **Validate details** for **Right part confirmed**, then select **Add**.
+5. Select **Update workflow** to publish it.
+
+If several transitions lead into In Progress, add the rule to each one. Leave the Create transition alone. A new job has no mark yet, so the rule would refuse it.
+
+Atlassian marks this kind of rule as [Preview](https://developer.atlassian.com/platform/forge/manifest-reference/modules/jira-workflow-validator/). The app's manifest offers it to both kinds of space.
 
 ## 3. Open a job and add the panel
 
