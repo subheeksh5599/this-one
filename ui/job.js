@@ -2,7 +2,7 @@ import { ADVICE, place } from '../engine/rules.js';
 import { call, photos, upload } from './api.js';
 import { h, when } from './dom.js';
 import { liveCheck } from './live.js';
-import { begin, compare } from './match.js';
+import { begin, compare, warm } from './match.js';
 import { MARKER, RIGHT, WRONG, capture, fromFile, paint, pointIn, toBlob, toCanvas } from './photo.js';
 
 // Lets the button label paint before heavy work. A timer still fires if the worker switches apps.
@@ -47,6 +47,7 @@ export async function jobView(root) {
   function home() {
     say(null);
     if (!state.mark) return markStart();
+    warm().catch(() => {}); // the first download is slow, so start before the worker taps Check
     const { mark, checks, gate } = state;
     const last = checks.find((c) => c.markId === mark.id);
     const canvas = h('canvas', { role: 'img', 'aria-label': 'The marked part' });

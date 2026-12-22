@@ -39,34 +39,36 @@ function startWorker() {
 }
 
 let engine;
-const onPage = async () => {
-  const { matcher } = await import('./matcher.js');
-  return (method, payload) => matcher[method](payload);
-};
+
+/** Starts the engine and loads OpenCV. Safe to call early and often. */
+export function warm() {
+  engine ??= (async () => {
+    try {
+      const inWorker = await startWorker();
+      await inWorker('warm');
+      return inWorker;
+    } catch (error) {
+      console.warn(`Comparing on the page: ${error?.message ?? error}`);
+      const { matcher } = await import('./matcher.js');
+      await matcher.warm();
+      return (method, payload) => matcher[method](payload);
+    }
+  })();
+  engine.catch(() => { engine = undefined; });
+  return engine;
+}
 
 const run = async (method, payload) => {
-  engine ??= startWorker().catch((error) => {
-    report(`worker did not start: ${error.message}`);
-    return onPage();
-  });
   try {
-    return await (await engine)(method, payload);
+    return await (await warm())(method, payload);
   } catch (error) {
     report(`${method} failed: ${error?.message ?? error}`);
     throw new Error('The photos could not be compared. Try again.');
   }
 };
 
-/** Some hosts let the worker start but block OpenCV inside it, so the first call may need the page. */
-export async function begin(reference, mark) {
-  const payload = { image: pixels(reference), mark };
-  try {
-    await run('begin', payload);
-  } catch {
-    engine = onPage();
-    await run('begin', payload);
-  }
-}
+/** @param live true for the camera, which trades some detail for speed */
+export const begin = (reference, mark, live = false) => run('begin', { image: pixels(reference), mark, live });
 export const compare = (view) => run('compare', { image: pixels(view) });
 export const track = (frame) => run('track', { image: pixels(frame) });
 export const end = () => (engine ? run('end') : undefined);
