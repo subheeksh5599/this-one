@@ -29,7 +29,7 @@ const onJob = (permission, work) => async ({ payload, context }) => {
     const issueId = context.extension?.issue?.id;
     if (!issueId) throw new Refused('Open this from a Jira job.');
     await requirePermission(issueId, permission);
-    return { ok: true, value: await work({ payload: payload ?? {}, issueId, accountId: context.accountId, cloudId: context.cloudId }) };
+    return { ok: true, value: await work({ payload: payload ?? {}, issueId, cloudId: context.cloudId }) };
   } catch (error) {
     if (error instanceof Refused) return { ok: false, message: error.message };
     console.error(error);
@@ -84,13 +84,13 @@ resolver.define('job', onJob('BROWSE_PROJECTS', ({ issueId }) => jobState(issueI
 resolver.define('related', onJob('BROWSE_PROJECTS', ({ issueId, cloudId }) => relatedMixUps(issueId, cloudId)));
 resolver.define('uploadMark', uploadUrls('mark', 'EDIT_ISSUES'));
 resolver.define('uploadCheck', uploadUrls('check', 'TRANSITION_ISSUES'));
-resolver.define('setMark', onJob('EDIT_ISSUES', async ({ payload, issueId, accountId }) => {
-  await service.setMark({ issueId, accountId, photo: payload.photo, spot: payload.spot, note: payload.note, sample: payload.sample });
+resolver.define('setMark', onJob('EDIT_ISSUES', async ({ payload, issueId }) => {
+  await service.setMark({ issueId, photo: payload.photo, spot: payload.spot, note: payload.note, sample: payload.sample });
   return jobState(issueId);
 }));
-resolver.define('addCheck', onJob('TRANSITION_ISSUES', async ({ payload, issueId, accountId }) => {
+resolver.define('addCheck', onJob('TRANSITION_ISSUES', async ({ payload, issueId }) => {
   const { markId, photo, aim, found, evidence } = payload;
-  const check = await service.addCheck({ issueId, accountId, markId, photo, aim, found, evidence });
+  const check = await service.addCheck({ issueId, markId, photo, aim, found, evidence });
   const state = await jobState(issueId);
   const logged = await logNearMiss(issueId, check, state.mark?.sample);
   return { check, logged, ...state };

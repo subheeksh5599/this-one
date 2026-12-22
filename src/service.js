@@ -38,7 +38,7 @@ export function createService({ store, now = () => new Date().toISOString(), new
   }
 
   return {
-    async setMark({ issueId, accountId, photo, spot, note, sample }) {
+    async setMark({ issueId, photo, spot, note, sample }) {
       const saved = photoFor(issueId, photo, 'mark');
       if (!inside(spot, saved) || !finite(spot.r) || spot.r < 8 || spot.r > SIDE / 2) {
         throw new Refused('Draw the circle on the part first.');
@@ -50,14 +50,13 @@ export function createService({ store, now = () => new Date().toISOString(), new
         spot: { x: spot.x, y: spot.y, r: spot.r },
         note: typeof note === 'string' ? note.trim().slice(0, 200) : '',
         sample: sample === true, // marked with the built-in sample photo, not real equipment
-        by: accountId,
         at: now(),
       };
       await store.set(markKey(issueId), mark);
       return mark;
     },
 
-    async addCheck({ issueId, accountId, markId, photo, aim, found, evidence }) {
+    async addCheck({ issueId, markId, photo, aim, found, evidence }) {
       const { mark, checks } = await read(issueId);
       if (!mark) throw new Refused('Nobody has marked the part on this job yet.');
       if (mark.id !== markId) throw new Refused('The mark changed while you were checking. Check again.');
@@ -75,7 +74,6 @@ export function createService({ store, now = () => new Date().toISOString(), new
         found: answer.verdict === 'unsure' ? null : { x: found.x, y: found.y, r: found.r },
         ...answer,
         nearMiss: answer.verdict === 'wrong' && !recentNearMiss(checks, markId, at),
-        by: accountId,
         at,
       };
       await store.set(checksKey(issueId), [check, ...checks].slice(0, HISTORY));
@@ -90,7 +88,7 @@ export function createService({ store, now = () => new Date().toISOString(), new
       if (!mark) return { open: false, message: 'Mark the right part on this job before starting it.' };
       const last = checks.find((c) => c.markId === mark.id);
       if (!last) return { open: false, message: 'Check the part with your phone before starting this job.' };
-      if (last.verdict === 'match') return { open: true, by: last.by, at: last.at };
+      if (last.verdict === 'match') return { open: true, at: last.at };
       if (last.verdict === 'wrong') {
         return { open: false, message: 'The last check was on the wrong part. Check again before starting.' };
       }
