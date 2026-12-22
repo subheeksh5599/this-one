@@ -1,6 +1,6 @@
 .refuse { background: var(--color-paper-2); padding-block: var(--space-4xl); }
 .refuse h2 { max-width: none; }
-.refuse h2 + .lead { margin-top: var(--space-md); }
+.refuse h2 + .lead { margin-top: var(--space-md); max-width: none; }
 .cases { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-2xl) var(--space-3xl); align-items: start; margin-top: var(--space-xl); }
 .reasons { display: grid; }
 .reasons li:first-child { border-top: 0; padding-top: 0; }
