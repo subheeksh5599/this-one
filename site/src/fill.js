@@ -85,7 +85,7 @@ function pair(scene) {
     const near = frame(photo, spot, r * 2.3 * PAIR, PAIR);
     const wide = frame(photo, spot, far, PAIR);
     return `<div class="photo">${svg(wide, label, `${image(photo)}<g class="marks">${marks}</g>`)
-      .replace('<svg', `<svg data-near="${near.join(' ')}" data-far="${wide.join(' ')}"`)}</div>`;
+      .replace('<svg', `<svg preserveAspectRatio="xMidYMid slice" data-near="${near.join(' ')}" data-far="${wide.join(' ')}"`)}</div>`;
   }).join('\n        ');
 }
 

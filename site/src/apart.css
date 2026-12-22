@@ -12,6 +12,7 @@ input[type='range']::-moz-range-track { height: 4px; border-radius: 2px; backgro
 input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -12px; border: 0; border-radius: 50%; background: var(--color-ink); }
 input[type='range']::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 50%; background: var(--color-ink); }
 
+@media (max-width: 600px) { .pair svg { aspect-ratio: 1; } }
 @media (max-width: 860px) {
   .apart { padding-block: var(--space-2xl) var(--space-3xl); }
   .back { grid-template-columns: auto minmax(0, 1fr); }
