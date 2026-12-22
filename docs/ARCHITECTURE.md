@@ -89,3 +89,18 @@ sequenceDiagram
 ```
 
 The matching runs on the worker's device, so the function receives numbers rather than proof. It ignores any verdict in the request and decides from the numbers itself. Someone could still forge the numbers; see [Forged numbers](LIMITS.md#forged-numbers).
+
+## How the engine finds the spot
+
+`engine/locate.js` never tries to recognise the part. It asks where the marked spot went between two photos.
+
+1. Find visual features in both photos with two detectors, ORB and AKAZE.
+2. Pair features that choose each other in both directions.
+3. Take up to 30 pairs nearest the mark, all within 190 pixels of it. With fewer than 6, stop.
+4. Fit one affine movement to them with RANSAC. At least 6 pairs, and 30% of those used, must agree.
+5. Reject movements a camera could not plausibly make: mirrored, stretched more than 3 to 1, or scaled below a quarter or above four times.
+6. Move the mark's centre with that fit. This is the position in the worker's photo.
+7. Do the same from the worker's photo back to the marked one and measure how far the spot lands from where it began.
+8. Compare a small close-up of the spot in both photos.
+
+The output is a position and four numbers: `votes`, `gap`, `drift` and `likeness`.
