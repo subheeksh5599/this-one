@@ -86,7 +86,7 @@ export function fill(html, scene) {
   const values = {
     ...hero(scene),
     pair: pair(scene),
-    markFile: mark.file,
+    heroFile: checks[0].file,
     markPhoto: svg([0, 0, WIDE, mark.height], 'The marked photo, with one valve circled in yellow', image(mark) + ringMarkup(mark.spot)),
     checkPhoto: checkPhoto(checks.filter((c) => c.right).at(1) ?? checks[0]),
     elsewherePhoto: svg([0, 0, WIDE, elsewhere.height], 'A different room with the same kind of red valve', image(elsewhere)),
