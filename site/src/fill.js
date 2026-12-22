@@ -65,7 +65,7 @@ function hero(scene) {
   ].sort((a, b) => a.x - b.x).map((w) => w.html).join(' ');
   return {
     heroStyle: `--split:${split(wide)};--split-narrow:${split(narrow)}`,
-    heroWide: svg(wide, label, inside),
+    heroWide: svg(wide, label, inside).replace('<svg', '<svg preserveAspectRatio="xMidYMid slice"'),
     heroNarrow: svg(narrow, label, inside),
     heroWords: words,
   };

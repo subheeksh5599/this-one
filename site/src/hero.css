@@ -5,6 +5,8 @@
 .bar a { min-height: 44px; display: inline-flex; align-items: center; }
 
 .hero-narrow { display: none; }
+/* On a short screen the photo gives up some wall above and below, so the button stays in view. */
+.hero-wide svg { max-height: max(300px, calc(100svh - 332px)); }
 .hero h1 {
   display: grid; grid-template-columns: var(--split) minmax(0, 1fr); margin-top: var(--space-lg);
   font-size: var(--text-display); line-height: 1; font-weight: 800; letter-spacing: -0.04em; text-align: center; white-space: nowrap;
