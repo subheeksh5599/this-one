@@ -178,8 +178,10 @@ The app needs some movement between frames, so a phone held perfectly still gets
 
 | What you see | What to do |
 |---|---|
-| I can't tell from here | Read the advice under it. Most often photo B was taken too far from photo A, or there is too little around the part. Take B closer to A's position. |
-| "The photo could not be read" on a photo that looks fine | The marked part may be outside the photo. Include it and try again. |
+| I can't tell from here | Read the advice under it. With the samples, use `check-dim.jpg`, or mark the wheel again closer to its hub. With your own photos, stand closer to where the marked photo was taken and keep more of the surroundings in view. |
+| "The marked part is outside this photo" | Step back until the marked part is in the picture. |
+| "Another part here could look the same" | Step back so more of the area is in the photo. |
+| The live check stays on "Looking" | Go back and use **Choose a photo** with a photo taken from the same place. |
 | "The camera is not available here" | Select **Choose a photo**. |
 | "You do not have permission to do that on this job" | Marking needs Edit Issues, checking needs Transition Issues. |
 | "The mark changed while you were checking" | Someone replaced the mark. Reload the job and check again. |
