@@ -12,6 +12,44 @@
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <main id="main">
+    <section class="try" id="try" aria-labelledby="try-title">
+      <div class="wrap">
+        <h2 id="try-title">Point at one. See if it stops you.</h2>
+        <p class="lead">This is the matcher the Jira app uses, running in your browser on a computer-made sample scene.</p>
+        <div class="bench">
+          <figure class="photo marked">
+            <svg viewBox="{{markBox}}" role="img" aria-label="Sample photo with the right part circled in yellow">{{markInside}}<g class="points" id="mark-points"></g></svg>
+            <figcaption>The marked photo. The circled part is the right one.</figcaption>
+          </figure>
+          <div class="view">
+            <div class="photo">
+              <svg id="stage" tabindex="0" role="application" aria-describedby="detail" aria-label="The worker's photo. Tap a part, or move the cross with the arrow keys and press Enter to check it.">
+                <image id="stage-photo" preserveAspectRatio="none"/>
+                <g class="points" id="stage-points"></g>
+                <g id="stage-found"></g>
+                <g id="stage-aim"></g>
+              </svg>
+            </div>
+            <div class="options">
+              <fieldset><legend class="visually-hidden">Worker's photo</legend>{{choices}}</fieldset>
+              <label class="toggle"><input type="checkbox" id="close"><span>Show only the part, nothing around it</span></label>
+            </div>
+          </div>
+          <div class="answer" id="answer">
+            <div role="status">
+              <p class="verdict" id="verdict"></p>
+              <p id="detail"></p>
+              <p class="proof" id="proof"></p>
+            </div>
+            <p class="oops" id="oops" role="alert" hidden></p>
+            <button class="button" id="go" type="button">Check this part</button>
+            <p class="proof" id="size">The first check downloads OpenCV, about {{engineSize}}. No photo leaves this page.</p>
+            <noscript><p>The check needs JavaScript.</p></noscript>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
+  <script type="module" src="./src/try.js"></script>
 </body>
 </html>

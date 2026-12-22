@@ -22,8 +22,11 @@ export function fill(html, scene) {
   const { mark, checks } = scene;
   const values = {
     markFile: mark.file,
-    markPhoto: svg([0, 0, WIDE, mark.height], 'Sample photo with the right part circled in yellow', image(mark) + ringMarkup(mark.spot)),
-    checkPhoto: svg([0, 0, WIDE, checks[0].height], 'Second sample photo with a cross on the part the worker is about to touch', image(checks[0]) + crossMarkup(checks[0].wrong)),
+    markBox: `0 0 ${WIDE} ${mark.height}`,
+    markInside: image(mark) + ringMarkup(mark.spot),
+    choices: checks.map((_, i) =>
+      `<label class="pick"><input type="radio" name="photo" value="${i}"${i ? '' : ' checked'}><span>Photo ${i + 1}</span></label>`).join(''),
+    engineSize: scene.engineSize,
     refusals: ['different-place', 'too-little', 'edge', 'unstable', 'changed'].map((k) => `<li>${ADVICE[k]}</li>`).join('\n          '),
   };
   return html.replace(/\{\{(\w+)\}\}/g, (_, name) => {

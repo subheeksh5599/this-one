@@ -1,11 +1,16 @@
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
+import { gzipSync } from 'node:zlib';
 import { defineConfig } from 'vite';
 import { fill } from './src/fill.js';
 
 const root = import.meta.dirname;
 // SCENE points at another folder while working on the page. The published page uses ../samples.
 const folder = resolve(root, process.env.SCENE ?? '../samples');
+
+const opencv = createRequire(import.meta.url).resolve('@techstark/opencv-js');
+const engineSize = `${Math.round(gzipSync(readFileSync(opencv)).length / 1e6)}\u00a0MB`;
 
 /** Height of a JPEG, from its first frame header. */
 function jpegHeight(bytes) {
@@ -23,7 +28,7 @@ function sample() {
   const read = () => {
     const scene = JSON.parse(readFileSync(resolve(folder, 'scene.json'), 'utf8'));
     for (const photo of [scene.mark, ...scene.checks]) photo.height = jpegHeight(readFileSync(resolve(folder, photo.file)));
-    return scene;
+    return { ...scene, engineSize };
   };
   const files = (scene) => [scene.mark.file, ...scene.checks.map((c) => c.file)];
   return {
