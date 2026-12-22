@@ -10,8 +10,8 @@ export const WIDE = 1280; // sample photos and the engine both work at this widt
 // Photos in the order the page offers them, starting with views of the marked wall that are easy to compare.
 // Only the order and the words are chosen here. Every answer comes from the engine.
 const VIEWS = [
+  { file: 'check-dim.jpg', name: 'Low light' }, // first because it passes the engine's limits with the most room
   { file: 'check-low.jpg', name: 'Lower down' },
-  { file: 'check-dim.jpg', name: 'Low light' },
   { file: 'check-left.jpg', name: 'Left side', hint: 'A harder view, so it may not be able to tell.' },
   { file: 'check-side.jpg', name: 'Far right', hint: 'A much harder view, so it may not be able to tell.' },
   { file: 'other-place.jpg', name: 'Other room', valve: { x: 747, y: 450 }, hint: 'This is a different room. The circled part is not in it.' },
@@ -26,6 +26,8 @@ export function arrange(scene) {
   });
   return { ...scene, checks };
 }
+
+const pick = (scene, file) => scene.checks.find((c) => c.file === file);
 
 const image = (photo) =>
   `<image href="./sample/${photo.file}" width="${WIDE}" height="${photo.height}" preserveAspectRatio="none"/>`;
@@ -48,7 +50,7 @@ const pct = (v) => `${Math.round(v * 1000) / 10}%`;
 
 /** One photo, both parts, and each answer set under the part it is about. */
 function hero(scene) {
-  const [photo] = scene.checks;
+  const photo = pick(scene, 'check-low.jpg');
   const { right, wrong } = photo;
   const middle = { x: (right.x + wrong.x) / 2, y: (right.y + wrong.y) / 2 };
   const apart = Math.abs(right.x - wrong.x);
@@ -75,7 +77,7 @@ const PAIR = 1.25; // width to height of the two close-ups
 
 /** The same two parts, side by side, each with a near and a far framing for the slider to move between. */
 function pair(scene) {
-  const [photo] = scene.checks;
+  const photo = pick(scene, 'check-low.jpg');
   const r = scene.mark.spot.r;
   const far = Math.min(WIDE * 0.62, photo.height * PAIR);
   return [
@@ -117,9 +119,9 @@ export function fill(html, scene) {
     ...hero(scene),
     social: social(scene.address),
     pair: pair(scene),
-    heroFile: checks[0].file,
+    heroFile: 'check-low.jpg',
     markPhoto: svg(frame(mark, mark.spot, 860, 1.4), 'The marked photo, with one valve circled in yellow', image(mark) + ringMarkup({ ...mark.spot, r: mark.spot.r * ROOMY })),
-    checkPhoto: checkPhoto(checks.filter((c) => c.right).at(1) ?? checks[0]),
+    checkPhoto: checkPhoto(pick(scene, 'check-dim.jpg')),
     elsewherePhoto: svg([0, 0, WIDE, elsewhere.height], 'A different room with the same kind of red valve', image(elsewhere)),
     markBox: `0 0 ${WIDE} ${mark.height}`,
     markInside: image(mark) + ringMarkup({ ...mark.spot, r: mark.spot.r * ROOMY }),
