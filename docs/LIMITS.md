@@ -6,11 +6,11 @@ A match means the worker's photo and aim agreed with the marked photo under the 
 
 ## Not yet proven
 
-Seen working in Jira: the panel opens on a job, the camera opens on a phone, and a mark saves there.
+Seen working in Jira: the panel opens on a job, the camera opens on a phone, a mark saves there, and a live check recognises the marked part. That was one person with one phone.
 
 Written, but nobody has seen it work on a real site yet:
 
-- a correct live match on a phone in Jira
+- the wrong part being caught on a phone in Jira
 - the workflow validator blocking and then allowing a real transition
 - the near miss comment appearing on a job
 - the dashboard inside Jira
@@ -42,7 +42,7 @@ If the right part falls outside the worker's photo, the saved answer is "I can't
 
 - It needs three agreeing frames and some camera movement. A phone on a stand will not lock.
 - Agreement between frames catches a wobbling answer. It does not catch a wrong answer that stays the same from frame to frame.
-- Jira's content policy blocks the background worker, so the matching runs on the page. The camera picture may pause during each comparison. Speed on a phone in Jira has not been measured.
+- Jira's content policy blocks the background worker, so the matching runs on the page. The camera picture may pause during each comparison. Speed on a phone in Jira has not been timed.
 - A wrong aim is saved only if the worker holds it through three frames, and only once per live session.
 - The live screen does not say whether a near miss comment was added. Look at the job's comments.
 - If the marked part is outside the picture, the live screen can say "Not this one" with a direction, while the server records the check as unclear.

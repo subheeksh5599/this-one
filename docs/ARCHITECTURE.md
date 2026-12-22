@@ -2,7 +2,7 @@
 
 This One is one Forge app: static screens that run in the browser, and a few functions that run on Forge. It has no server of its own, and the manifest declares no external addresses.
 
-This page describes what the code does. In Jira, only three things have been seen working so far: the panel opens, the camera opens on a phone, and a mark saves there. [LIMITS.md](LIMITS.md#not-yet-proven) lists what is still unproven and what can go wrong.
+This page describes what the code does. In Jira, four things have been seen working so far: the panel opens, the camera opens on a phone, a mark saves there, and a live check recognises the marked part. [LIMITS.md](LIMITS.md#not-yet-proven) lists what is still unproven and what can go wrong.
 
 ## The parts
 

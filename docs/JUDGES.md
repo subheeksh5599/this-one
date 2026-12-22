@@ -2,7 +2,7 @@
 
 You can follow this alone, on a computer, with the sample photos in this repository. You mark a valve on a Jira job, check the wrong valve, check the right one, and then start the job. A [phone route](#try-it-with-a-phone) follows.
 
-**What has been seen working in Jira:** the panel opens, the camera opens on a phone, and a mark saves there. The other steps come from the code and from Atlassian's documentation:
+**What has been seen working in Jira:** the panel opens, the camera opens on a phone, a mark saves there, and a live check recognises the marked part. The other steps come from the code and from Atlassian's documentation:
 
 | Step | Status in Jira |
 |---|---|
@@ -14,7 +14,8 @@ You can follow this alone, on a computer, with the sample photos in this reposit
 | 8. Start the job | Unproven |
 | 9. Dashboard | Unproven |
 | 10. Rovo and MCP | Unproven |
-| Phone route, correct live match | Unproven |
+| Phone route, right part recognised | Seen working |
+| Phone route, wrong part caught | Unproven |
 
 - [What you need](#what-you-need)
 - [1. Install the app](#1-install-the-app)
@@ -162,7 +163,7 @@ Atlassian describes this [on the Rovo MCP page](https://developer.atlassian.com/
 
 ## Try it with a phone
 
-You need two similar parts close together, such as two valves or two drawer handles, with plenty of other detail around them. A correct live match on a phone in Jira is still unproven.
+You need two similar parts close together, such as two valves or two drawer handles, with plenty of other detail around them. Recognising the right part has been seen working on one phone.
 
 1. On a computer, open a job and add the **This One** panel, as in step 3.
 2. Open the same job in the phone's **web browser** and sign in. Don't use the Jira mobile app: Atlassian [lists Forge apps as unsupported there](https://jira.atlassian.com/browse/JRACLOUD-95236).

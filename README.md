@@ -30,17 +30,18 @@ newest check on the current mark is a match  →  the job may start
 
 ## Live status
 
-**This is a development build.** Three things have been seen working in Jira: the panel opens on a job, the camera opens on a phone, and a mark saves there. A correct live match on a phone in Jira has **not** been seen yet. Neither has the start gate on a real transition, the near miss comment, the dashboard inside Jira, or an answer from Rovo or an MCP client.
+**This is a development build.** Four things have been seen working in Jira: the panel opens on a job, the camera opens on a phone, a mark saves there, and a live check recognises the marked part. The start gate has **not** been seen on a real transition yet. Neither has the near miss comment, the dashboard inside Jira, or an answer from Rovo or an MCP client.
 
 | Part | Status | Evidence |
 |---|---|---|
-| Decision rules, live lock, start gate and dashboard sorting | Tested with a fake store and made-up numbers | `npm test`, 43 tests |
+| Decision rules, live lock, start gate and dashboard sorting | Tested with a fake store and made-up numbers | `npm test`, 48 tests |
 | Photo matching | Measured on two public photo sets | [`bench/results/latest.json`](bench/results/latest.json) |
 | Setup up to `npm run build` | Run from a fresh clone | [Run it yourself](#run-it-yourself) |
 | Panel opens inside a Jira job | Seen working | Checked by hand |
 | Camera opens on a phone in Jira | Seen working | Checked by hand |
 | A mark saves on a phone in Jira | Seen working | Checked by hand |
-| Correct live match on a phone in Jira | Not yet proven | None |
+| Live check recognises the marked part on a phone in Jira | Seen working | Checked by hand, one phone |
+| Live check catches the wrong part on a phone in Jira | Not yet proven | Works in a desktop browser test |
 | Start gate on a real transition | Not yet proven | None |
 | Near miss comment on a real job | Not yet proven | None |
 | Dashboard inside Jira | Not yet proven | None |
@@ -163,7 +164,7 @@ This measures where the engine places a spot in single photos. It does not measu
 
 - It refuses most photo pairs taken from very different angles. Stand close to where the marked photo was taken.
 - Two places can still be confused if everything around them matches too, near and far.
-- In Jira the matching shares the page with the camera picture, so the picture may pause during a check. Speed on a phone in Jira has not been measured.
+- In Jira the matching shares the page with the camera picture, so the picture may pause during a check. Speed on a phone in Jira has not been timed.
 - An old photo is accepted. Nothing proves a photo was taken on site.
 - The start gate works only on transitions where an admin has added the validator.
 - Photos are never deleted by the app.
