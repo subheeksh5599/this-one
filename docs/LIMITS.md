@@ -68,7 +68,7 @@ If the right part falls outside the worker's photo, the saved answer is "I can't
 | Which mark it was made against | Yes. The mark ID must equal the current one, or the check is refused. |
 | The time | Yes. The server sets it. |
 | The aim point | Partly. It must lie inside the declared photo size, but the worker chooses it. |
-| The position found and the four evidence numbers | No. They are computed on the worker's device. |
+| The position found and the six evidence numbers | No. They are computed on the worker's device. |
 | That the photo shows those numbers | No. The server never opens the photo or repeats the matching. |
 | That the photo is new and taken on site | No. "Choose a photo" accepts any image, including an old one. |
 
