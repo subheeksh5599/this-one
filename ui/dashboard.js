@@ -1,13 +1,13 @@
 import { router } from '@forge/bridge';
-import { ADVICE, place } from '../engine/rules.js';
+import { place } from '../engine/rules.js';
 import { call, photos } from './api.js';
-import { arrange, headline } from './dashboard-jobs.js';
+import { arrange, headline, unclear } from './dashboard-jobs.js';
 import { h, when } from './dom.js';
 import { MARKER, RIGHT, WRONG, paint } from './photo.js';
 
 const GROUPS = [
   ['wrong', 'Wrong part', (j) => `Pointed at the wrong part. The marked one was ${place(j.last.direction)}.`],
-  ['unsure', 'Not clear', (j) => ADVICE[j.last.reason] ?? 'The photo was not clear enough.'],
+  ['unsure', 'Not clear', (j) => unclear(j.last)],
   ['waiting', 'Not checked', () => 'Nobody has checked the part yet.'],
   ['ready', 'Confirmed', (j) => `Checked ${when(j.last.at)}`],
   ['done', 'Finished', (j) => (j.confirmed ? `The part was confirmed ${when(j.last.at)}.` : 'The part was never confirmed against the current mark.')],

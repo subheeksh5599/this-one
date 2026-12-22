@@ -1,5 +1,20 @@
 // What the dashboard says about each job. Pure, so it can be tested without a browser.
 
+import { ADVICE } from '../engine/rules.js';
+
+// ADVICE speaks to the worker holding the phone. The supervisor needs what happened and what to do.
+const UNCLEAR = {
+  unreadable: 'The photo could not be read. Ask for another one.',
+  'different-place': 'The photo does not look like the marked place. Ask the worker to check the location.',
+  'too-little': 'Too little of the surroundings was in the photo. Ask the worker to step back.',
+  edge: 'The marked part was near the edge of what could be recognised. Ask the worker to step back a little.',
+  unstable: 'The photo gave two different answers. Ask the worker to stand closer to where the marked photo was taken.',
+  twin: 'Another part there could look the same. Ask the worker to step back so more of the area is in the photo.',
+  'out-of-view': 'The marked part was outside the photo. Ask the worker to step back until it is in view.',
+  changed: 'The spot was found, but it looks different from the marked photo. Compare the two photos, and mark the part again if it has changed.',
+};
+export const unclear = (check) => UNCLEAR[check.reason] ?? ADVICE[check.reason] ?? 'The last check could not be confirmed. Ask for another one.';
+
 /** Most urgent first. */
 export const GROUPS = ['wrong', 'unsure', 'waiting', 'ready', 'done'];
 

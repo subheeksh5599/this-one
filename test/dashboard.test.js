@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { arrange, headline, sort } from '../ui/dashboard-jobs.js';
+import { ADVICE } from '../engine/rules.js';
+import { arrange, headline, sort, unclear } from '../ui/dashboard-jobs.js';
 
 const at = (minute) => new Date(Date.UTC(2026, 0, 1, 12, minute)).toISOString();
 let n = 0;
@@ -61,4 +62,11 @@ test('work already started without a confirmed part is above work that has not',
 test('unchecked jobs are listed longest wait first', () => {
   const jobs = [job('late', [], { mark: { id: 'm1', at: at(30) } }), job('early', [], { mark: { id: 'm1', at: at(2) } })];
   assert.deepEqual(ids(arrange(jobs)), ['early', 'late']);
+});
+
+test('every reason for refusing has its own words for the supervisor', () => {
+  for (const reason of Object.keys(ADVICE)) {
+    assert.notEqual(unclear({ reason }), ADVICE[reason], reason);
+    assert.notEqual(unclear({ reason }), unclear({}), reason);
+  }
 });
