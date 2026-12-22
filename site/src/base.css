@@ -40,8 +40,8 @@ figcaption { margin-top: var(--space-sm); font-size: var(--text-sm); line-height
 .ring path { stroke-dasharray: 1; }
 .ring-edge { stroke: var(--color-edge); stroke-width: 13; }
 .ring-paint { stroke: var(--color-accent); stroke-width: 8; }
-.cross-edge { stroke: var(--color-edge); stroke-width: 11; }
-.cross-paint { stroke: var(--color-point); stroke-width: 5; }
+.cross-edge { stroke: var(--color-edge); stroke-width: calc(5px * var(--size) + 6px); }
+.cross-paint { stroke: var(--color-point); stroke-width: calc(5px * var(--size)); }
 .cross.is-wrong .cross-paint { stroke: var(--color-wrong-paint); }
 
 .photo svg { border-radius: var(--radius); background: var(--color-paper-3); }

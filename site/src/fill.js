@@ -33,10 +33,10 @@ function hero(scene) {
   const middle = { x: (right.x + wrong.x) / 2, y: (right.y + wrong.y) / 2 };
   const apart = Math.abs(right.x - wrong.x);
   const inside = image(photo)
-    + crossMarkup(wrong).replace('class="cross"', 'class="cross is-wrong"')
+    + crossMarkup(wrong, 1.7).replace('class="cross"', 'class="cross is-wrong"')
     + ringMarkup({ ...right, r: scene.mark.spot.r * ROOMY });
   const label = 'A wall of pipes with two identical red valves. One has a red cross, the other a hand-drawn yellow ring.';
-  const wide = frame(photo, middle, WIDE, 2.4);
+  const wide = frame(photo, middle, WIDE, 2.55);
   const narrow = frame(photo, middle, Math.max(apart * 1.75, 640), 1.12);
   const split = (box) => pct((middle.x - box[0]) / box[2]);
   const words = [
@@ -59,7 +59,7 @@ function pair(scene) {
   const r = scene.mark.spot.r;
   const far = Math.min(WIDE * 0.62, photo.height * PAIR);
   return [
-    { spot: photo.wrong, marks: crossMarkup(photo.wrong).replace('class="cross"', 'class="cross is-wrong"'), label: 'The wrong valve and what is around it' },
+    { spot: photo.wrong, marks: crossMarkup(photo.wrong, 1.7).replace('class="cross"', 'class="cross is-wrong"'), label: 'The wrong valve and what is around it' },
     { spot: photo.right, marks: ringMarkup({ ...photo.right, r: r * ROOMY }), label: 'The right valve and what is around it' },
   ].sort((a, b) => a.spot.x - b.spot.x).map(({ spot, marks, label }) => {
     const near = frame(photo, spot, r * 2.3 * PAIR, PAIR);
@@ -77,7 +77,7 @@ const name = (file) => {
 
 /** Upright crop, as if held in one hand, with the cross on the part the worker chose. */
 const checkPhoto = (photo) =>
-  svg(frame(photo, photo.right, WIDE, 0.8), 'A second photo of the same wall, with a cross on one valve', image(photo) + crossMarkup(photo.right));
+  svg(frame(photo, photo.right, WIDE, 0.8), 'A second photo of the same wall, with a cross on one valve', image(photo) + crossMarkup(photo.right, 1.5));
 
 export function fill(html, scene) {
   const { mark, checks } = scene;

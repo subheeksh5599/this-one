@@ -25,9 +25,9 @@ export function ringMarkup(spot) {
   return `<g class="ring"><g class="ring-edge">${paths}</g><g class="ring-paint">${paths}</g></g>`;
 }
 
-/** Where the worker is pointing: the same open cross as cross() in ui/photo.js. */
-export function crossMarkup({ x, y }) {
+/** Where the worker is pointing: the same open cross as cross() in ui/photo.js, at any size. */
+export function crossMarkup({ x, y }, size = 1) {
   const d = [[1, 0], [-1, 0], [0, 1], [0, -1]]
-    .map(([a, b]) => `M${n(x + a * 14)} ${n(y + b * 14)}L${n(x + a * 42)} ${n(y + b * 42)}`).join('');
-  return `<g class="cross"><path class="cross-edge" d="${d}"/><path class="cross-paint" d="${d}"/></g>`;
+    .map(([a, b]) => `M${n(x + a * 14 * size)} ${n(y + b * 14 * size)}L${n(x + a * 42 * size)} ${n(y + b * 42 * size)}`).join('');
+  return `<g class="cross" style="--size:${size}"><path class="cross-edge" d="${d}"/><path class="cross-paint" d="${d}"/></g>`;
 }
