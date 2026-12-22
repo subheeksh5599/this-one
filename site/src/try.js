@@ -1,7 +1,7 @@
 import scene from 'virtual:scene';
 import { ADVICE, doubt, judge, place } from '../../engine/rules.js';
 import { compare } from './engine.js';
-import { frame } from './fill.js';
+import { ROOMY, frame } from './fill.js';
 import { crossMarkup, ringMarkup } from './ring.js';
 
 const WIDE = 1280;
@@ -70,8 +70,8 @@ function clear() {
 }
 
 function point() {
-  // Drawn larger on a small screen, where the whole photo is only a few hundred pixels wide.
-  const size = clamp((800 * box[2]) / (WIDE * (stage.clientWidth || 800)), 1, 2.2);
+  // Long enough to reach past the red wheel, and longer still on a small screen.
+  const size = clamp((800 * box[2]) / (WIDE * (stage.clientWidth || 800)), 1.6, 2.4);
   svg('stage-aim', crossMarkup(aim, size));
   $('stage-aim').classList.toggle('is-wrong', answer.dataset.verdict === 'wrong');
 }
@@ -145,7 +145,7 @@ async function check() {
     $('detail').textContent = detail;
     svg('mark-points', specks(pairs.map((p) => [p[0], p[1]])));
     svg('stage-points', specks(pairs.map((p) => [p[2], p[3]])));
-    if (result.verdict !== 'unsure') svg('stage-found', ringMarkup(found));
+    if (result.verdict !== 'unsure') svg('stage-found', ringMarkup({ ...found, r: found.r * ROOMY }));
     point();
     const time = ms < 100 ? '' : ` Compared on this device in ${(ms / 1000).toFixed(1)}\u00a0s.`;
     const drawn = pairs.length > 400 || small.matches ? 'Some are shown' : 'They are shown';

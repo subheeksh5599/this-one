@@ -42,7 +42,7 @@ const svg = (box, label, inside) =>
   `<svg viewBox="${box.join(' ')}" role="img" aria-label="${label}">${inside}</svg>`;
 
 // The real circle is tight. In the pictures it is drawn wider, so the valve inside stays visible.
-const ROOMY = 1.45;
+export const ROOMY = 1.45;
 
 const pct = (v) => `${Math.round(v * 1000) / 10}%`;
 
