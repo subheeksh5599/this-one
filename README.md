@@ -4,11 +4,11 @@
 
 ### Shows a worker the exact part they are meant to touch before a Jira job can start.
 
-![Tests](https://img.shields.io/badge/tests-48%20passing-2ecc71)
+![Tests](https://img.shields.io/badge/tests-53%20passing-2ecc71)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
 ![Atlassian Forge](https://img.shields.io/badge/Atlassian-Forge-0052CC)
 ![OpenCV.js](https://img.shields.io/badge/OpenCV.js-in%20the%20browser-5C3EE8)
-![Stage](https://img.shields.io/badge/stage-development-f59e0b)
+![Stage](https://img.shields.io/badge/stage-early%20release-f59e0b)
 
 [![Judge guide](https://img.shields.io/badge/judge%20guide-step%20by%20step-24292f)](docs/JUDGES.md)
 [![Architecture](https://img.shields.io/badge/architecture-how%20it%20decides-24292f)](docs/ARCHITECTURE.md)
@@ -30,11 +30,11 @@ newest check on the current mark is a match  →  the job may start
 
 ## Live status
 
-**This is a development build.** Four things have been seen working in Jira: the panel opens on a job, the camera opens on a phone, a mark saves there, and a live check recognises the marked part. The start gate has **not** been seen on a real transition yet. Neither has the near miss comment, the dashboard inside Jira, or an answer from Rovo or an MCP client.
+The app is deployed to production and installed on one Jira site. Four things have been seen working in Jira: the panel opens on a job, the camera opens on a phone, a mark saves there, and a live check recognises the marked part. The start gate has **not** been seen on a real transition yet. Neither has the near miss comment, the dashboard inside Jira, or an answer from Rovo or an MCP client.
 
 | Part | Status | Evidence |
 |---|---|---|
-| Decision rules, live lock, start gate and dashboard sorting | Tested with a fake store and made-up numbers | `npm test`, 48 tests |
+| Decision rules, live lock, start gate and dashboard sorting | Tested with a fake store and made-up numbers | `npm test`, 53 tests |
 | Photo matching | Measured on two public photo sets | [`bench/results/latest.json`](bench/results/latest.json) |
 | Setup up to `npm run build` | Run from a fresh clone | [Run it yourself](#run-it-yourself) |
 | Panel opens inside a Jira job | Seen working | Checked by hand |
@@ -45,6 +45,8 @@ newest check on the current mark is a match  →  the job may start
 | Start gate on a real transition | Not yet proven | None |
 | Near miss comment on a real job | Not yet proven | None |
 | Dashboard inside Jira | Not yet proven | None |
+| Sample photos inside Jira | Not yet proven | Works in a desktop browser test |
+| Warning from a connected job, using Teamwork Graph | Not yet proven | None |
 | Rovo agent and MCP answers | Not yet proven | None |
 
 ## Table of contents
@@ -176,7 +178,7 @@ The full list is in [LIMITS.md](docs/LIMITS.md).
 - The job and the account come from Forge, never from the request.
 - Each panel action checks the user's own Jira permission on that job.
 - The dashboard and agent tools leave out jobs the user cannot see.
-- The app asks for `read:jira-work`, `write:jira-work` (for the near miss comment) and `storage:app`.
+- The app asks for `read:jira-work`, `write:jira-work` (for the near miss comment), `storage:app` and `read:graph:issue:jira` (to find connected jobs in Teamwork Graph). The last one needs an organisation admin's approval.
 - When matching fails or a live check stays stuck, the browser sends a short text with numbers to the app's log. It never sends a photo there.
 - The server cannot verify the evidence numbers. [What the server can trust](docs/LIMITS.md#what-the-server-can-trust) goes through each field.
 

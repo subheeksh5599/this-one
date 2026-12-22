@@ -59,8 +59,8 @@ flowchart TB
 | `jira:globalPage` | "Part checks" dashboard | `ui/dashboard.js` |
 | `jira:workflowValidator` | "Right part confirmed" rule | `mayStart` in `src/index.js` |
 | `rovo:agent` | "This One" agent | prompt in `manifest.yml` |
-| `rovo:mcp` | The same two tools for MCP clients | `manifest.yml` |
-| `action` | `blocked-jobs` and `job-status` | `blockedJobs` and `jobStatus` in `src/index.js` |
+| `rovo:mcp` | The same three tools for MCP clients | `manifest.yml` |
+| `action` | `blocked-jobs`, `job-status` and `near-misses` | `blockedJobs`, `jobStatus` and `nearMisses` in `src/index.js` |
 | `objectStore` | Photo storage | `uploadUrls` and `photos` in `src/index.js` |
 
 ## Marking a part
@@ -209,6 +209,7 @@ The evidence numbers are not stored. Nothing deletes photos yet.
 | `read:jira-work` | Read jobs, and ask Jira what the current user may do |
 | `write:jira-work` | Add the near miss comment |
 | `storage:app` | Keep marks, checks and photos |
+| `read:graph:issue:jira` | Ask Teamwork Graph, as the current user, which jobs are connected to this one |
 
 The manifest also allows `unsafe-eval` for scripts, which the OpenCV.js build needs.
 
@@ -224,7 +225,7 @@ The dashboard, the photo links and the agent tools ask Jira for jobs as the curr
 
 ## Rovo and MCP tools
 
-`blocked-jobs` lists marked jobs whose status is in the To Do category and whose gate is closed. `job-status` answers for one job key. Both return the key, summary, status, assignee, whether the part is confirmed, why it is blocked and the last check. `blocked-jobs` returns at most 50 jobs and says how many it found in total. Neither changes anything: there is no tool that marks a part or confirms one, and the agent's prompt tells it never to offer that.
+`blocked-jobs` lists marked jobs whose status is in the To Do category and whose gate is closed. `job-status` answers for one job key. `near-misses` lists checks that pointed at the wrong part in the last 1 to 90 days, 7 by default, and says whether the right part has been confirmed since. The first two return the key, summary, status, assignee, whether the part is confirmed, why it is blocked and the last check. `blocked-jobs` returns at most 50 jobs and says how many it found in total. None of them changes anything: there is no tool that marks a part or confirms one, and the agent's prompt tells it never to offer that.
 
 External MCP clients are [off by default](https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-mcp/). A site or organisation admin has to turn the tools on for the installed app. No answer from Rovo or an MCP client has been checked yet.
 
