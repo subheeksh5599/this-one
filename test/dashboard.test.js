@@ -33,3 +33,9 @@ test('wrong parts come first and confirmed jobs last', () => {
 test('the newest wrong part is above an older one', () => {
   assert.deepEqual(ids(arrange([job('old', [check('wrong', 1)]), job('new', [check('wrong', 5)])])), ['new', 'old']);
 });
+
+test('a job is confirmed only when the gate and the newest check agree', () => {
+  assert.equal(sort(job('a', [check('match', 2)], { gate: { open: false } })).group, 'unsure');
+  assert.equal(sort(job('a', [check('wrong', 2)], { gate: { open: true } })).group, 'wrong');
+  assert.equal(sort(job('a', [], { gate: { open: true } })).group, 'waiting');
+});
