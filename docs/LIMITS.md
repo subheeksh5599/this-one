@@ -4,17 +4,21 @@ Where This One fails, what it refuses to answer, and which parts of a check the 
 
 A match means the worker's photo and aim agreed with the marked photo under the rules in `engine/rules.js`. It says nothing about whether the equipment is isolated, drained or safe to open, and it does not replace a permit, a lockout or a tag.
 
-## Not yet tested
+## Not yet proven
 
-These parts are written, but nobody has seen them work on a real site yet:
+Seen working in Jira: the panel opens on a job, the camera opens on a phone, and a mark saves there.
 
-- opening the panel inside a Jira job, and the camera or file picker inside it
+Written, but nobody has seen it work on a real site yet:
+
+- a correct live match on a phone in Jira
 - the workflow validator blocking and then allowing a real transition
-- the near miss comment appearing on a real job
-- the Rovo agent answering a question, and any MCP client calling the tools
-- a real phone camera, including poor light, glare, motion blur and dirty lenses
+- the near miss comment appearing on a job
+- the dashboard inside Jira
+- the Rovo agent answering a question, or an MCP client calling the tools
 
-The unit tests cover the decision rules and the start gate with a fake store. They do not touch Jira, Forge storage, a browser or OpenCV.
+Poor light, glare, motion blur and dirty lenses have not been tested with a phone either.
+
+The unit tests cover the decision rules, the live lock and the start gate with a fake store and made-up numbers. They load the Forge packages, but they do not call Jira or Forge storage, and they do not run a browser or OpenCV.
 
 ## Where the matching fails
 
