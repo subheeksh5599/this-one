@@ -6,6 +6,7 @@
 //
 // Every step can refuse. A refusal is a normal answer: "I can't tell from here."
 
+import { nearest } from './hamming/index.js';
 import { shift } from './lock.js';
 import { LIMITS } from './rules.js';
 
@@ -36,14 +37,20 @@ function rows(cv, all, kept) {
   return some;
 }
 
-/** Detect features once per photo. Takes over `gray` and changes it. Free the result with `release`. */
-export function describe(cv, gray, most = MOST) {
+/**
+ * Detect features once per photo. Takes over `gray` and changes it. `quick` halves the time for
+ * live frames by looking at fewer sizes. Free the result with `release`. */
+export function describe(cv, gray, quick = false) {
   evenLight(cv, gray);
   const sets = [];
   const none = new cv.Mat();
-  const orb = new cv.ORB(most, 1.2, 8, 31, 0, 2, cv.ORB_HARRIS_SCORE ?? cv.HARRIS_SCORE, 31, 8);
+  const orb = new cv.ORB(MOST, 1.2, 8, 31, 0, 2, cv.ORB_HARRIS_SCORE ?? cv.HARRIS_SCORE, 31, 8);
   const akaze = new cv.AKAZE();
   akaze.setThreshold(0.0004);
+  if (quick) {
+    akaze.setNOctaves(3);
+    akaze.setNOctaveLayers(2);
+  }
   for (const detector of [orb, akaze]) {
     const points = new cv.KeyPointVector();
     const descriptors = new cv.Mat();
@@ -51,7 +58,7 @@ export function describe(cv, gray, most = MOST) {
     const all = Array.from({ length: points.size() }, (_, i) => ({ i, ...points.get(i) }));
     points.delete();
     detector.delete();
-    const kept = detector === akaze && all.length > most ? all.sort((p, q) => q.response - p.response).slice(0, most) : all;
+    const kept = detector === akaze && all.length > MOST ? all.sort((p, q) => q.response - p.response).slice(0, MOST) : all;
     sets.push({ xy: Float32Array.from(kept.flatMap(({ pt }) => [pt.x, pt.y])), descriptors: rows(cv, descriptors, kept) });
   }
   none.delete();
@@ -87,6 +94,18 @@ export function pair(cv, a, b) {
   const pairs = [];
   a.sets.forEach((setA, k) => {
     const setB = b.sets[k];
+    const both = nearest(setA.descriptors, setB.descriptors);
+    if (both) {
+      const [fromA, fromB] = both;
+      const clear = (list, i) => list[i * 3 + 1] < 0.8 * list[i * 3 + 2];
+      for (let i = 0; i < fromA.length / 3; i++) {
+        const j = fromA[i * 3];
+        if (j < 0 || !clear(fromA, i) || fromB[j * 3] !== i || !clear(fromB, j)) continue;
+        pairs.push([setA.xy[i * 2], setA.xy[i * 2 + 1], setB.xy[j * 2], setB.xy[j * 2 + 1]]);
+      }
+      return;
+    }
+    // Older browsers without WebAssembly SIMD: the same matches from OpenCV, about 20 times slower.
     const there = oneWay(cv, setA.descriptors, setB.descriptors);
     const back = oneWay(cv, setB.descriptors, setA.descriptors);
     for (const [i, j] of there) {
