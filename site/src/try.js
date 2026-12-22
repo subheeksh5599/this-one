@@ -1,5 +1,5 @@
 import scene from 'virtual:scene';
-import { ADVICE, judge, place } from '../../engine/rules.js';
+import { ADVICE, doubt, judge, place } from '../../engine/rules.js';
 import { compare } from './engine.js';
 import { frame } from './fill.js';
 import { crossMarkup, ringMarkup } from './ring.js';
@@ -138,6 +138,7 @@ async function check() {
     if (mine !== turn) return;
     // As on a real job, a place outside the photo counts as not found.
     const result = judge({ found: inside(found) ? found : null, aim, evidence });
+    if (found && !inside(found) && !doubt(evidence)) result.reason = 'out-of-view';
     const [title, detail] = SAY[result.verdict](result);
     answer.dataset.verdict = result.verdict;
     $('verdict').textContent = title;
