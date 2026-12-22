@@ -26,6 +26,7 @@
 .verdict + p { margin-top: var(--space-sm); }
 .proof { margin-top: var(--space-sm); font-size: var(--text-sm); line-height: 1.45; color: var(--color-ink-2); }
 .answer > .proof { margin-top: 0; }
+.cropped { display: none; }
 .oops { color: var(--color-wrong); }
 
 .options { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-sm) var(--space-lg); margin-bottom: var(--space-md); }
@@ -38,6 +39,7 @@ fieldset { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin: 0; padd
 .pick input:checked + span { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-paper); }
 .pick input:focus-visible + span { outline: 3px solid var(--color-focus); outline-offset: 3px; }
 
+@media (max-width: 600px) { .cropped { display: block; } }
 @media (max-width: 860px) {
   .bench { grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); }
   .view { grid-column: auto; grid-row: auto; }

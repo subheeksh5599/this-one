@@ -1,6 +1,7 @@
 import scene from 'virtual:scene';
 import { ADVICE, judge, place } from '../../engine/rules.js';
 import { compare } from './engine.js';
+import { frame } from './fill.js';
 import { crossMarkup, ringMarkup } from './ring.js';
 
 const WIDE = 1280;
@@ -10,7 +11,8 @@ const stage = $('stage');
 const go = $('go');
 const answer = $('answer');
 const choices = [...document.querySelectorAll('input[name="photo"]')];
-const clamp = (v, max) => Math.min(max, Math.max(0, v));
+const small = matchMedia('(max-width: 600px)');
+const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
 
 const load = (() => {
   const images = new Map();
@@ -43,6 +45,7 @@ async function pixels({ file, height }) {
 }
 
 let photo;
+let box; // the part of the photo on screen: x, y, width, height
 let aim;
 let busy = false;
 let turn = 0; // goes up when the photo changes, so a late answer is never shown on the wrong photo
@@ -68,7 +71,7 @@ function clear() {
 
 function point() {
   // Drawn larger on a small screen, where the whole photo is only a few hundred pixels wide.
-  const size = Math.min(2.2, Math.max(1, 800 / (stage.clientWidth || 800)));
+  const size = clamp((800 * box[2]) / (WIDE * (stage.clientWidth || 800)), 1, 2.2);
   svg('stage-aim', crossMarkup(aim, size));
   $('stage-aim').classList.toggle('is-wrong', answer.dataset.verdict === 'wrong');
 }
@@ -79,11 +82,19 @@ function idle() {
   go.textContent = 'Check this part';
 }
 
+/** Shows the whole photo, or on a phone the middle of it, so each valve is big enough to tap. */
+function fit() {
+  const { right, wrong, height } = photo;
+  const middle = right ? { x: (right.x + wrong.x) / 2, y: (right.y + wrong.y) / 2 } : { x: WIDE / 2, y: height / 2 };
+  box = small.matches ? frame(photo, middle, 720, 0.8) : [0, 0, WIDE, height];
+  stage.setAttribute('viewBox', box.join(' '));
+}
+
 function show() {
   turn++;
   idle();
   photo = scene.checks[Number(choices.find((c) => c.checked).value)];
-  stage.setAttribute('viewBox', `0 0 ${WIDE} ${photo.height}`);
+  fit();
   const image = $('stage-photo');
   image.setAttribute('href', `./sample/${photo.file}`);
   image.setAttribute('width', WIDE);
@@ -95,7 +106,7 @@ function show() {
 
 function move(x, y) {
   if (busy) return;
-  aim = { x: clamp(x, WIDE), y: clamp(y, photo.height) };
+  aim = { x: clamp(x, box[0], box[0] + box[2]), y: clamp(y, box[1], box[1] + box[3]) };
   clear();
   point();
 }
@@ -136,7 +147,7 @@ async function check() {
     if (result.verdict !== 'unsure') svg('stage-found', ringMarkup(found));
     point();
     const time = ms < 100 ? '' : ` Compared on this device in ${(ms / 1000).toFixed(1)}\u00a0s.`;
-    const drawn = pairs.length > 400 ? 'Some are shown' : 'They are shown';
+    const drawn = pairs.length > 400 || small.matches ? 'Some are shown' : 'They are shown';
     $('proof').textContent = `${pairs.length.toLocaleString('en')} details found in both photos. ${drawn} as dots.${time}`;
   } catch (error) {
     if (mine !== turn) return;
@@ -151,7 +162,7 @@ async function check() {
 // A click, not pointerdown, so scrolling past the photo on a phone does not move the cross.
 stage.addEventListener('click', (event) => {
   const edge = stage.getBoundingClientRect();
-  move(((event.clientX - edge.left) * WIDE) / edge.width, ((event.clientY - edge.top) * photo.height) / edge.height);
+  move(box[0] + ((event.clientX - edge.left) * box[2]) / edge.width, box[1] + ((event.clientY - edge.top) * box[3]) / edge.height);
 });
 stage.addEventListener('keydown', (event) => {
   const step = event.shiftKey ? 60 : 15;
@@ -162,6 +173,7 @@ stage.addEventListener('keydown', (event) => {
   event.preventDefault();
 });
 go.addEventListener('click', check);
+small.addEventListener('change', () => { fit(); point(); });
 choices.forEach((c) => c.addEventListener('change', show));
 $('show-refusal').addEventListener('click', () => {
   choices.find((c) => !scene.checks[c.value].right).checked = true;
