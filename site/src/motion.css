@@ -1,0 +1,16 @@
+/* The marker draws itself once, wrong part first. Everything is already visible without it. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes paint { from { stroke-dashoffset: 1; opacity: 0; } 1% { opacity: 1; } }
+  @keyframes press { from { opacity: 0; transform: scale(1.5); } }
+  @keyframes settle { from { opacity: 0; transform: translateY(10px); } }
+
+  .hero .ring path { animation: paint var(--dur-draw) var(--ease-out) calc(900ms + var(--pass) * 420ms) backwards; }
+  .hero .cross { transform-box: fill-box; transform-origin: center; animation: press 320ms var(--ease-out) 250ms backwards; }
+  .hero h1 .no { animation: settle 420ms var(--ease-out) 330ms backwards; }
+  .hero h1 .yes { animation: settle 420ms var(--ease-out) 1300ms backwards; }
+
+  .draw .ring path, #stage-found .ring path { animation: paint var(--dur-draw) var(--ease-out) calc(var(--pass) * 380ms) backwards; }
+  .draw .cross { transform-box: fill-box; transform-origin: center; animation: press 320ms var(--ease-out) backwards; }
+  #stage-points path, #mark-points path { animation: fade 420ms var(--ease-out) backwards; }
+  @keyframes fade { from { opacity: 0; } }
+}
