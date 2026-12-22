@@ -87,7 +87,7 @@ export function fill(html, scene) {
     choices: checks.map((_, i) =>
       `<label class="pick"><input type="radio" name="photo" value="${i}"${i ? '' : ' checked'}><span>Photo ${i + 1}</span></label>`).join(''),
     engineSize: scene.engineSize,
-    refusals: ['too-little', 'different-place', 'changed'].map((k) => `<li>${ADVICE[k]}</li>`).join('\n            '),
+    refusals: Object.values(ADVICE).map((words) => `<li>${words}</li>`).join('\n            '),
   };
   return html.replace(/\{\{(\w+)\}\}/g, (_, name) => {
     if (!(name in values)) throw new Error(`index.html asks for {{${name}}}, which fill.js does not provide`);
