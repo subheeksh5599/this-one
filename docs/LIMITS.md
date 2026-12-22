@@ -62,3 +62,29 @@ Matching happens on the worker's device. A determined user with permission to tr
 The server applies the decision rules itself, so sending `verdict: "match"` alone achieves nothing, and weak or missing numbers become "unsure". That stops a broken or careless client. It does not stop someone who knows which numbers to send. The evidence numbers are not stored with the check either, so a later reviewer has the photo, the aim and the answer, but not the numbers behind it.
 
 The app is a check for honest mistakes. It is not a defence against a worker who wants to get around it.
+
+## Limits of the start gate
+
+- The gate exists only where an admin has added the "Right part confirmed" validator to a workflow transition. Without it, the panel can say "This job cannot start yet" while Jira lets the job start.
+- It is checked at the moment of the transition. If a later check is wrong, a job that has already started stays started.
+- A match does not expire. It lasts until someone changes the mark or makes a newer check.
+- The person who marks the part can also make the check. The app does not require two people.
+- If the app cannot read Jira or its storage, the job stays blocked. An outage therefore stops work until it ends or an admin removes the validator.
+- Two checks saved at the same instant can overwrite each other, because the history is read and then written back as one list.
+
+## Limits of the near miss log
+
+- Only a "wrong part" answer is logged. Refusals are not.
+- Another wrong check on the same mark within two minutes of an earlier one adds no comment. Someone who keeps failing at shorter intervals produces one comment for the whole run.
+- If Jira refuses the comment, the check is still saved and the worker is not told that logging failed.
+- "Near miss" here means a photo check pointed at the wrong part. It is not evidence that anyone was about to be hurt.
+
+## Storage and scale
+
+- Nothing deletes photos. Replaced marks, and checks that drop out of the history, leave their photos in Forge storage.
+- Each job keeps its 20 newest checks.
+- The dashboard and the blocked jobs tool read at most 500 marked jobs. Later ones are left out without a warning.
+- The blocked jobs tool returns at most 50 jobs, although its `count` includes all it found.
+- Jobs without a mark never appear on the dashboard or in the blocked jobs list, even when the validator is blocking them.
+- The app needs a connection. There is no offline mode.
+- The matching library is about 10.8 MB before compression, and loads the first time someone runs a check.
