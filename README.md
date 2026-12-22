@@ -160,7 +160,8 @@ This measures where the engine places a spot in single photos. It does not measu
 ## Limitations
 
 - It refuses most photo pairs taken from very different angles. Stand close to where the marked photo was taken.
-- Two places with identical surroundings can be confused.
+- Two places can still be confused if everything around them matches too, near and far.
+- In Jira the matching shares the page with the camera picture, so the picture may pause during a check. Speed on a phone in Jira has not been measured.
 - An old photo is accepted. Nothing proves a photo was taken on site.
 - The start gate works only on transitions where an admin has added the validator.
 - Photos are never deleted by the app.
