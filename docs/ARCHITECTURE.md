@@ -155,20 +155,21 @@ It also reports `matches`, the total number of pairs, which no rule reads.
 
 ## How a decision is made
 
-`doubt` in `engine/rules.js` looks at the numbers in this order and stops at the first problem:
+The limits are in `LIMITS` in `engine/rules.js`. `doubt` looks at the numbers in this order and stops at the first problem:
 
 | Test | Reason | What the worker reads |
 |---|---|---|
 | A number is missing or not finite | `unreadable` | The photo could not be read. Take another one. |
 | `votes` below 6 | `different-place` | This does not look like the marked place. Check the location on the job. |
-| `votes` below 12 | `too-little` | Not enough of the surroundings are visible. Step back and try again. |
-| `gap` above 180 degrees | `edge` | The marked part is near the edge of what I can recognise. Step back a little. |
+| `votes` below 8 | `too-little` | Not enough of the surroundings are visible. Step back and try again. |
+| `gap` above 220 degrees | `edge` | The marked part is near the edge of what I can recognise. Step back a little. |
 | `drift` above 8 pixels | `unstable` | I get two different answers from here. Move closer to where the photo was taken. |
 | `likeness` below 0.7 | `changed` | The spot is here, but it looks different from the marked photo. Ask whoever marked it. |
+| `far` below 10, or `share` below 0.5 | `twin` | Another part here could look the same. Step back so more of the area is in the photo. |
 
-`gap` is the widest empty angle around the mark. Above 180 degrees, all the supporting matches lie to one side.
+The server adds one more reason, `out-of-view`. The evidence is good, but the position falls outside the photo: "The marked part is outside this photo. Step back until it is in view."
 
-If nothing is in doubt, `judge` compares the aim with the position found. Inside the circle is a match. Outside is the wrong part, with a direction from the aim to the right one: up, down, left, right, or a pair such as "up and right". Anything in doubt is "unsure", even when the aim is perfect.
+If nothing is in doubt, `judge` compares the aim with the position found. Inside the circle is a match. Outside is the wrong part, with a direction from the aim to the right one: up, down, left, right, or a pair such as "up and right". The screen turns these into words such as "to the left" or "above". Anything in doubt is "unsure", even when the aim is perfect.
 
 ## The start gate
 
