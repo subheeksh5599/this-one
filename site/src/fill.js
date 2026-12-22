@@ -106,7 +106,7 @@ export function fill(html, scene) {
     ...hero(scene),
     pair: pair(scene),
     heroFile: checks[0].file,
-    markPhoto: svg([0, 0, WIDE, mark.height], 'The marked photo, with one valve circled in yellow', image(mark) + ringMarkup(mark.spot)),
+    markPhoto: svg(frame(mark, mark.spot, 860, 1.4), 'The marked photo, with one valve circled in yellow', image(mark) + ringMarkup({ ...mark.spot, r: mark.spot.r * ROOMY })),
     checkPhoto: checkPhoto(checks.filter((c) => c.right).at(1) ?? checks[0]),
     elsewherePhoto: svg([0, 0, WIDE, elsewhere.height], 'A different room with the same kind of red valve', image(elsewhere)),
     markBox: `0 0 ${WIDE} ${mark.height}`,

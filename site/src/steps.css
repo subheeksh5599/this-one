@@ -10,7 +10,11 @@
 .step-start p { grid-column: 4 / 10; margin-top: var(--space-md); }
 
 @media (max-width: 860px) {
-  .steps { padding-block: var(--space-3xl) var(--space-2xl); }
+  .steps { padding-block: var(--space-3xl); }
+  .steps ol { row-gap: var(--space-2xl); }
+  .step-check { padding-top: var(--space-2xl); }
+}
+@media (max-width: 600px) {
   .steps ol { gap: var(--space-2xl) 0; }
   .step-mark, .step-check, .step-start, .step-start h3, .step-start blockquote, .step-start p { grid-column: 1 / -1; }
   .step-start h3 { padding-top: 0; margin-bottom: var(--space-md); }
