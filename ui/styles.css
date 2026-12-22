@@ -77,6 +77,14 @@ input[type='text'] {
   border: 4px solid var(--marker); border-radius: 50%; outline: 2px solid #000000a0;
 }
 
+.live { display: grid; gap: 12px; }
+.live .verdict { min-height: 72px; align-content: start; }
+.live .frame { margin: 0; }
+.live video, .live canvas { max-height: 60vh; object-fit: contain; }
+.steps { display: flex; gap: 8px; }
+.steps i { width: 12px; height: 12px; border: 2px solid var(--edge); border-radius: 50%; transition: background-color 140ms var(--ease); }
+.steps i.on { background: var(--marker); border-color: var(--text); }
+
 .board { max-width: 1440px; margin: 0 auto; padding: 24px; display: grid; gap: 20px; }
 .board header { display: flex; justify-content: space-between; align-items: start; gap: 16px; }
 .board h1 { font-size: 28px; line-height: 32px; }
