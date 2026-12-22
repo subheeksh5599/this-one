@@ -27,3 +27,18 @@ same-looking part   ≠  same part
 too little evidence →  "I can't tell from here"
 newest check on the current mark is a match  →  the job may start
 ```
+
+## Live status
+
+The app is deployed to a Forge development environment and installed on one demo site. Several parts have not been tried on a real job yet.
+
+| Part | Status | Evidence |
+|---|---|---|
+| Decision rules and start gate logic | Tested with a fake store | `npm test`, 15 tests |
+| Photo matching | Measured on one public photo set | [`bench/results/latest.json`](bench/results/latest.json) |
+| Setup up to `npm run build` | Run from a fresh clone | [Run it yourself](#run-it-yourself) |
+| Panel opened inside a Jira job | Not yet tested | None |
+| Validator on a real transition | Not yet tested | None |
+| Near miss comment on a real job | Not yet tested | None |
+| Rovo agent and MCP tools | Not yet tested | None |
+| Real phone camera | Not yet tested | None |
