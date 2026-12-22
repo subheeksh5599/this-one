@@ -16,6 +16,7 @@ const fit = (canvas, photo) => {
 export async function jobView(root) {
   let state = await call('job');
   let camera;
+  let related; // near misses on connected jobs, asked for once
 
   const show = (...children) => {
     camera?.stop();
@@ -51,16 +52,24 @@ export async function jobView(root) {
     const { mark, checks, gate } = state;
     const last = checks.find((c) => c.markId === mark.id);
     const canvas = h('canvas', { role: 'img', 'aria-label': 'The marked part' });
+    const before = h('p', { class: 'before', hidden: true });
     show(
       h('div', { class: `status ${gate.open ? 'right' : ''}` },
         h('strong', {}, gate.open ? 'Right part confirmed' : 'This job cannot start yet'),
         h('span', {}, gate.open ? `Checked ${when(gate.at)}` : gate.message)),
+      before,
       h('figure', {}, canvas, mark.note && h('figcaption', {}, mark.note)),
       notice,
       h('div', { class: 'actions' },
         h('button', { type: 'button', class: 'primary', onclick: checkNext }, last ? 'Check again' : 'Check the part'),
         h('button', { type: 'button', onclick: markStart }, 'Change the mark')),
     );
+    related ??= call('related').catch(() => []);
+    related.then(([job]) => {
+      if (!job) return;
+      before.textContent = `Mixed up before: on ${job.key}, a job connected to this one, someone pointed at the wrong part on ${when(job.at)}. Take extra care.`;
+      before.hidden = false;
+    });
     photos([mark.photo.key]).then((got) => {
       const image = got.get(mark.photo.key);
       if (image) paint(canvas, image, { spot: mark.spot });
