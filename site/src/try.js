@@ -147,7 +147,8 @@ async function check() {
   }
 }
 
-stage.addEventListener('pointerdown', (event) => {
+// A click, not pointerdown, so scrolling past the photo on a phone does not move the cross.
+stage.addEventListener('click', (event) => {
   const edge = stage.getBoundingClientRect();
   move(((event.clientX - edge.left) * WIDE) / edge.width, ((event.clientY - edge.top) * photo.height) / edge.height);
 });
