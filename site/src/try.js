@@ -84,8 +84,8 @@ function idle() {
 
 /** Shows the whole photo, or on a phone the middle of it, so each valve is big enough to tap. */
 function fit() {
-  const { right, wrong, height } = photo;
-  const middle = right ? { x: (right.x + wrong.x) / 2, y: (right.y + wrong.y) / 2 } : { x: WIDE / 2, y: height / 2 };
+  const { right, wrong, valve, height } = photo;
+  const middle = right ? { x: (right.x + wrong.x) / 2, y: (right.y + wrong.y) / 2 } : valve;
   box = small.matches ? frame(photo, middle, 720, 0.8) : [0, 0, WIDE, height];
   stage.setAttribute('viewBox', box.join(' '));
 }
@@ -99,7 +99,7 @@ function show() {
   image.setAttribute('href', `./sample/${photo.file}`);
   image.setAttribute('width', WIDE);
   image.setAttribute('height', photo.height);
-  aim = photo.wrong ?? { x: WIDE / 2, y: photo.height / 2 };
+  aim = photo.wrong ?? photo.valve;
   clear();
   point();
 }

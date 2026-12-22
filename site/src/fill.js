@@ -14,7 +14,7 @@ const VIEWS = [
   { file: 'check-dim.jpg', name: 'Low light' },
   { file: 'check-left.jpg', name: 'Left side', hint: 'A harder view, so it may not be able to tell.' },
   { file: 'check-side.jpg', name: 'Far right', hint: 'A much harder view, so it may not be able to tell.' },
-  { file: 'other-place.jpg', name: 'Other room', hint: 'This is a different room. The circled part is not in it.' },
+  { file: 'other-place.jpg', name: 'Other room', valve: { x: 747, y: 450 }, hint: 'This is a different room. The circled part is not in it.' },
 ];
 
 /** The scene with its photos in page order, each with a name and a hint for the harder ones. */
