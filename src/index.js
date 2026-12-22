@@ -58,6 +58,9 @@ const uploadUrls = (kind, permission) =>
 
 const jobState = async (issueId) => ({ ...(await service.read(issueId)), gate: await service.gate(issueId) });
 
+// On service desk jobs, keeps the comment away from the customer. Other jobs ignore it.
+const INTERNAL = [{ key: 'sd.public.comment', value: { internal: true } }];
+
 /** Writes a near miss on the job. The check is already saved, so a failure here must not undo it. */
 async function logNearMiss(issueId, check, sample) {
   try {
@@ -66,7 +69,7 @@ async function logNearMiss(issueId, check, sample) {
     const response = await api.asApp().requestJira(route`/rest/api/3/issue/${issueId}/comment`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ body: { type: 'doc', version: 1, content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] } }),
+      body: JSON.stringify({ properties: INTERNAL, body: { type: 'doc', version: 1, content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] } }),
     });
     await json(response);
     return true;
@@ -153,8 +156,9 @@ async function listJobs() {
   return Promise.all(jobs.map(async (job) => ({ ...job, ...(await jobState(job.id)) })));
 }
 
+// Leave out `kinds`: with a list of kinds the graph answers "In evaluation not implemented yet".
 const CONNECTED = `query thisOne_connectedJobs($id: ID!) {
-  jiraWorkItemHierarchy(id: $id, kinds: [LINKED, PARENT, CHILD, BLOCKS, BLOCKED_BY], first: 25) {
+  jiraWorkItemHierarchy(id: $id, first: 25) {
     edges { node { ... on JiraWorkItem { id } } }
   }
 }`;
