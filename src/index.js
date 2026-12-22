@@ -58,6 +58,24 @@ const uploadUrls = (kind, permission) =>
 
 const jobState = async (issueId) => ({ ...(await service.read(issueId)), gate: await service.gate(issueId) });
 
+/** Writes a near miss on the job. The check is already saved, so a failure here must not undo it. */
+async function logNearMiss(issueId, check) {
+  try {
+    if (!(await service.isNewNearMiss(issueId, check))) return false;
+    const text = `Near miss: a check pointed at the wrong part. The right part was ${check.direction} from there. The job stays blocked until the right part is checked.`;
+    const response = await api.asApp().requestJira(route`/rest/api/3/issue/${issueId}/comment`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ body: { type: 'doc', version: 1, content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] } }),
+    });
+    await json(response);
+    return true;
+  } catch (error) {
+    console.error(error);
+    return false;
+  }
+}
+
 const resolver = new Resolver();
 resolver.define('job', onJob('BROWSE_PROJECTS', ({ issueId }) => jobState(issueId)));
 resolver.define('uploadMark', uploadUrls('mark', 'EDIT_ISSUES'));
@@ -69,7 +87,8 @@ resolver.define('setMark', onJob('EDIT_ISSUES', async ({ payload, issueId, accou
 resolver.define('addCheck', onJob('TRANSITION_ISSUES', async ({ payload, issueId, accountId }) => {
   const { markId, photo, aim, found, evidence } = payload;
   const check = await service.addCheck({ issueId, accountId, markId, photo, aim, found, evidence });
-  return { check, ...(await jobState(issueId)) };
+  const logged = await logNearMiss(issueId, check);
+  return { check, logged, ...(await jobState(issueId)) };
 }));
 resolver.define('photos', async ({ payload }) => {
   // The dashboard has no single job in context, so check every job the keys belong to.
