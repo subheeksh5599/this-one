@@ -33,7 +33,7 @@ You can follow this alone, on a computer, with the sample photos in this reposit
 ## What you need
 
 - A Jira Cloud site where you are an admin. If you were given access to a site that already has the app, skip step 1.
-- Three files from [`samples/`](../samples), saved to your computer: [`mark.jpg`](../samples/mark.jpg), [`check-low.jpg`](../samples/check-low.jpg) and [`check-dim.jpg`](../samples/check-dim.jpg) as a spare. On GitHub, open each file and select **Download raw file**.
+- Three files from [`samples/`](../samples), saved to your computer: [`mark.jpg`](../samples/mark.jpg), [`check-dim.jpg`](../samples/check-dim.jpg) and [`check-low.jpg`](../samples/check-low.jpg) as a harder extra. On GitHub, open each file and select **Download raw file**.
 
 The photos show a computer-made room with two identical red valves. The **left** valve, under the blue WATER label, is the right one. The **right** valve, above the white RETURN label, is the wrong one. They let you try the app without two real valves. They say nothing about its accuracy.
 
@@ -112,13 +112,13 @@ Move the job to In Progress. Jira should refuse and show the same message. If th
 
 ## 6. Check the wrong part
 
-1. Select **Check the part**, then **Choose a photo**, and pick `check-low.jpg`.
+1. Select **Check the part**, then **Choose a photo**, and pick `check-dim.jpg`.
 2. Click the **right** red wheel, so the cross sits on the wrong valve.
 3. Select **Check this part**. The first check loads the matching library, about 10.8 MB, so it takes longer.
 
 Expected answer: **Not this one**, "The marked part is to the left." The marked valve is circled on your photo.
 
-If you get **I can't tell from here** instead, select **Check again** and use `check-dim.jpg` in this step and the next. `check-low.jpg` is a harder photo. A small shift in where you centred the circle can turn its answer into a refusal.
+If you get **I can't tell from here** instead, go back, select **Change the mark** and circle the wheel again, closer to its hub. `check-low.jpg` is a harder photo: a small shift in the circle can turn its answer into a refusal.
 
 The app also tries to add a near miss comment to the job. If that works, the answer screen says so. Repeats within two minutes add no comment.
 
