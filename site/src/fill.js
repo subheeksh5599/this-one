@@ -115,7 +115,11 @@ export function fill(html, scene) {
     choices: picks(checks, (photo) => !photo.hint),
     harder: picks(checks, (photo) => photo.hint),
     engineSize: scene.engineSize,
-    refusals: Object.values(ADVICE).map((words) => `<li>${words}</li>`).join('\n            '),
+    // Each line is the engine's own wording: what is wrong, then what to do. A broken file is not weak evidence.
+    refusals: Object.entries(ADVICE).filter(([reason]) => reason !== 'unreadable').map(([, words]) => {
+      const [why, next] = words.split(/(?<=\.) /);
+      return `<li><strong>${why}</strong> <span>${next}</span></li>`;
+    }).join('\n            '),
   };
   return html.replace(/\{\{(\w+)\}\}/g, (_, name) => {
     if (!(name in values)) throw new Error(`index.html asks for {{${name}}}, which fill.js does not provide`);
