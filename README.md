@@ -56,6 +56,10 @@ The app is deployed to a Forge development environment and installed on one demo
 - [Limitations](#limitations)
 - [Security](#security)
 - [Run it yourself](#run-it-yourself)
+- [Project layout](#project-layout)
+- [Tech stack](#tech-stack)
+- [Documentation](#documentation)
+- [License](#license)
 
 ## The problem
 
@@ -198,3 +202,45 @@ forge install
 | `npm run bench -- <folder> pipes` | Runs the benchmark and overwrites `bench/results/latest.json` |
 
 The benchmark needs the undistorted DSLR images for the scene, [downloaded from ETH3D](https://www.eth3d.net/datasets) and unpacked into `<folder>/pipes`. It was not rerun for this README.
+
+## Project layout
+
+```
+this-one/
+├── manifest.yml        Forge modules, permissions and the agent prompt
+├── src/
+│   ├── index.js        Permissions, Jira calls, validator and agent tools
+│   └── service.js      What gets recorded, and when a job may start
+├── engine/
+│   ├── locate.js       Finds the marked spot in a second photo
+│   └── rules.js        Decision rules, thresholds and advice text
+├── ui/                 Job panel and dashboard
+├── bench/              Benchmark and its results file
+├── test/               Rule and start gate tests
+├── scripts/build-ui.mjs
+├── site/               Landing page source
+└── docs/               Judge guide, architecture and limits
+```
+
+## Tech stack
+
+| Tool | Used for |
+|---|---|
+| Atlassian Forge | Hosting, storage, Jira modules, Rovo agent and MCP tools |
+| OpenCV.js (`@techstark/opencv-js`) | Matching photos in the browser |
+| Plain JavaScript | Screens and functions, with no UI framework |
+| esbuild | Bundling the screens |
+| Node's test runner | Tests |
+| sharp | Reading photos in the benchmark |
+
+## Documentation
+
+| Document | What is in it |
+|---|---|
+| [Judge guide](docs/JUDGES.md) | Install it, then see a wrong check, a right check and a started job |
+| [Architecture](docs/ARCHITECTURE.md) | Data flow, storage, permissions and how a decision is made |
+| [Limits](docs/LIMITS.md) | Where it fails and what the server can trust |
+
+## License
+
+[MIT](LICENSE), subheeksh5599. OpenCV.js comes from `@techstark/opencv-js` under Apache-2.0. ETH3D photos belong to their authors and are not in this repository.
