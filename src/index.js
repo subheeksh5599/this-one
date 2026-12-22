@@ -1,8 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import api, { route } from '@forge/api';
 import { WhereConditions, kvs } from '@forge/kvs';
-import fos from '@forge/object-store';
-import Resolver from '@forge/resolver';
+import { Resolver, api, fos, route } from './forge.js';
 import { place } from '../engine/rules.js';
 import { Refused, createService } from './service.js';
 
