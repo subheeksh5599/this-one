@@ -9,7 +9,6 @@ const $ = (id) => document.getElementById(id);
 const stage = $('stage');
 const go = $('go');
 const answer = $('answer');
-const close = $('close');
 const choices = [...document.querySelectorAll('input[name="photo"]')];
 const clamp = (v, max) => Math.min(max, Math.max(0, v));
 
@@ -28,21 +27,19 @@ const load = (() => {
   };
 })();
 
-/** Pixels of a photo, or of a small part of it blown up to full size, at the engine's working width. */
-async function pixels(file, height, box = [0, 0, WIDE, height]) {
+/** Pixels of a photo at the engine's working width. */
+async function pixels({ file, height }) {
   const image = await load(file);
   const canvas = document.createElement('canvas');
   canvas.width = WIDE;
   canvas.height = height;
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
-  const scale = image.naturalWidth / WIDE;
-  ctx.drawImage(image, ...box.map((v) => v * scale), 0, 0, WIDE, height);
+  ctx.drawImage(image, 0, 0, WIDE, height);
   return ctx.getImageData(0, 0, WIDE, height);
 }
 
 let photo;
-let box; // the part of the photo in view
-let aim; // in stage pixels
+let aim;
 let busy = false;
 
 const svg = (id, markup) => { $(id).innerHTML = markup; };
@@ -68,22 +65,14 @@ function point() {
   $('stage-aim').classList.toggle('is-wrong', answer.dataset.verdict === 'wrong');
 }
 
-/** Shows the chosen photo, whole or zoomed in on one part. */
 function show() {
   photo = scene.checks[Number(choices.find((c) => c.checked).value)];
-  const zoom = close.checked ? scene.close : 1;
-  const w = WIDE / zoom;
-  const h = photo.height / zoom;
-  box = [clamp(photo.right.x - w / 2, WIDE - w), clamp(photo.right.y - h / 2, photo.height - h), w, h];
   stage.setAttribute('viewBox', `0 0 ${WIDE} ${photo.height}`);
   const image = $('stage-photo');
   image.setAttribute('href', `./sample/${photo.file}`);
-  image.setAttribute('width', WIDE * zoom);
-  image.setAttribute('height', photo.height * zoom);
-  image.setAttribute('x', -box[0] * zoom);
-  image.setAttribute('y', -box[1] * zoom);
-  const start = close.checked ? photo.right : photo.wrong;
-  aim = { x: (start.x - box[0]) * zoom, y: (start.y - box[1]) * zoom };
+  image.setAttribute('width', WIDE);
+  image.setAttribute('height', photo.height);
+  aim = photo.wrong ?? { x: WIDE / 2, y: photo.height / 2 };
   clear();
   point();
 }
@@ -111,9 +100,9 @@ async function check() {
   go.textContent = go.dataset.loaded ? 'Comparing' : 'Loading the checker';
   try {
     const { mark } = scene;
-    const [a, b] = await Promise.all([pixels(mark.file, mark.height), pixels(photo.file, photo.height, box)]);
+    const [a, b] = await Promise.all([pixels(mark), pixels(photo)]);
     const { found, evidence, pairs, ms } = await compare(
-      { key: mark.file, pixels: a }, { key: `${photo.file}@${box}`, pixels: b }, mark.spot,
+      { key: mark.file, pixels: a }, { key: photo.file, pixels: b }, mark.spot,
     );
     go.dataset.loaded = 'yes';
     $('size').hidden = true;
@@ -153,10 +142,9 @@ stage.addEventListener('keydown', (event) => {
   event.preventDefault();
 });
 go.addEventListener('click', check);
-close.addEventListener('change', show);
 choices.forEach((c) => c.addEventListener('change', show));
-$('show-refusal')?.addEventListener('click', () => {
-  close.checked = true;
+$('show-refusal').addEventListener('click', () => {
+  choices.find((c) => !scene.checks[c.value].right).checked = true;
   show();
 });
 show();

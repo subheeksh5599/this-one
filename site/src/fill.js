@@ -10,8 +10,6 @@ export const WIDE = 1280; // sample photos and the engine both work at this widt
 const image = (photo) =>
   `<image href="./sample/${photo.file}" width="${WIDE}" height="${photo.height}" preserveAspectRatio="none"/>`;
 
-export const CLOSE = 5; // how far the photo that gets refused is zoomed in
-
 /** A window of the given shape onto a photo, kept inside its edges. */
 export function frame(photo, centre, width, ratio) {
   const w = Math.min(width, WIDE, photo.height * ratio);
@@ -68,24 +66,32 @@ function pair(scene) {
   }).join('\n        ');
 }
 
+/** check-left.jpg becomes "Left", other-place.jpg becomes "Other place". */
+const name = (file) => {
+  const words = file.replace(/^check-|\.jpg$/g, '').replaceAll('-', ' ');
+  return words[0].toUpperCase() + words.slice(1);
+};
+
 /** Upright crop, as if held in one hand, with the cross on the part the worker chose. */
 const checkPhoto = (photo) =>
   svg(frame(photo, photo.right, WIDE, 0.8), 'A second photo of the same wall, with a cross on one valve', image(photo) + crossMarkup(photo.right));
 
 export function fill(html, scene) {
   const { mark, checks } = scene;
+  const elsewhere = checks.find((c) => !c.right);
+  if (!elsewhere) throw new Error('scene.json needs a photo of another place, without a right part');
   const values = {
     ...hero(scene),
     pair: pair(scene),
     markFile: mark.file,
     markPhoto: svg([0, 0, WIDE, mark.height], 'The marked photo, with one valve circled in yellow', image(mark) + ringMarkup(mark.spot)),
-    checkPhoto: checkPhoto(checks.at(-1)),
-    barePhoto: svg(frame(checks[0], checks[0].right, WIDE / CLOSE, 1.25), 'A close-up of the right valve that fills the whole photo', image(checks[0])),
+    checkPhoto: checkPhoto(checks.filter((c) => c.right).at(1) ?? checks[0]),
+    elsewherePhoto: svg([0, 0, WIDE, elsewhere.height], 'A different room with the same kind of red valve', image(elsewhere)),
     markBox: `0 0 ${WIDE} ${mark.height}`,
     markInside: image(mark) + ringMarkup(mark.spot),
     blocked: BLOCKED,
     choices: checks.map((_, i) =>
-      `<label class="pick"><input type="radio" name="photo" value="${i}"${i ? '' : ' checked'}><span>Photo ${i + 1}</span></label>`).join(''),
+      `<label class="pick"><input type="radio" name="photo" value="${i}"${i ? '' : ' checked'}><span>${name(checks[i].file)}</span></label>`).join(''),
     engineSize: scene.engineSize,
     refusals: Object.values(ADVICE).map((words) => `<li>${words}</li>`).join('\n            '),
   };
