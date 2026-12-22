@@ -1,11 +1,12 @@
-import { WIDTH } from '../engine/rules.js';
+import { SIDE } from '../engine/rules.js';
 import { h } from './dom.js';
 
-/** Any image source, drawn at the working width the engine expects. */
+/** Any image source, drawn at the size the engine expects. */
 export function toCanvas(source, width = source.videoWidth || source.width, height = source.videoHeight || source.height) {
   const canvas = h('canvas');
-  canvas.width = WIDTH;
-  canvas.height = Math.round((height * WIDTH) / width);
+  const scale = SIDE / Math.max(width, height);
+  canvas.width = Math.round(width * scale);
+  canvas.height = Math.round(height * scale);
   canvas.getContext('2d', { willReadFrequently: true }).drawImage(source, 0, 0, canvas.width, canvas.height);
   return canvas;
 }

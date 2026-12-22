@@ -1,7 +1,7 @@
 // The decision, with no image code in it. The browser uses it to draw the answer and the server
 // uses it again before anything is recorded, so the client cannot send a bare "yes".
 
-export const WIDTH = 1280; // photos are resized to this width before matching
+export const SIDE = 1280; // photos are resized so their longer side is this many pixels
 
 export const LIMITS = Object.freeze({
   votes: 8, // surroundings that must agree on where the mark went

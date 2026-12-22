@@ -3,11 +3,10 @@
 // The mark and the checks live under separate keys. A confirmation names the mark it was made
 // against, so replacing the mark cancels it even if both are saved at the same moment.
 
-import { ADVICE, WIDTH, judge } from '../engine/rules.js';
+import { ADVICE, SIDE, judge } from '../engine/rules.js';
 
 const HISTORY = 20;
 const QUIET_MS = 2 * 60 * 1000; // repeat wrong aims inside this window are one near miss
-const MAX_HEIGHT = WIDTH * 3; // tall phone photos, resized to the working width
 
 export class Refused extends Error {}
 
@@ -19,10 +18,8 @@ function photoFor(issueId, photo, kind) {
   const ok =
     typeof photo?.key === 'string' &&
     photo.key.startsWith(`${issueId}/${kind}/`) &&
-    photo.width === WIDTH &&
-    finite(photo.height) &&
-    photo.height > 0 &&
-    photo.height <= MAX_HEIGHT;
+    [photo.width, photo.height].every((n) => Number.isInteger(n) && n > 0) &&
+    Math.max(photo.width, photo.height) === SIDE;
   if (!ok) throw new Refused('That photo does not belong to this job.');
   return { key: photo.key, width: photo.width, height: photo.height };
 }
@@ -39,7 +36,7 @@ export function createService({ store, now = () => new Date().toISOString(), new
   return {
     async setMark({ issueId, accountId, photo, spot, note }) {
       const saved = photoFor(issueId, photo, 'mark');
-      if (!inside(spot, saved) || !finite(spot.r) || spot.r < 8 || spot.r > WIDTH / 2) {
+      if (!inside(spot, saved) || !finite(spot.r) || spot.r < 8 || spot.r > SIDE / 2) {
         throw new Refused('Draw the circle on the part first.');
       }
       const mark = {

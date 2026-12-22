@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import sharp from 'sharp';
 import { describe, locate, pair, release } from '../engine/locate.js';
-import { LIMITS, WIDTH, doubt } from '../engine/rules.js';
+import { LIMITS, SIDE, doubt } from '../engine/rules.js';
 
 const require = createRequire(import.meta.url);
 let cv = require('@techstark/opencv-js');
@@ -18,7 +18,7 @@ if (!root || !scenes.length) {
   process.exit(2);
 }
 const PER_PAIR = 12;
-const report = { measuredAt: new Date().toISOString(), limits: LIMITS, width: WIDTH, scenes: {} };
+const report = { measuredAt: new Date().toISOString(), limits: LIMITS, side: SIDE, scenes: {} };
 
 for (const scene of scenes) {
   const images = join(root, scene, 'images/dslr_images_undistorted');
@@ -29,8 +29,9 @@ for (const scene of scenes) {
     const name = lines[i].trim().split(' ').at(-1)?.split('/').at(-1);
     if (!name || !readdirSync(images).includes(name)) continue;
     const source = sharp(join(images, name));
-    const scale = WIDTH / (await source.metadata()).width;
-    const { data, info } = await source.resize({ width: WIDTH }).grayscale().raw().toBuffer({ resolveWithObject: true });
+    const { width, height } = await source.metadata();
+    const scale = SIDE / Math.max(width, height);
+    const { data, info } = await source.resize({ width: Math.round(width * scale), height: Math.round(height * scale) }).grayscale().raw().toBuffer({ resolveWithObject: true });
     const gray = new cv.Mat(info.height, info.width, cv.CV_8UC1);
     for (let p = 0; p < gray.data.length; p++) gray.data[p] = data[p * info.channels];
     const q = lines[i + 1].trim().split(' ');

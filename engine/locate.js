@@ -12,7 +12,8 @@ import { LIMITS } from './rules.js';
 export { LIMITS };
 
 const NEAREST = 30; // matches closest to the mark that vote on where it went
-const REACH = 190; // px at working width: matches further away than this do not vote
+const REACH = [190, 380]; // px: matches further away do not vote. The wider ring is for plain surroundings
+const MOST = 3000; // strongest features kept from each detector, so a busy photo stays quick on a phone
 const FAR = 700; // px: how far out to look for things that confirm the nearby answer
 const PATCH = 24; // half-size of the close-up compared at the end
 
@@ -23,27 +24,34 @@ function evenLight(cv, gray) {
   clahe.delete();
 }
 
+/** Keeps only the chosen descriptor rows. */
+function rows(cv, all, kept) {
+  if (kept.length === all.rows) return all;
+  const { cols, data } = all;
+  const some = new cv.Mat(kept.length, cols, all.type());
+  const target = some.data;
+  kept.forEach(({ i }, n) => target.set(data.subarray(i * cols, (i + 1) * cols), n * cols));
+  all.delete();
+  return some;
+}
+
 /** Detect features once per photo. Takes over `gray` and changes it. Free the result with `release`. */
 export function describe(cv, gray) {
   evenLight(cv, gray);
   const sets = [];
   const none = new cv.Mat();
-  const orb = new cv.ORB(6000, 1.2, 8, 31, 0, 2, cv.ORB_HARRIS_SCORE ?? cv.HARRIS_SCORE, 31, 8);
+  const orb = new cv.ORB(MOST, 1.2, 8, 31, 0, 2, cv.ORB_HARRIS_SCORE ?? cv.HARRIS_SCORE, 31, 8);
   const akaze = new cv.AKAZE();
   akaze.setThreshold(0.0004);
   for (const detector of [orb, akaze]) {
     const points = new cv.KeyPointVector();
     const descriptors = new cv.Mat();
     detector.detectAndCompute(gray, none, points, descriptors);
-    const xy = new Float32Array(points.size() * 2);
-    for (let i = 0; i < points.size(); i++) {
-      const { pt } = points.get(i);
-      xy[i * 2] = pt.x;
-      xy[i * 2 + 1] = pt.y;
-    }
+    const all = Array.from({ length: points.size() }, (_, i) => ({ i, ...points.get(i) }));
     points.delete();
     detector.delete();
-    sets.push({ xy, descriptors });
+    const kept = detector === akaze && all.length > MOST ? all.sort((p, q) => q.response - p.response).slice(0, MOST) : all;
+    sets.push({ xy: Float32Array.from(kept.flatMap(({ pt }) => [pt.x, pt.y])), descriptors: rows(cv, descriptors, kept) });
   }
   none.delete();
   return { gray, sets, count: sets.reduce((n, s) => n + s.xy.length / 2, 0) };
@@ -101,12 +109,23 @@ export function widestGap(vectors) {
   return (gap * 180) / Math.PI;
 }
 
+/** Uses the close surroundings if they go round the part, otherwise a wider ring. */
 function carry(cv, pairs, spot) {
+  let best = null;
+  for (const reach of REACH) {
+    const there = carryWithin(cv, pairs, spot, reach);
+    if (there && there.votes >= LIMITS.votes && there.gap <= LIMITS.gap) return there;
+    best ??= there;
+  }
+  return best;
+}
+
+function carryWithin(cv, pairs, spot, reach) {
   const near = pairs
     .map((p) => ({ p, d: Math.hypot(p[0] - spot.x, p[1] - spot.y) }))
-    .filter((m) => m.d < REACH)
+    .filter((m) => m.d < reach)
     .sort((m, n) => m.d - n.d)
-    .slice(0, NEAREST)
+    .slice(0, reach === REACH[0] ? NEAREST : NEAREST * 3)
     .map((m) => m.p);
   if (near.length < 6) return null;
 
@@ -130,6 +149,7 @@ function carry(cv, pairs, spot) {
 
   return {
     m,
+    reach,
     x: a * spot.x + b * spot.y + tx,
     y: c * spot.x + d * spot.y + ty,
     scale: Math.sqrt(det),
@@ -143,13 +163,13 @@ function carry(cv, pairs, spot) {
  * away tell them apart, so count how many of those landed where the nearby answer says they should.
  * The allowance grows with distance because the scene is not flat.
  */
-export function farAgreement(pairs, spot, { m, scale }) {
+export function farAgreement(pairs, spot, { m, scale, reach = REACH[0] }) {
   const [a, b, tx, c, d, ty] = m;
   let seen = 0;
   let agree = 0;
   for (const [ax, ay, bx, by] of pairs) {
     const away = Math.hypot(ax - spot.x, ay - spot.y);
-    if (away <= REACH || away >= FAR) continue;
+    if (away <= reach || away >= FAR) continue;
     seen++;
     const miss = Math.hypot(bx - (a * ax + b * ay + tx), by - (c * ax + d * ay + ty));
     if (miss < scale * (12 + 0.2 * away)) agree++;

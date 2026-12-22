@@ -8,7 +8,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { describe, locate, release } from '../engine/locate.js';
-import { LIMITS, WIDTH, judge } from '../engine/rules.js';
+import { LIMITS, SIDE, judge } from '../engine/rules.js';
 
 const require = createRequire(import.meta.url);
 let cv = require('@techstark/opencv-js');
@@ -22,7 +22,7 @@ const refusals = [];
 
 async function load(file) {
   const { data, info } = await sharp(join(folder, file)).grayscale().raw().toBuffer({ resolveWithObject: true });
-  if (info.width !== WIDTH) failures.push(`${file} is ${info.width} px wide, not ${WIDTH}`);
+  if (Math.max(info.width, info.height) !== SIDE) failures.push(`${file} is ${info.width}x${info.height}, longer side should be ${SIDE}`);
   const gray = new cv.Mat(info.height, info.width, cv.CV_8UC1);
   for (let p = 0; p < gray.data.length; p++) gray.data[p] = data[p * info.channels];
   return { ...describe(cv, gray), width: info.width, height: info.height };
