@@ -13,9 +13,10 @@
 .limits p { color: var(--color-ink-2); }
 
 footer { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-lg) var(--space-3xl); align-items: end; padding-block: var(--space-3xl); }
-footer .status { grid-row: 1 / 4; align-self: start; max-width: 26ch; font-size: var(--text-title); line-height: 1.25; font-weight: 700; letter-spacing: -0.015em; }
+footer .status { grid-row: 1 / 4; align-self: start; display: grid; gap: var(--space-md); }
+footer .status p:first-child { max-width: 30ch; font-size: var(--text-title); line-height: 1.25; font-weight: 700; letter-spacing: -0.015em; text-wrap: balance; }
 footer p { color: var(--color-ink-2); }
-footer .status { color: var(--color-ink); }
+footer .status p:first-child { color: var(--color-ink); }
 footer .button { justify-self: start; }
 
 @media (max-width: 1020px) {
