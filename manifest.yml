@@ -1,10 +1,72 @@
 modules:
+  jira:workflowValidator:
+    - key: part-confirmed
+      name: Right part confirmed
+      description: The job can start only after someone checks the marked part with a photo.
+      function: may-start
+      projectTypes: ['company-managed', 'team-managed']
+  rovo:agent:
+    - key: this-one-agent
+      name: This One
+      description: Tells you which jobs cannot start yet and why.
+      prompt: >
+        You help supervisors see which Jira jobs are waiting for a part check.
+        Use blocked-jobs for lists and job-status for a single job.
+        Report only what the tools return. Never say a part is safe or correct
+        unless partConfirmed is true, and never offer to confirm a part:
+        only a person standing at the equipment can do that, with a photo.
+      conversationStarters:
+        - Which jobs can't start yet?
+        - Why is this job blocked?
+      actions:
+        - blocked-jobs
+        - job-status
+  rovo:mcp:
+    - key: this-one-mcp
+      name: This One
+      tools:
+        - blocked-jobs
+        - job-status
+  action:
+    - key: blocked-jobs
+      name: List blocked jobs
+      function: blocked-jobs-fn
+      actionVerb: GET
+      description: Lists Jira jobs that cannot start because the marked part has not been confirmed, with the reason for each.
+    - key: job-status
+      name: Check one job
+      function: job-status-fn
+      actionVerb: GET
+      description: Says whether the marked part on one Jira job has been confirmed, and why it is blocked if not.
+      inputs:
+        issueKey:
+          title: Job key
+          type: string
+          required: true
+          description: The Jira issue key, for example OPS-12
+  objectStore:
+    - key: photos
+      storageClass: standard
   function:
-    - key: my-function
-      handler: index.run
+    - key: resolver
+      handler: index.handler
+    - key: may-start
+      handler: index.mayStart
+    - key: blocked-jobs-fn
+      handler: index.blockedJobs
+    - key: job-status-fn
+      handler: index.jobStatus
+permissions:
+  scopes:
+    - read:jira-work
+    - storage:app
 app:
+  id: ari:cloud:ecosystem::app/5a51224e-63f9-48bb-96ce-31699924e5fe
   runtime:
     name: nodejs26.x
     memoryMB: 256
     architecture: arm64
-  id: ari:cloud:ecosystem::app/5a51224e-63f9-48bb-96ce-31699924e5fe
+  rovo:
+    tag: thisone
+    description: See which Jira jobs are blocked until the right part is confirmed
+    keywords: [part-check, blocked-jobs, maintenance]
