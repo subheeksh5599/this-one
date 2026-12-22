@@ -195,8 +195,8 @@ npm run build
 These commands, from `npm ci` on, were run in a fresh local clone on 22 December 2026 with Node v26.12.1 and npm 11.20.0. The test run ended with:
 
 ```
-ℹ tests 43
-ℹ pass 43
+ℹ tests 53
+ℹ pass 53
 ℹ fail 0
 ```
 
