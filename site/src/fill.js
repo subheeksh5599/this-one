@@ -81,6 +81,7 @@ const checkPhoto = (photo) =>
 
 export function fill(html, scene) {
   const { mark, checks } = scene;
+  if (!checks[0]?.right) throw new Error('scene.json has no worker photos yet. Render the samples first.');
   const elsewhere = checks.find((c) => !c.right);
   if (!elsewhere) throw new Error('scene.json needs a photo of another place, without a right part');
   const values = {
