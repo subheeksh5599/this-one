@@ -172,3 +172,9 @@ Installing the app does not give everyone access to everything. For each request
 | Check a part | Transition Issues |
 
 The dashboard, the photo links and the agent tools ask Jira for jobs as the current user, so jobs that user cannot see are left out. Two calls run as the app instead: the validator's lookup and the near miss comment.
+
+## Rovo and MCP tools
+
+`blocked-jobs` lists marked jobs whose status is in the To Do category and whose gate is closed. `job-status` answers for one job key. Both return the key, summary, status, assignee, whether the part is confirmed, why it is blocked and the last check. Neither changes anything: there is no tool that marks a part or confirms one, and the agent's prompt tells it never to offer that.
+
+External MCP clients are [off by default](https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-mcp/). A site or organisation admin has to turn the tools on for the installed app.
