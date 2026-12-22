@@ -179,7 +179,7 @@ You need two similar parts close together, such as two valves or two drawer hand
 6. Put the **right** part in the ring and move slowly again. Three dots fill as frames agree. Expected answer: **This one**.
 7. Select **Confirm this part**. The panel should say the job can start.
 
-The app needs some movement between frames, so a phone held perfectly still gets "Move a little". The live screen does not mention the near miss comment. Look for it in the job's comments.
+The app needs some movement between frames, so a phone held perfectly still gets "Move a little". If you hold on the wrong part for over a second, the screen says **Near miss logged on this job**, and a comment appears on the job.
 
 ## If something is off
 

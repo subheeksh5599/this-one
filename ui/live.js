@@ -25,7 +25,7 @@ const pause = (ms) => new Promise((done) => { setTimeout(done, ms); });
 /**
  * Live check. The worker keeps the part in the ring in the middle of the screen.
  * @param onConfirm (canvas, aim, step) when the worker accepts a locked match
- * @param onWrong (canvas, aim, step) once, if they hold on the wrong part
+ * @param onWrong (canvas, aim, step) once, if they hold on the wrong part. Resolves to true if it was logged on the job
  */
 export function liveCheck({ reference, mark, onConfirm, onWrong, onError }) {
   let stream;
@@ -110,7 +110,12 @@ export function liveCheck({ reference, mark, onConfirm, onWrong, onError }) {
         if (Date.now() - wrongSince >= HOLD_MS && !reported) {
           reported = true;
           freeze(frame, { spot: step.found, spotColor: MARKER, aim, aimColor: WRONG });
-          await Promise.all([onWrong(frame, aim, step), pause(2500)]);
+          const shown = pause(2500);
+          if (await onWrong(frame, aim, step) && open) {
+            say('wrong', 'Not this one', `The marked part is ${place(answer.direction)}. Near miss logged on this job.`);
+            await pause(2000);
+          }
+          await shown;
           if (open) resume();
         }
       }

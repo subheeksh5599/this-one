@@ -213,7 +213,7 @@ export async function jobView(root) {
       mark: spot,
       onError: (error) => { checkStart(); say(error); },
       onWrong: async (photo, aim, step) => {
-        try { await send(photo, aim, step); } catch (error) { say(error); }
+        try { return (await send(photo, aim, step)).logged; } catch (error) { say(error); return false; }
       },
       onConfirm: (button, photo, aim, step) => act(button, 'Saving', async () => {
         const { check, logged } = await send(photo, aim, step);
