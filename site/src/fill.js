@@ -18,9 +18,37 @@ export function frame(photo, centre, width, ratio) {
 const svg = (box, label, inside) =>
   `<svg viewBox="${box.join(' ')}" role="img" aria-label="${label}">${inside}</svg>`;
 
+const pct = (v) => `${Math.round(v * 1000) / 10}%`;
+
+/** One photo, both parts, and each answer set under the part it is about. */
+function hero(scene) {
+  const [photo] = scene.checks;
+  const { right, wrong } = photo;
+  const middle = { x: (right.x + wrong.x) / 2, y: (right.y + wrong.y) / 2 };
+  const apart = Math.abs(right.x - wrong.x);
+  const inside = image(photo)
+    + crossMarkup(wrong).replace('class="cross"', 'class="cross is-wrong"')
+    + ringMarkup({ ...right, r: scene.mark.spot.r });
+  const label = 'A wall of pipes with two identical red valves. One has a red cross, the other a hand-drawn yellow ring.';
+  const wide = frame(photo, middle, WIDE, 2.7);
+  const narrow = frame(photo, middle, Math.max(apart * 1.75, 640), 1.12);
+  const split = (box) => pct((middle.x - box[0]) / box[2]);
+  const words = [
+    { x: right.x, html: '<span class="yes">This one</span>' },
+    { x: wrong.x, html: '<span class="no">Not this one</span>' },
+  ].sort((a, b) => a.x - b.x).map((w) => w.html).join(' ');
+  return {
+    heroStyle: `--split:${split(wide)};--split-narrow:${split(narrow)}`,
+    heroWide: svg(wide, label, inside),
+    heroNarrow: svg(narrow, label, inside),
+    heroWords: words,
+  };
+}
+
 export function fill(html, scene) {
   const { mark, checks } = scene;
   const values = {
+    ...hero(scene),
     markFile: mark.file,
     markBox: `0 0 ${WIDE} ${mark.height}`,
     markInside: image(mark) + ringMarkup(mark.spot),

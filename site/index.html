@@ -10,8 +10,22 @@
   <link rel="stylesheet" href="./src/style.css">
 </head>
 <body>
+  <svg width="0" height="0" class="sprite" aria-hidden="true"><symbol id="ring-mark" viewBox="0 0 24 24"><path d="M8 3.6a9.4 9 -15 1 0 8.6.6M6.2 5.4a10 9.4 12 0 1 9.6-2.7" fill="none" stroke="#1b1c1e" stroke-width="4.6" stroke-linecap="round"/><path d="M8 3.6a9.4 9 -15 1 0 8.6.6M6.2 5.4a10 9.4 12 0 1 9.6-2.7" fill="none" stroke="#ffc400" stroke-width="2.6" stroke-linecap="round"/></symbol></svg>
   <a class="skip" href="#main">Skip to content</a>
+  <header class="wrap bar">
+    <a class="name" href="#main"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ring-mark"/></svg>This One</a>
+    <a href="https://github.com/subheeksh5599/this-one">Code on GitHub</a>
+  </header>
   <main id="main">
+    <section class="hero wrap" style="{{heroStyle}}">
+      <div class="photo hero-wide">{{heroWide}}</div>
+      <div class="photo hero-narrow">{{heroNarrow}}</div>
+      <h1>{{heroWords}}</h1>
+      <div class="pitch">
+        <p class="lead">Before a Jira job starts, the worker photographs the part. This One checks it against the one the supervisor circled.</p>
+        <a class="button" href="#try">Try it on a sample</a>
+      </div>
+    </section>
     <section class="try" id="try" aria-labelledby="try-title">
       <div class="wrap">
         <h2 id="try-title">Point at one. See if it stops you.</h2>
