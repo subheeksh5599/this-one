@@ -1,14 +1,14 @@
-import { Group, PlaneGeometry, Scene } from 'three';
+import { CatmullRomCurve3, Group, Mesh, PlaneGeometry, Scene, TubeGeometry } from 'three';
 import * as M from './materials.js';
 import {
-  GASKET, HUB, WHEEL_RADIUS, bolt, box, cable, clamp, disc, flange, mesh, pipe, resetOffsets, ringOf, rod, strut, turned, v, valve,
+  GASKET, HUB, WHEEL_RADIUS, bolt, box, cable, clamp, disc, flange, mesh, pipe, resetOffsets, rod, strut, turned, v, valve,
 } from './parts.js';
 
 // The back wall is z = 0, the floor is y = 0, the viewer stands at positive z.
 const WIDE = 5.2;
 const HIGH = 3;
-export const RIGHT_VALVE = v(-0.4, 1.33, 0.13);
-export const WRONG_VALVE = v(0.44, 1.27, 0.13);
+export const RIGHT_VALVE = v(-0.4, 1.33, 0.092);
+export const WRONG_VALVE = v(0.44, 1.27, 0.092);
 
 let kit;
 /** Materials take a few seconds to paint, so both places share them. */
@@ -33,6 +33,8 @@ function materials() {
     rubber: M.plain(0x1b1c1e, 0.75),
     orange: M.plain(0xc4500f, 0.5),
     blue: M.plain(0x1d4c86, 0.5),
+    hose: M.plain(0x2f6b45, 0.42),
+    board: M.plain(0x6b4a2c, 0.6),
     dark: M.plain(0x0a0a0a, 0.9),
   };
   GASKET.material = kit.rubber;
@@ -287,6 +289,169 @@ function chart(k) {
   return group;
 }
 
+/** Ladder tray with a loose bundle of cables lying in it. */
+function cableTray(k, long) {
+  const group = new Group();
+  for (const z of [0.02, 0.2]) {
+    const rail = box(long, 0.05, 0.004, k.zinc, 0.001);
+    rail.position.z = z;
+    group.add(rail);
+  }
+  for (let x = -long / 2 + 0.1; x < long / 2; x += 0.25) {
+    const rung = box(0.03, 0.006, 0.18, k.zinc, 0.001);
+    rung.position.set(x, -0.018, 0.11);
+    group.add(rung);
+  }
+  [k.rubber, k.orange, k.blue, k.rubber, k.black, k.rubber].forEach((coat, i) => {
+    const points = [];
+    for (let q = 0; q <= 14; q++) {
+      const x = -long / 2 + (q / 14) * long;
+      points.push(v(x, 0.004 + 0.012 * (1 + Math.sin(q * 1.7 + i * 2.1)), 0.05 + i * 0.024 + 0.012 * Math.sin(q * 0.9 + i)));
+    }
+    group.add(cable(points, 0.008 + (i % 3) * 0.0015, coat));
+  });
+  return group;
+}
+
+/** Coiled hose on a wall hook. */
+function hoseReel(k) {
+  const group = new Group();
+  const back = box(0.12, 0.16, 0.01, k.zinc, 0.002);
+  back.position.set(0, 0.12, 0.006);
+  const arm = rod(v(0, 0.15, 0), v(0, 0.15, 0.15), 0.035, k.grey);
+  const stop = disc(0.055, 0.008, k.grey);
+  stop.rotation.x = Math.PI / 2;
+  stop.position.set(0, 0.15, 0.152);
+  group.add(back, arm, stop);
+  const points = [];
+  const turns = 5;
+  for (let q = 0; q <= turns * 20; q++) {
+    const a = (q / 20) * Math.PI * 2 + Math.PI / 2;
+    const r = 0.165 + 0.012 * Math.sin(q * 0.37) + 0.006 * Math.sin(q * 1.13);
+    points.push(v(Math.cos(a) * r, Math.sin(a) * r * 1.12, 0.03 + (q / (turns * 20)) * 0.1));
+  }
+  points.push(v(0.1, 0.0, 0.14), v(0.13, -0.35, 0.1), v(0.1, -0.62, 0.08));
+  const hose = new CatmullRomCurve3(points);
+  group.add(new Mesh(new TubeGeometry(hose, 700, 0.0115, 12), k.hose));
+  const tip = turned([[0, 0], [0.011, 0], [0.014, 0.05], [0.017, 0.06], [0.017, 0.1], [0, 0.1]], k.brass, 24);
+  tip.position.set(0.1, -0.71, 0.08);
+  group.add(tip);
+  return group;
+}
+
+/** Yellow box with a black rotary switch. */
+function isolator(k) {
+  const group = new Group();
+  const shell = box(0.16, 0.22, 0.1, k.yellow, 0.01);
+  shell.position.z = 0.05;
+  const base = disc(0.046, 0.012, k.black, 0.002);
+  base.rotation.x = Math.PI / 2;
+  base.position.set(0, 0.01, 0.106);
+  const grip = box(0.024, 0.088, 0.024, k.black, 0.006);
+  grip.position.set(0, 0.01, 0.122);
+  grip.rotation.z = 0.35;
+  const words = plate(0.11, 0.03, 'isolator', (c, W, H) => {
+    c.fillStyle = '#17191b';
+    c.fillRect(0, 0, W, H);
+    c.fillStyle = '#f6f3e8';
+    text(c, 'FAN 4', W / 2, H * 0.74, H * 0.66, 'bold', 'center');
+  });
+  words.position.set(0, 0.085, 0.1006);
+  group.add(shell, base, grip, words);
+  return group;
+}
+
+const earSign = () => plate(0.17, 0.23, 'ears', (c, W, H) => {
+  c.fillStyle = '#f5f3ec';
+  c.fillRect(0, 0, W, H);
+  c.fillStyle = '#1c55a0';
+  c.beginPath();
+  c.arc(W / 2, H * 0.37, W * 0.41, 0, 7);
+  c.fill();
+  c.fillStyle = c.strokeStyle = '#ffffff';
+  c.beginPath();
+  c.arc(W / 2, H * 0.38, W * 0.19, 0, 7);
+  c.fill();
+  c.lineWidth = W * 0.045;
+  c.beginPath();
+  c.arc(W / 2, H * 0.36, W * 0.25, Math.PI, 0);
+  c.stroke();
+  for (const x of [0.25, 0.75]) c.fillRect(W * (x - 0.055), H * 0.33, W * 0.11, H * 0.13);
+  c.fillStyle = '#14181c';
+  text(c, 'WEAR EAR', W / 2, H * 0.83, W * 0.13, 'bold', 'center');
+  text(c, 'PROTECTION', W / 2, H * 0.93, W * 0.13, 'bold', 'center');
+}, { dirt: 0.5 });
+
+const notice = (seed, color, title, line) => plate(0.27, 0.15, seed, (c, W, H) => {
+  c.fillStyle = color;
+  c.fillRect(0, 0, W, H);
+  c.strokeStyle = c.fillStyle = '#f7f4ea';
+  c.lineWidth = 12;
+  c.strokeRect(24, 24, W - 48, H - 48);
+  text(c, title, W / 2, H * 0.47, W * 0.14, 'bold', 'center');
+  text(c, line, W / 2, H * 0.76, W * 0.095, 'bold', 'center');
+}, { dirt: 0.6 });
+
+/** Round sheet on a clip, written on by hand. */
+function clipboard(k) {
+  const group = new Group();
+  const board = box(0.17, 0.25, 0.006, k.board, 0.002);
+  const sheet = plate(0.15, 0.21, 'rounds', (c, W, H, next) => {
+    c.fillStyle = '#f4f1e8';
+    c.fillRect(0, 0, W, H);
+    c.fillStyle = '#23282c';
+    text(c, 'DAILY ROUND', W * 0.07, H * 0.09, W * 0.1);
+    c.lineWidth = 3;
+    for (let i = 0; i < 14; i++) {
+      const y = H * (0.14 + i * 0.058);
+      c.strokeStyle = '#8a8f92';
+      for (const [x, wide] of [[0.06, 0.24], [0.3, 0.42], [0.72, 0.22]]) c.strokeRect(W * x, y, W * wide, H * 0.058);
+      if (i > 10) continue;
+      c.strokeStyle = i % 4 === 2 ? '#a3231d' : '#22367c';
+      c.lineWidth = 5;
+      for (const [x, count] of [[0.09, 8], [0.33, 17], [0.75, 6]]) {
+        c.beginPath();
+        for (let q = 0; q < count; q++) c.lineTo(W * (x + q * 0.021), y + H * 0.03 + (next() - 0.5) * H * 0.034);
+        c.stroke();
+      }
+      c.lineWidth = 3;
+    }
+  }, { dirt: 0.4 });
+  sheet.position.set(0, -0.008, 0.0035);
+  const clip = box(0.07, 0.024, 0.012, k.steel, 0.003);
+  clip.position.set(0, 0.113, 0.007);
+  group.add(board, sheet, clip);
+  return group;
+}
+
+function bucket(k) {
+  const group = new Group();
+  const side = turned([[0.105, 0], [0.11, 0.004], [0.142, 0.25], [0.148, 0.255], [0.148, 0.265], [0.139, 0.265], [0.107, 0.01], [0, 0.01]], k.zinc, 64);
+  const arc = [];
+  for (let q = 0; q <= 12; q++) {
+    const a = (q / 12) * Math.PI;
+    arc.push(v(Math.cos(a) * 0.147, 0.24 - Math.sin(a) * 0.05, Math.sin(a) * 0.15));
+  }
+  group.add(side, cable(arc, 0.004, k.steel));
+  return group;
+}
+
+function toolbox(k) {
+  const group = new Group();
+  const base = box(0.44, 0.17, 0.2, k.red, 0.01);
+  base.position.y = 0.086;
+  const lid = box(0.45, 0.05, 0.21, k.red, 0.012);
+  lid.position.y = 0.198;
+  const grip = pipe([v(-0.09, 0.22, 0), v(-0.09, 0.27, 0), v(0.09, 0.27, 0), v(0.09, 0.22, 0)], 0.008, k.black, 0.02);
+  group.add(base, lid, grip);
+  for (const x of [-0.14, 0.14]) {
+    const latch = box(0.035, 0.055, 0.01, k.steel, 0.003);
+    latch.position.set(x, 0.165, 0.106);
+    group.add(latch);
+  }
+  return group;
+}
+
 /** Water pump and finned motor on a plinth. */
 function pump(k) {
   const group = new Group();
@@ -362,12 +527,12 @@ export function plantRoom() {
   joint2.rotation.z = Math.PI / 2;
 
   // Supports.
-  put(strut(1.5, k.zinc, k.dark), 0.02, 1.79, 0.052);
-  put(strut(1.24, k.zinc, k.dark), -0.02, 0.86, 0.052);
+  put(strut(1.5, k.zinc, k.dark), 0.02, 1.79, 0.016);
+  put(strut(1.24, k.zinc, k.dark), -0.02, 0.86, 0.016);
   for (const [x, y] of [[a.x, 1.79], [b.x, 1.79], [a.x, 0.86], [b.x, 0.86]]) put(clamp(0.042, k.zinc), x, y, Z);
   for (const [x, y] of [[-0.62, 1.79], [0.7, 1.79], [0.1, 1.79], [-0.55, 0.86], [0.52, 0.86], [0.16, 0.86]]) {
-    for (const lift of [0, 0.05]) put(box(0.05, 0.05, 0.05, k.zinc, 0.003), x, y - lift * 0.9, 0.026);
-    const fix = put(bolt(0.009, 0.012, k.steel), x, y, 0.056);
+    put(box(0.06, 0.07, 0.014, k.zinc, 0.002), x, y, 0.008);
+    const fix = put(bolt(0.009, 0.012, k.steel), x, y, 0.02);
     fix.rotation.x = Math.PI / 2;
   }
 
@@ -410,6 +575,19 @@ export function plantRoom() {
   put(clamp(0.026, k.zinc), 1.55, 2.3, 0.07);
 
   put(pump(k), -0.05, 0, 0.5);
+
+  // Everything further out, so the photo shows which part of the room this is.
+  put(cableTray(k, 5.2), 0, 2.45, 0.02);
+  put(hoseReel(k), -1.86, 1.22, 0);
+  put(isolator(k), 1.86, 1.42, 0);
+  scene.add(pipe([v(1.86, 1.53, 0.035), v(1.86, 2.45, 0.035)], 0.0105, k.zinc));
+  scene.add(cable([v(1.83, 1.3, 0.05), v(1.8, 1.12, 0.05), v(1.7, 0.9, 0.05), v(1.76, 0.5, 0.05), v(1.7, 0, 0.06)], 0.008, k.rubber));
+  put(earSign(), 0.74, 1.52, 0.002);
+  put(notice('notice-left', '#1d6b43', 'FIRST AID', 'ROOM B4  →'), -1.86, 1.86, 0.002);
+  put(notice('notice-right', '#b3231b', 'HOT PIPES', 'DO NOT TOUCH'), 1.42, 2.22, 0.002);
+  put(clipboard(k), 1.42, 1.32, 0.003).rotation.z = -0.03;
+  put(bucket(k), 1.38, 0, 0.42);
+  put(toolbox(k), -1.42, 0, 0.42).rotation.y = 0.28;
   return {
     scene,
     points: { right: a.clone().add(HUB), wrong: b.clone().add(HUB) },
