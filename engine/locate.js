@@ -1,0 +1,206 @@
+// Finds one marked spot from a reference photo inside a second photo of the same place.
+//
+// It never classifies the object. Two identical valves look identical, so appearance alone cannot
+// tell them apart. What differs is where each one sits among everything around it. So we match the
+// surroundings, work out how they moved between the two photos, and carry the marked spot along.
+//
+// Every step can refuse. A refusal is a normal answer: "I can't tell from here."
+
+import { LIMITS } from './rules.js';
+
+export { LIMITS };
+
+const NEAREST = 30; // matches closest to the mark that vote on where it went
+const REACH = 190; // px at working width: matches further away than this do not vote
+const PATCH = 24; // half-size of the close-up compared at the end
+
+/** Detect features once per photo. Free the result with `release`. */
+export function describe(cv, gray) {
+  const sets = [];
+  const none = new cv.Mat();
+  const orb = new cv.ORB(6000, 1.2, 8, 31, 0, 2, cv.ORB_HARRIS_SCORE ?? cv.HARRIS_SCORE, 31, 8);
+  const akaze = new cv.AKAZE();
+  akaze.setThreshold(0.0004);
+  for (const detector of [orb, akaze]) {
+    const points = new cv.KeyPointVector();
+    const descriptors = new cv.Mat();
+    detector.detectAndCompute(gray, none, points, descriptors);
+    const xy = new Float32Array(points.size() * 2);
+    for (let i = 0; i < points.size(); i++) {
+      const { pt } = points.get(i);
+      xy[i * 2] = pt.x;
+      xy[i * 2 + 1] = pt.y;
+    }
+    points.delete();
+    detector.delete();
+    sets.push({ xy, descriptors });
+  }
+  none.delete();
+  return { gray, sets, count: sets.reduce((n, s) => n + s.xy.length / 2, 0) };
+}
+
+export function release(photo) {
+  photo.sets.forEach((s) => s.descriptors.delete());
+  photo.gray.delete();
+}
+
+function oneWay(cv, from, to) {
+  const best = new Map();
+  if (from.rows < 2 || to.rows < 2) return best;
+  const matcher = new cv.BFMatcher(cv.NORM_HAMMING, false);
+  const found = new cv.DMatchVectorVector();
+  matcher.knnMatch(from, to, found, 2);
+  for (let i = 0; i < found.size(); i++) {
+    const pair = found.get(i);
+    if (pair.size() === 2) {
+      const a = pair.get(0);
+      if (a.distance < 0.8 * pair.get(1).distance) best.set(a.queryIdx, a.trainIdx);
+    }
+    pair.delete();
+  }
+  found.delete();
+  matcher.delete();
+  return best;
+}
+
+/** Pairs that pick each other in both directions. */
+export function pair(cv, a, b) {
+  const pairs = [];
+  a.sets.forEach((setA, k) => {
+    const setB = b.sets[k];
+    const there = oneWay(cv, setA.descriptors, setB.descriptors);
+    const back = oneWay(cv, setB.descriptors, setA.descriptors);
+    for (const [i, j] of there) {
+      if (back.get(j) !== i) continue;
+      pairs.push([setA.xy[i * 2], setA.xy[i * 2 + 1], setB.xy[j * 2], setB.xy[j * 2 + 1]]);
+    }
+  });
+  return pairs;
+}
+
+const flip = (pairs) => pairs.map(([ax, ay, bx, by]) => [bx, by, ax, ay]);
+
+/** Largest empty angle around the spot. Above 180 the spot hangs off the edge of the evidence. */
+export function widestGap(vectors) {
+  const angles = vectors.map(([x, y]) => Math.atan2(y, x)).sort((p, q) => p - q);
+  let gap = 0;
+  angles.forEach((angle, i) => {
+    const next = i + 1 < angles.length ? angles[i + 1] : angles[0] + 2 * Math.PI;
+    gap = Math.max(gap, next - angle);
+  });
+  return (gap * 180) / Math.PI;
+}
+
+function carry(cv, pairs, spot) {
+  const near = pairs
+    .map((p) => ({ p, d: Math.hypot(p[0] - spot.x, p[1] - spot.y) }))
+    .filter((m) => m.d < REACH)
+    .sort((m, n) => m.d - n.d)
+    .slice(0, NEAREST)
+    .map((m) => m.p);
+  if (near.length < 6) return null;
+
+  const from = cv.matFromArray(near.length, 1, cv.CV_32FC2, near.flatMap((p) => [p[0], p[1]]));
+  const to = cv.matFromArray(near.length, 1, cv.CV_32FC2, near.flatMap((p) => [p[2], p[3]]));
+  const mask = new cv.Mat();
+  const fit = cv.estimateAffine2D(from, to, mask, cv.RANSAC, 5, 4000, 0.995, 10);
+  const m = fit.rows === 2 ? Array.from(fit.data64F) : null;
+  const agree = m ? near.filter((_, i) => mask.data[i]) : [];
+  [from, to, mask, fit].forEach((x) => x.delete());
+  if (!m || agree.length < 6 || agree.length / near.length < 0.3) return null;
+
+  // Reject fits no real camera move could produce: mirrored, squashed, or wildly scaled.
+  const [a, b, tx, c, d, ty] = m;
+  const det = a * d - b * c;
+  const sum = a * a + b * b + c * c + d * d;
+  const root = Math.sqrt(Math.max(0, sum * sum - 4 * det * det));
+  const big = Math.sqrt((sum + root) / 2);
+  const small = Math.sqrt(Math.max(0, (sum - root) / 2));
+  if (det <= 0 || small < 0.25 || big > 4 || big / small > 3) return null;
+
+  return {
+    m,
+    x: a * spot.x + b * spot.y + tx,
+    y: c * spot.x + d * spot.y + ty,
+    scale: Math.sqrt(det),
+    votes: agree.length,
+    gap: widestGap(agree.map((p) => [p[0] - spot.x, p[1] - spot.y])),
+  };
+}
+
+/** Compare the marked close-up with the same close-up in the new photo. 1 is identical. */
+function lookAlike(cv, a, b, m, spot) {
+  const size = PATCH * 2;
+  const wide = PATCH + 10;
+  const flags = cv.INTER_LINEAR | cv.WARP_INVERSE_MAP;
+  const [p, q, tx, r, s, ty] = m;
+  const ox = spot.x - wide;
+  const oy = spot.y - wide;
+  const toA = cv.matFromArray(2, 3, cv.CV_64F, [1, 0, spot.x - PATCH, 0, 1, spot.y - PATCH]);
+  const toB = cv.matFromArray(2, 3, cv.CV_64F, [p, q, p * ox + q * oy + tx, r, s, r * ox + s * oy + ty]);
+  const cutA = new cv.Mat();
+  const cutB = new cv.Mat();
+  const score = new cv.Mat();
+  const mean = new cv.Mat();
+  const spread = new cv.Mat();
+  cv.warpAffine(a, cutA, toA, new cv.Size(size, size), flags);
+  cv.warpAffine(b, cutB, toB, new cv.Size(wide * 2, wide * 2), flags);
+  cv.meanStdDev(cutA, mean, spread);
+  let likeness = 0;
+  if (spread.data64F[0] >= 4) {
+    cv.matchTemplate(cutB, cutA, score, cv.TM_CCOEFF_NORMED);
+    likeness = Math.max(...score.data32F);
+  }
+  [toA, toB, cutA, cutB, score, mean, spread].forEach((x) => x.delete());
+  return likeness;
+}
+
+/**
+ * @param spot {x, y, r} in reference pixels
+ * @returns {found, evidence} where found is null when nothing usable was computed.
+ * Whether the evidence is good enough is decided in rules.js, so the server can apply the same test.
+ */
+export function locate(cv, reference, view, spot) {
+  const pairs = pair(cv, reference, view);
+  const evidence = { matches: pairs.length, votes: 0, gap: 360, drift: 999, likeness: 0 };
+  const there = carry(cv, pairs, spot);
+  if (!there) return { found: null, evidence };
+  evidence.votes = there.votes;
+  evidence.gap = there.gap;
+  const back = carry(cv, flip(pairs), there);
+  if (back) evidence.drift = Math.hypot(back.x - spot.x, back.y - spot.y);
+  evidence.likeness = lookAlike(cv, reference.gray, view.gray, there.m, spot);
+  return { found: { x: there.x, y: there.y, r: spot.r * there.scale }, evidence };
+}
+
+/** Other places in the reference photo that look like the marked part. */
+export function twins(cv, gray, spot, least = 0.72) {
+  const r = Math.max(12, Math.round(spot.r * 0.8));
+  const x = Math.round(spot.x) - r;
+  const y = Math.round(spot.y) - r;
+  if (x < 0 || y < 0 || x + 2 * r >= gray.cols || y + 2 * r >= gray.rows) return [];
+  const cut = gray.roi(new cv.Rect(x, y, 2 * r, 2 * r));
+  const score = new cv.Mat();
+  cv.matchTemplate(gray, cut, score, cv.TM_CCOEFF_NORMED);
+  const taken = [{ x: spot.x, y: spot.y }];
+  const out = [];
+  for (let n = 0; n < 12 && out.length < 4; n++) {
+    let best = least;
+    let at = -1;
+    for (let i = 0; i < score.data32F.length; i++) {
+      if (score.data32F[i] <= best) continue;
+      const cx = (i % score.cols) + r;
+      const cy = Math.floor(i / score.cols) + r;
+      if (taken.some((t) => Math.hypot(t.x - cx, t.y - cy) < r * 1.6)) continue;
+      best = score.data32F[i];
+      at = i;
+    }
+    if (at < 0) break;
+    const hit = { x: (at % score.cols) + r, y: Math.floor(at / score.cols) + r, likeness: best };
+    taken.push(hit);
+    out.push(hit);
+  }
+  cut.delete();
+  score.delete();
+  return out;
+}
