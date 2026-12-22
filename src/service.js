@@ -6,6 +6,7 @@
 import { ADVICE, WIDTH, judge } from '../engine/rules.js';
 
 const HISTORY = 20;
+const QUIET_MS = 2 * 60 * 1000; // repeat wrong aims inside this window are one near miss
 const MAX_HEIGHT = WIDTH * 3; // tall phone photos, resized to the working width
 
 export class Refused extends Error {}
@@ -77,6 +78,16 @@ export function createService({ store, now = () => new Date().toISOString(), new
     },
 
     read,
+
+    /** True when this wrong aim should be written on the job, false when it repeats a recent one. */
+    async isNewNearMiss(issueId, check) {
+      if (check.verdict !== 'wrong') return false;
+      const { checks } = await read(issueId);
+      return !checks.some((c) => {
+        const gap = Date.parse(check.at) - Date.parse(c.at);
+        return c.id !== check.id && c.markId === check.markId && c.verdict === 'wrong' && gap >= 0 && gap < QUIET_MS;
+      });
+    },
 
     /** The newest check decides, so aiming at the wrong part later locks the job again. */
     async gate(issueId) {
