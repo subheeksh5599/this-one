@@ -4,7 +4,7 @@
 .cases { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-2xl) var(--space-3xl); align-items: start; margin-top: var(--space-xl); }
 .reasons { display: grid; }
 .reasons li:first-child { border-top: 0; padding-top: 0; }
-.reasons li { padding-block: var(--space-md); border-top: 1px solid var(--color-rule); font-size: var(--text-title); line-height: 1.25; font-weight: 700; letter-spacing: -0.015em; text-wrap: pretty; }
+.reasons li { padding-block: var(--space-lg); border-top: 1px solid var(--color-rule); font-size: var(--text-title); line-height: 1.25; font-weight: 700; letter-spacing: -0.015em; text-wrap: pretty; }
 .refuse .button { margin-top: var(--space-lg); }
 .limits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-md) var(--space-2xl); margin-top: var(--space-4xl); }
 .limits h3 { grid-column: 1 / -1; }
