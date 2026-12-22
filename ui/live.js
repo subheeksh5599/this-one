@@ -5,6 +5,19 @@ import { report } from './api.js';
 import { begin, end, track } from './match.js';
 import { MARKER, RIGHT, WRONG, paint, toCanvas } from './photo.js';
 
+/** Average brightness and contrast, to tell a dark or blank camera from a real miss. */
+function brightness(canvas) {
+  const small = document.createElement('canvas');
+  small.width = 32;
+  small.height = 32;
+  const ctx = small.getContext('2d');
+  ctx.drawImage(canvas, 0, 0, 32, 32);
+  const { data } = ctx.getImageData(0, 0, 32, 32);
+  const values = Array.from({ length: 1024 }, (_, i) => (data[i * 4] + data[i * 4 + 1] + data[i * 4 + 2]) / 3);
+  const mean = values.reduce((sum, v) => sum + v, 0) / 1024;
+  return [Math.round(mean), Math.round(Math.sqrt(values.reduce((sum, v) => sum + (v - mean) ** 2, 0) / 1024))];
+}
+
 const pause = (ms) => new Promise((done) => { setTimeout(done, ms); });
 
 /**
@@ -50,6 +63,7 @@ export function liveCheck({ reference, mark, onConfirm, onWrong, onError }) {
 
   let frames = 0;
   let told = false;
+  let loading = 0;
   const began = Date.now();
   async function loop() {
     while (open) {
@@ -60,9 +74,9 @@ export function liveCheck({ reference, mark, onConfirm, onWrong, onError }) {
       if (!open) return;
       fill(step.count);
       frames++;
-      if (step.state === 'looking' && !told && frames >= 4 && Date.now() - began > 12000) {
+      if (step.state === 'looking' && !told && frames >= 4 && Date.now() - began - loading > 8000) {
         told = true; // numbers only, never the photo
-        report(`still looking: ${JSON.stringify({ why: step.reason, frames, secs: Math.round((Date.now() - began) / 1000), frame: [video.videoWidth, video.videoHeight], mark: [reference.width, reference.height, Math.round(mark.x), Math.round(mark.y), Math.round(mark.r)], ...step.evidence })}`);
+        report(`still looking: ${JSON.stringify({ why: step.reason, details: step.details, light: brightness(frame), loadSecs: Math.round(loading / 1000), frames, secs: Math.round((Date.now() - began) / 1000), frame: [video.videoWidth, video.videoHeight], mark: [reference.width, reference.height, Math.round(mark.x), Math.round(mark.y), Math.round(mark.r)], ...step.evidence })}`);
       }
       if (step.state === 'looking') {
         say('', 'Looking', ADVICE[step.reason] ?? 'Keep the part in the ring.');
@@ -110,7 +124,9 @@ export function liveCheck({ reference, mark, onConfirm, onWrong, onError }) {
       video.srcObject = stream;
       await video.play();
       say('', 'Getting ready', 'Loading the checker. The first time takes longest.');
-      await begin(reference, mark);
+      const loadStart = Date.now();
+      await begin(reference, mark, true);
+      loading = Date.now() - loadStart;
       await loop();
     } catch (error) {
       if (open) onError(error);
