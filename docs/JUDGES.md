@@ -112,13 +112,15 @@ Move the job to In Progress. Jira should refuse and show the same message. If th
 
 ## 6. Check the wrong part
 
-1. Select **Check the part**, then choose photo B.
-2. Tap the *other* object, so the cross sits on the one you did not mark.
-3. Select **Check this part**. The first check loads the matching library, so it takes longer.
+1. Select **Check the part**, then **Choose a photo**, and pick `check-low.jpg`.
+2. Click the **right** red wheel, so the cross sits on the wrong valve.
+3. Select **Check this part**. The first check loads the matching library, about 10.8 MB, so it takes longer.
 
-Expected answer: **Not this one**, with a direction such as "The right part is left from where you pointed." The marked part is circled on your photo.
+Expected answer: **Not this one**, "The marked part is to the left." The marked valve is circled on your photo.
 
-The app also tries to add a near miss comment to the job. If that works, the answer screen says so.
+If you get **I can't tell from here** instead, select **Check again** and use `check-dim.jpg` in this step and the next. `check-low.jpg` is a harder photo. A small shift in where you centred the circle can turn its answer into a refusal.
+
+The app also tries to add a near miss comment to the job. If that works, the answer screen says so. Repeats within two minutes add no comment.
 
 ## 7. Check the right part
 
