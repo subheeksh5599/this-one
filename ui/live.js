@@ -1,6 +1,7 @@
 import { ADVICE, judge, place } from '../engine/rules.js';
 import { LOCK } from '../engine/lock.js';
 import { h } from './dom.js';
+import { report } from './api.js';
 import { begin, end, track } from './match.js';
 import { MARKER, RIGHT, WRONG, paint, toCanvas } from './photo.js';
 
@@ -47,6 +48,9 @@ export function liveCheck({ reference, mark, onConfirm, onWrong, onError }) {
     again.hidden = true;
   }
 
+  let frames = 0;
+  let told = false;
+  const began = Date.now();
   async function loop() {
     while (open) {
       if (document.hidden || video.readyState < 2) { await pause(200); continue; }
@@ -55,6 +59,11 @@ export function liveCheck({ reference, mark, onConfirm, onWrong, onError }) {
       const step = await track(frame);
       if (!open) return;
       fill(step.count);
+      frames++;
+      if (step.state === 'looking' && !told && frames >= 4 && Date.now() - began > 12000) {
+        told = true; // numbers only, never the photo
+        report(`still looking: ${JSON.stringify({ why: step.reason, frames, secs: Math.round((Date.now() - began) / 1000), frame: [video.videoWidth, video.videoHeight], mark: [reference.width, reference.height, Math.round(mark.x), Math.round(mark.y), Math.round(mark.r)], ...step.evidence })}`);
+      }
       if (step.state === 'looking') {
         say('', 'Looking', ADVICE[step.reason] ?? 'Keep the part in the ring.');
       } else if (step.state === 'steadying') {
