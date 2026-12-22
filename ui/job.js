@@ -135,7 +135,9 @@ export async function jobView(root) {
     const { mark } = state;
     const image = (await photos([mark.photo.key])).get(mark.photo.key);
     if (!image) throw new Error('The marked photo could not be loaded. Try again.');
-    return toCanvas(image);
+    const reference = toCanvas(image);
+    const k = reference.width / mark.photo.width;
+    return { reference, spot: { x: mark.spot.x * k, y: mark.spot.y * k, r: mark.spot.r * k } };
   };
 
   /** Saves a check. The server decides the verdict from the evidence. */
@@ -163,10 +165,10 @@ export async function jobView(root) {
   }
 
   async function live() {
-    const reference = await marked();
+    const { reference, spot } = await marked();
     const c = liveCheck({
       reference,
-      mark: state.mark.spot,
+      mark: spot,
       onError: (error) => { checkStart(); say(error); },
       onWrong: async (photo, aim, step) => {
         try { await send(photo, aim, step); } catch (error) { say(error); }
@@ -195,7 +197,8 @@ export async function jobView(root) {
     });
     const go = h('button', { type: 'button', class: 'primary' }, 'Check this part');
     go.addEventListener('click', () => act(go, 'Comparing photos', async () => {
-      await begin(await marked(), state.mark.spot);
+      const { reference, spot } = await marked();
+      await begin(reference, spot);
       const { check, logged } = await send(photo, aim, await compare(photo));
       answer(photo, check, logged);
     }));
