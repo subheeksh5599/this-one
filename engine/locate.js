@@ -16,8 +16,16 @@ const REACH = 190; // px at working width: matches further away than this do not
 const FAR = 700; // px: how far out to look for things that confirm the nearby answer
 const PATCH = 24; // half-size of the close-up compared at the end
 
-/** Detect features once per photo. Free the result with `release`. */
+/** Evens out shadows and harsh lights in small tiles, so both photos show the same detail. */
+function evenLight(cv, gray) {
+  const clahe = new cv.CLAHE(2.5, new cv.Size(8, 8));
+  clahe.apply(gray, gray);
+  clahe.delete();
+}
+
+/** Detect features once per photo. Takes over `gray` and changes it. Free the result with `release`. */
 export function describe(cv, gray) {
+  evenLight(cv, gray);
   const sets = [];
   const none = new cv.Mat();
   const orb = new cv.ORB(6000, 1.2, 8, 31, 0, 2, cv.ORB_HARRIS_SCORE ?? cv.HARRIS_SCORE, 31, 8);
