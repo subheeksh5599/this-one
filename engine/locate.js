@@ -172,35 +172,3 @@ export function locate(cv, reference, view, spot, pairs = pair(cv, reference, vi
   evidence.likeness = lookAlike(cv, reference.gray, view.gray, there.m, spot);
   return { found: { x: there.x, y: there.y, r: spot.r * there.scale }, evidence };
 }
-
-/** Other places in the reference photo that look like the marked part. */
-export function twins(cv, gray, spot, least = 0.72) {
-  const r = Math.max(12, Math.round(spot.r * 0.8));
-  const x = Math.round(spot.x) - r;
-  const y = Math.round(spot.y) - r;
-  if (x < 0 || y < 0 || x + 2 * r >= gray.cols || y + 2 * r >= gray.rows) return [];
-  const cut = gray.roi(new cv.Rect(x, y, 2 * r, 2 * r));
-  const score = new cv.Mat();
-  cv.matchTemplate(gray, cut, score, cv.TM_CCOEFF_NORMED);
-  const taken = [{ x: spot.x, y: spot.y }];
-  const out = [];
-  for (let n = 0; n < 12 && out.length < 4; n++) {
-    let best = least;
-    let at = -1;
-    for (let i = 0; i < score.data32F.length; i++) {
-      if (score.data32F[i] <= best) continue;
-      const cx = (i % score.cols) + r;
-      const cy = Math.floor(i / score.cols) + r;
-      if (taken.some((t) => Math.hypot(t.x - cx, t.y - cy) < r * 1.6)) continue;
-      best = score.data32F[i];
-      at = i;
-    }
-    if (at < 0) break;
-    const hit = { x: (at % score.cols) + r, y: Math.floor(at / score.cols) + r, likeness: best };
-    taken.push(hit);
-    out.push(hit);
-  }
-  cut.delete();
-  score.delete();
-  return out;
-}
