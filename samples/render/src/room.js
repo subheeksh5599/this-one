@@ -339,7 +339,7 @@ export function plantRoom() {
     seed: 'room-b', upper: 0xd8d2c0, lower: 0x55766f, split: 1.13,
     marks: [
       { text: 'B2', x: 3.52, y: 1.62, size: 0.17 },
-      { text: 'KEEP CLEAR', x: 2.62, y: 0.86, size: 0.07, color: 'rgba(236,230,212,.85)' },
+      { text: 'KEEP CLEAR', x: 2.36, y: 0.93, size: 0.06, color: 'rgba(236,230,212,.85)' },
     ],
   });
   const Z = RIGHT_VALVE.z;
@@ -415,4 +415,51 @@ export function plantRoom() {
     points: { right: a.clone().add(HUB), wrong: b.clone().add(HUB) },
     wheelRadius: WHEEL_RADIUS,
   };
+}
+
+/** Another corner of the same building, with the same model of valve. Nothing marked is here. */
+export function otherRoom() {
+  resetOffsets();
+  const k = materials();
+  const scene = new Scene();
+  const put = (part, x = 0, y = 0, z = 0) => { part.position.set(x, y, z); scene.add(part); return part; };
+  shell(scene, k, {
+    seed: 'room-d', upper: 0xc7cdca, lower: 0x8b7a55, split: 0.95,
+    marks: [{ text: 'D5', x: 1.95, y: 2.05, size: 0.2 }],
+  });
+  const Z = 0.13;
+  // One pipe crosses the wall at chest height with the valve lying on its side.
+  scene.add(rod(v(-2.6, 1.36, Z), v(0.12, 1.36, Z), 0.042, k.green, 48));
+  scene.add(pipe([v(0.38, 1.36, Z), v(0.86, 1.36, Z), v(0.86, 0, Z)], 0.042, k.green, 0.1));
+  put(valve(k), 0.25, 1.36, Z).rotation.z = Math.PI / 2;
+  put(flange(0.084, k.green, k.steel), -0.62, 1.36, Z).rotation.z = Math.PI / 2;
+  put(band(0.0428, 0.24, 'band-d', '#d7a11f', '#16191b', 'DRAIN'), -0.28, 1.36, Z).rotation.z = Math.PI / 2;
+
+  scene.add(rod(v(-2.6, 2.3, 0.2), v(2.6, 2.3, 0.2), 0.11, k.sheet, 64));
+  for (const x of [-1.5, -0.5, 0.5, 1.5]) {
+    put(turned([[0.1105, -0.012], [0.113, -0.012], [0.113, 0.012], [0.1105, 0.012]], k.steel), x, 2.3, 0.2).rotation.z = Math.PI / 2;
+  }
+  // Storage tank with a strap and a gauge.
+  put(turned([[0, 0], [0.3, 0], [0.33, 0.03], [0.33, 1.25], [0.31, 1.36], [0.22, 1.45], [0, 1.48]], k.motor, 96, [2, 1.5]), -1.12, 0.12, 0.42);
+  for (const y of [0.55, 1.2]) put(turned([[0.331, -0.02], [0.335, -0.02], [0.335, 0.02], [0.331, 0.02]], k.zinc, 96), -1.12, y, 0.42);
+  put(gauge(k, 'gauge-tank', 7.1), -0.9, 1.72, 0.05);
+  // Uprights, small lines and conduit.
+  const post = put(strut(2.6, k.zinc, k.dark), -0.45, 1.3, 0.004);
+  post.rotation.z = Math.PI / 2;
+  for (const [i, x] of [1.18, 1.25, 1.32].entries()) {
+    scene.add(pipe([v(x, 3, 0.05), v(x, 0.8 - i * 0.07, 0.05), v(2.6, 0.8 - i * 0.07, 0.05)], 0.011, k.copper, 0.04));
+  }
+  put(box(0.3, 0.42, 0.13, k.cabinet, 0.008), 0.52, 1.83, 0.065);
+  put(plate(0.2, 0.05, 'sub-name', (c, W, H) => {
+    c.fillStyle = '#8f1d18';
+    c.fillRect(0, 0, W, H);
+    c.fillStyle = '#fff';
+    text(c, 'DRAIN ALARM', W / 2, H * 0.68, H * 0.48, 'bold', 'center');
+  }), 0.52, 1.95, 0.1308);
+  scene.add(rod(v(0.52, 1.62, 0.04), v(0.52, 1.5, 0.04), 0.0105, k.zinc));
+  put(junctionBox(k), 0.1, 0.86, 0);
+  scene.add(rod(v(0.1, 0.925, 0.03), v(0.1, 1.9, 0.03), 0.0105, k.zinc));
+  scene.add(cable([v(0.1, 0.8, 0.04), v(0.16, 0.5, 0.05), v(0.42, 0.42, 0.05), v(0.6, 0.62, 0.04), v(0.62, 0.9, 0.03), v(0.6, 1.2, 0.03), v(0.6, 1.62, 0.05)], 0.0085, k.blue));
+  scene.add(rod(v(-2.6, 0.3, 0.12), v(0.8, 0.3, 0.12), 0.05, k.yellow, 48));
+  return { scene, points: {}, wheelRadius: WHEEL_RADIUS };
 }
