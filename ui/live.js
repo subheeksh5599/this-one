@@ -80,6 +80,12 @@ export function liveCheck({ reference, mark, onConfirm, onWrong, onError }) {
           again.hidden = false;
           return;
         }
+        const { x, y } = step.found;
+        if (x < 0 || y < 0 || x > frame.width || y > frame.height) {
+          // Off screen, the position is only an estimate. Good enough to guide, not to call a near miss.
+          say('', 'Not in view yet', `The marked part should be ${place(answer.direction)}. Move that way.`);
+          continue;
+        }
         say('wrong', 'Not this one', `The marked part is ${place(answer.direction)}.`);
         if (step.dwelt && !reported) {
           reported = true;
