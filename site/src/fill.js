@@ -21,6 +21,9 @@ export function frame(photo, centre, width, ratio) {
 const svg = (box, label, inside) =>
   `<svg viewBox="${box.join(' ')}" role="img" aria-label="${label}">${inside}</svg>`;
 
+// The real circle is tight. In the pictures it is drawn wider, so the valve inside stays visible.
+const ROOMY = 1.45;
+
 const pct = (v) => `${Math.round(v * 1000) / 10}%`;
 
 /** One photo, both parts, and each answer set under the part it is about. */
@@ -31,7 +34,7 @@ function hero(scene) {
   const apart = Math.abs(right.x - wrong.x);
   const inside = image(photo)
     + crossMarkup(wrong).replace('class="cross"', 'class="cross is-wrong"')
-    + ringMarkup({ ...right, r: scene.mark.spot.r });
+    + ringMarkup({ ...right, r: scene.mark.spot.r * ROOMY });
   const label = 'A wall of pipes with two identical red valves. One has a red cross, the other a hand-drawn yellow ring.';
   const wide = frame(photo, middle, WIDE, 2.7);
   const narrow = frame(photo, middle, Math.max(apart * 1.75, 640), 1.12);
@@ -57,7 +60,7 @@ function pair(scene) {
   const far = Math.min(WIDE * 0.62, photo.height * PAIR);
   return [
     { spot: photo.wrong, marks: crossMarkup(photo.wrong).replace('class="cross"', 'class="cross is-wrong"'), label: 'The wrong valve and what is around it' },
-    { spot: photo.right, marks: ringMarkup({ ...photo.right, r }), label: 'The right valve and what is around it' },
+    { spot: photo.right, marks: ringMarkup({ ...photo.right, r: r * ROOMY }), label: 'The right valve and what is around it' },
   ].sort((a, b) => a.spot.x - b.spot.x).map(({ spot, marks, label }) => {
     const near = frame(photo, spot, r * 2.3 * PAIR, PAIR);
     const wide = frame(photo, spot, far, PAIR);
