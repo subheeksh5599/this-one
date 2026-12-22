@@ -33,7 +33,7 @@ figcaption { margin-top: var(--space-sm); font-size: var(--text-sm); line-height
 }
 .button:hover { background: var(--color-ink-2); }
 .button:active { transform: scale(0.98); }
-.button:disabled { background: var(--color-paper-3); border-color: var(--color-paper-3); color: var(--color-ink-2); cursor: progress; transform: none; }
+.button[aria-disabled='true'] { background: var(--color-paper-3); border-color: var(--color-paper-3); color: var(--color-ink-2); cursor: progress; transform: none; }
 
 /* Paint. Lengths are in photo pixels, so marks scale with the photo they are on. */
 .ring path, .cross path { fill: none; stroke-linecap: round; }

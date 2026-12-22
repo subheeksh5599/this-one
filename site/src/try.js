@@ -45,6 +45,7 @@ async function pixels({ file, height }) {
 let photo;
 let aim;
 let busy = false;
+let turn = 0; // goes up when the photo changes, so a late answer is never shown on the wrong photo
 
 const svg = (id, markup) => { $(id).innerHTML = markup; };
 /** Details the engine found in both photos. Drawn thinned out, or they would hide the photo. */
@@ -71,7 +72,15 @@ function point() {
   $('stage-aim').classList.toggle('is-wrong', answer.dataset.verdict === 'wrong');
 }
 
+function idle() {
+  busy = false;
+  go.removeAttribute('aria-disabled');
+  go.textContent = 'Check this part';
+}
+
 function show() {
+  turn++;
+  idle();
   photo = scene.checks[Number(choices.find((c) => c.checked).value)];
   stage.setAttribute('viewBox', `0 0 ${WIDE} ${photo.height}`);
   const image = $('stage-photo');
@@ -100,8 +109,9 @@ const SAY = {
 
 async function check() {
   if (busy) return;
+  const mine = ++turn;
   busy = true;
-  go.disabled = true;
+  go.setAttribute('aria-disabled', 'true'); // not `disabled`, which would drop keyboard focus
   $('oops').hidden = true;
   $('detail').textContent = 'A slower device can take a while.';
   go.textContent = go.dataset.loaded ? 'Comparing photos' : 'Loading and comparing';
@@ -113,6 +123,7 @@ async function check() {
     );
     go.dataset.loaded = 'yes';
     $('size').hidden = true;
+    if (mine !== turn) return;
     // As on a real job, a place outside the photo counts as not found.
     const result = judge({ found: inside(found) ? found : null, aim, evidence });
     const [title, detail] = SAY[result.verdict](result);
@@ -127,13 +138,12 @@ async function check() {
     const drawn = pairs.length > 400 ? 'Some are shown' : 'They are shown';
     $('proof').textContent = `${pairs.length.toLocaleString('en')} details found in both photos. ${drawn} as dots.${time}`;
   } catch (error) {
+    if (mine !== turn) return;
     clear();
     $('oops').textContent = error.message;
     $('oops').hidden = false;
   } finally {
-    busy = false;
-    go.disabled = false;
-    go.textContent = 'Check this part';
+    if (mine === turn) idle();
   }
 }
 
