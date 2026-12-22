@@ -9,6 +9,7 @@
 .answer { display: grid; gap: var(--space-lg); justify-items: start; }
 
 #stage { cursor: crosshair; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+#stage:focus:not(:focus-visible) { outline: none; }
 .points path { fill: none; stroke-linecap: round; }
 .points .speck-edge { stroke: var(--color-edge); stroke-width: 11; }
 .points .speck { stroke: var(--color-point); stroke-width: 6; }
