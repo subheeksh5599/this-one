@@ -124,8 +124,8 @@ The app also tries to add a near miss comment to the job. If that works, the ans
 
 ## 7. Check the right part
 
-1. Select **Check again** and choose photo B once more.
-2. Tap the object you marked.
+1. Select **Check again**, then **Choose a photo**, and pick the same photo as in step 6.
+2. Click the **left** red wheel, the one you marked.
 3. Select **Check this part**.
 
 Expected answer: **This one**, "The job can start." Select **Done** and the panel should say **Right part confirmed**.
@@ -135,6 +135,8 @@ Expected answer: **This one**, "The job can start." Select **Done** and the pane
 Move the job to In Progress again. This time Jira should allow it.
 
 To see the gate close again, move the job back to To Do and repeat step 6. The newest check decides, so a wrong check after a match blocks the job.
+
+To see a refusal, check [`other-place.jpg`](../samples/other-place.jpg). It shows the same kind of valve in another room. The answer should be **I can't tell from here**, and the job is blocked again.
 
 ## 9. Open the dashboard
 
