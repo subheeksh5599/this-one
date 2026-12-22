@@ -17,7 +17,7 @@ modules:
   jira:workflowValidator:
     - key: part-confirmed
       name: Right part confirmed
-      description: The job can start only after someone checks the marked part with a photo.
+      description: The job can start only after a photo check finds the marked part, or a project admin approves it with a reason.
       function: may-start
       projectTypes: ['company-managed', 'team-managed']
   rovo:agent:
@@ -31,7 +31,9 @@ modules:
         whose part is still not confirmed, and name the assignee who should act.
         When asked who needs to act, also list every job in blockedNow with its
         reason, even if it had no near miss. If a job has no assignee, say so.
-        Say so when a result comes from sample photos.
+        Say so when a result comes from sample photos. If approvedWithoutMatch
+        has a value, say a project admin let the job start for that reason and
+        that the part was not confirmed.
         Report only what the tools return. Never say a part is safe or correct
         unless partConfirmed is true, and never offer to confirm a part:
         only a person standing at the equipment can do that, with a photo.

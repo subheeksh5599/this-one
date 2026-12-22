@@ -38,12 +38,13 @@ You only see jobs that the signed-in user can see in Jira.
 - `whatHappened` says where the right part was, seen from where the worker pointed.
 - `partConfirmedSince: false` on a near miss means the job still needs somebody. List those first, with the assignee.
 - `blockedNow` comes with `near-misses`. It lists every job that cannot start now, in the same shape as `blocked-jobs`. Include it when asked who needs to act.
+- `approvedWithoutMatch` has a value when a project admin let the job start although the app could not tell. The part is still not confirmed. Give the reason.
 - `samplePhotos: true` means built-in sample photos were used, not real equipment. Say so.
 - `count` is the total and `shown` is how many are listed, at most 50. If they differ, say the list is cut short.
 
 ## Examples
 
-**"Can they start OPS-12?"** Call `job-status`. If `partConfirmed` is `false`, answer no and quote `whyBlocked`.
+**"Can they start OPS-12?"** Call `job-status`. If `whyBlocked` has a value, answer no and quote it. If `approvedWithoutMatch` has a value, say an admin approved the start and the part was not confirmed.
 
 **"What went wrong this week?"** Call `near-misses`. Start with jobs where `partConfirmedSince` is `false`, and name the assignee.
 
