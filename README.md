@@ -42,3 +42,29 @@ The app is deployed to a Forge development environment and installed on one demo
 | Near miss comment on a real job | Not yet tested | None |
 | Rovo agent and MCP tools | Not yet tested | None |
 | Real phone camera | Not yet tested | None |
+
+## Table of contents
+
+- [Live status](#live-status)
+- [The problem](#the-problem)
+- [What it does](#what-it-does)
+- [What it is not](#what-it-is-not)
+
+## The problem
+
+Say a job reads "close valve 3". The worker reaches a wall with four of the same valve, and the label is missing or painted over. A photo with a circle on it helps, but nobody checks that the worker is standing in front of the same one.
+
+This One adds that check to the Jira job, at the point where the job is about to start.
+
+## What it does
+
+- **Marking.** A supervisor takes a photo on the job, drags a circle around the part and can leave a note.
+- **Checking.** A worker takes a photo, puts a cross on the part they are about to touch and gets an answer.
+- **Blocking.** A workflow validator can hold the job until the newest check on the current mark is a match. An admin has to add it to the transition.
+- **Near miss log.** A wrong part answer adds a comment to the job. Repeats within two minutes do not.
+- **Dashboard.** The Part checks page lists marked jobs as wrong part, not clear, not checked or confirmed.
+- **Rovo agent and MCP tools.** They read which jobs are blocked and why. They cannot mark or confirm a part.
+
+## What it is not
+
+It is not a safety system, and a match does not mean the equipment is safe to work on. It does not read labels, barcodes or GPS. It does not stop someone who sets out to cheat it: matching happens on the worker's device, so [the numbers can be forged](docs/LIMITS.md#forged-numbers).
