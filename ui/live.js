@@ -18,6 +18,8 @@ function brightness(canvas) {
   return [Math.round(mean), Math.round(Math.sqrt(values.reduce((sum, v) => sum + (v - mean) ** 2, 0) / 1024))];
 }
 
+const HOLD_MS = 1200; // aiming at the wrong part for less than this is just passing over it
+
 const pause = (ms) => new Promise((done) => { setTimeout(done, ms); });
 
 /**
@@ -64,6 +66,7 @@ export function liveCheck({ reference, mark, onConfirm, onWrong, onError }) {
   let frames = 0;
   let told = false;
   let loading = 0;
+  let wrongSince = 0;
   const began = Date.now();
   async function loop() {
     while (open) {
@@ -73,6 +76,7 @@ export function liveCheck({ reference, mark, onConfirm, onWrong, onError }) {
       const step = await track(frame);
       if (!open) return;
       fill(step.count);
+      if (step.state !== 'locked') wrongSince = 0;
       frames++;
       if (step.state === 'looking' && !told && frames >= 4 && Date.now() - began - loading > 8000) {
         told = true; // numbers only, never the photo
@@ -101,7 +105,9 @@ export function liveCheck({ reference, mark, onConfirm, onWrong, onError }) {
           continue;
         }
         say('wrong', 'Not this one', `The marked part is ${place(answer.direction)}.`);
-        if (step.dwelt && !reported) {
+        wrongSince ||= Date.now();
+        if (!step.dwelt) wrongSince = Date.now();
+        if (Date.now() - wrongSince >= HOLD_MS && !reported) {
           reported = true;
           freeze(frame, { spot: step.found, spotColor: MARKER, aim, aimColor: WRONG });
           await Promise.all([onWrong(frame, aim, step), pause(2500)]);
