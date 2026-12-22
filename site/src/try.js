@@ -1,5 +1,5 @@
 import scene from 'virtual:scene';
-import { judge, ADVICE } from '../../engine/rules.js';
+import { ADVICE, judge, place } from '../../engine/rules.js';
 import { compare } from './engine.js';
 import { crossMarkup, ringMarkup } from './ring.js';
 
@@ -99,7 +99,7 @@ const inside = (p) => p && p.x >= 0 && p.y >= 0 && p.x <= WIDE && p.y <= photo.h
 
 const SAY = {
   match: () => ['This one', 'On a real job, the part would now be confirmed.'],
-  wrong: ({ direction }) => ['Not this one', `The right part is ${direction} from where you pointed.`],
+  wrong: ({ direction }) => ['Not this one', `The marked part is ${place(direction)}.`],
   unsure: ({ reason }) => ["I can't tell from here", ADVICE[reason]],
 };
 
