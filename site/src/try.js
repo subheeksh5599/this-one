@@ -59,6 +59,7 @@ function clear() {
   svg('stage-found', '');
   svg('stage-points', '');
   svg('mark-points', '');
+  $('oops').hidden = true;
   answer.dataset.verdict = '';
   $('verdict').textContent = 'Which one would you touch?';
   $('detail').textContent = `${photo.hint ?? ''} Tap a part in the photo to move the cross, then check it.`.trim();
