@@ -61,7 +61,7 @@ const jobState = async (issueId) => ({ ...(await service.read(issueId)), gate: a
 async function logNearMiss(issueId, check) {
   try {
     if (!check.nearMiss) return false;
-    const text = `Near miss: a check pointed at the wrong part. The marked part was ${place(check.direction)}. The job stays blocked until the marked part is checked.`;
+    const text = `Near miss: a check pointed at the wrong part. The marked part was ${place(check.direction)}. Check the marked part before starting.`;
     const response = await api.asApp().requestJira(route`/rest/api/3/issue/${issueId}/comment`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -162,12 +162,15 @@ export async function mayStart({ issue }) {
   }
 }
 
-const brief = ({ key, summary, status, assignee, gate, checks }) => ({
-  key, summary, status, assignee,
-  partConfirmed: gate.open,
-  whyBlocked: gate.open ? null : gate.message,
-  lastCheck: checks[0] ? { result: checks[0].verdict, at: checks[0].at } : null,
-});
+const brief = ({ key, summary, status, assignee, gate, mark, checks }) => {
+  const last = checks.find((c) => c.markId === mark?.id); // checks of a replaced mark no longer count
+  return {
+    key, summary, status, assignee,
+    partConfirmed: gate.open,
+    whyBlocked: gate.open ? null : gate.message,
+    lastCheck: last ? { result: last.verdict, at: last.at } : null,
+  };
+};
 
 /** Agent tool: jobs that have not started and cannot start yet. Read only. */
 export async function blockedJobs() {
