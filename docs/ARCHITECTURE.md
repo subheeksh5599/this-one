@@ -103,7 +103,7 @@ The matching runs on the worker's device, so the function receives numbers rathe
 7. Do the same from the worker's photo back to the marked one and measure how far the spot lands from where it began.
 8. Compare a small close-up of the spot in both photos.
 
-The output is a position and four numbers: `votes`, `gap`, `drift` and `likeness`.
+The output is a position and the four numbers the rules use: `votes`, `gap`, `drift` and `likeness`. It also reports `matches`, the total number of pairs, which no rule reads.
 
 ## How a decision is made
 
