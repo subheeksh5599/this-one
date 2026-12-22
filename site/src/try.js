@@ -116,7 +116,7 @@ const inside = (p) => p && p.x >= 0 && p.y >= 0 && p.x <= WIDE && p.y <= photo.h
 const SAY = {
   match: () => ['This one', 'In the Jira app, the worker would now confirm this part.'],
   wrong: ({ direction }) => ['Not this one', `The marked part is ${place(direction)}. Move the cross there and check again.`],
-  unsure: ({ reason }) => ["I can't tell from here", ADVICE[reason]],
+  unsure: ({ reason }) => ['I can’t tell from here', ADVICE[reason]],
 };
 
 async function check() {
