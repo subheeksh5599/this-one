@@ -97,6 +97,17 @@ const picks = (checks, wanted) => checks.map((photo, i) => (wanted(photo)
 const checkPhoto = (photo) =>
   svg(frame(photo, photo.right, WIDE, 0.8), 'A second photo of the same wall, with a cross on one valve', image(photo) + crossMarkup(photo.right, 1.5));
 
+/** Link previews need full addresses, so these use the public address the page is built for. */
+function social(address) {
+  if (!address) return '<meta property="og:image" content="./social.jpg">';
+  const page = address.replace(/\/*$/, '/');
+  return [
+    `<link rel="canonical" href="${page}">`,
+    `<meta property="og:url" content="${page}">`,
+    `<meta property="og:image" content="${page}social.jpg">`,
+  ].join('\n  ');
+}
+
 export function fill(html, scene) {
   const { mark, checks } = scene;
   if (!checks[0]?.right) throw new Error('scene.json has no worker photos yet. Render the samples first.');
@@ -104,6 +115,7 @@ export function fill(html, scene) {
   if (!elsewhere) throw new Error('scene.json needs a photo of another place, without a right part');
   const values = {
     ...hero(scene),
+    social: social(scene.address),
     pair: pair(scene),
     heroFile: checks[0].file,
     markPhoto: svg(frame(mark, mark.spot, 860, 1.4), 'The marked photo, with one valve circled in yellow', image(mark) + ringMarkup({ ...mark.spot, r: mark.spot.r * ROOMY })),

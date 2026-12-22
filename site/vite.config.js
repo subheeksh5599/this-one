@@ -9,6 +9,9 @@ const root = import.meta.dirname;
 // SCENE points at another folder while working on the page. The published page uses ../samples.
 const folder = resolve(root, process.env.SCENE ?? '../samples');
 
+// Where the page will be published, for example https://example.com/this-one. Link previews need it.
+const address = process.env.SITE_URL;
+
 const opencv = createRequire(import.meta.url).resolve('@techstark/opencv-js');
 const engineSize = `${Math.round(gzipSync(readFileSync(opencv)).length / 1e6)}\u00a0MB`;
 
@@ -28,7 +31,7 @@ function sample() {
   const read = () => {
     const scene = arrange(JSON.parse(readFileSync(resolve(folder, 'scene.json'), 'utf8')));
     for (const photo of [scene.mark, ...scene.checks]) photo.height = jpegHeight(readFileSync(resolve(folder, photo.file)));
-    return { ...scene, engineSize };
+    return { ...scene, engineSize, address };
   };
   const files = (scene) => [scene.mark.file, ...scene.checks.map((c) => c.file)];
   return {
@@ -45,6 +48,7 @@ function sample() {
       });
     },
     generateBundle() {
+      if (!address) this.warn('SITE_URL is not set, so link previews will have no picture on most sites.');
       for (const name of files(read())) {
         this.emitFile({ type: 'asset', fileName: `sample/${name}`, source: readFileSync(resolve(folder, name)) });
       }
