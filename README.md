@@ -87,6 +87,8 @@ The app is deployed to production and installed on one Jira site. The main path 
 
 Say a job reads "close valve 3". The worker reaches a wall with four of the same valve, and the label is missing or painted over. A photo with a circle on it helps, but nobody checks that the worker is standing in front of the same one.
 
+This kind of mistake is real. On 1 February 2025, contractors at a refinery in Martinez, California opened the wrong flange, and it led to a fire. The refinery's [own investigation](https://www.cccfpd.gov/DocumentCenter/View/965/MRCs-Internal-Root-Cause-Investigation-June-2025-PDF) is public.
+
 This One adds that check to the Jira job, at the point where the job is about to start.
 
 ## Who it can help
