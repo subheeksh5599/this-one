@@ -18,7 +18,7 @@ Written, but nobody has seen it work on a real site yet:
 
 Poor light, glare, motion blur and dirty lenses have not been tested with a phone either.
 
-The unit tests cover the decision rules, the live lock and the start gate with a fake store and made-up numbers. They load the Forge packages, but they do not call Jira or Forge storage, and they do not run a browser or OpenCV.
+The unit tests cover the decision rules, the live lock, the start gate and how the dashboard sorts jobs, with a fake store and made-up data. They load the Forge packages, but they do not call Jira or Forge storage, and they do not run a browser or OpenCV.
 
 ## Where the matching fails
 
