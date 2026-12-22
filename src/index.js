@@ -58,10 +58,10 @@ const uploadUrls = (kind, permission) =>
 const jobState = async (issueId) => ({ ...(await service.read(issueId)), gate: await service.gate(issueId) });
 
 /** Writes a near miss on the job. The check is already saved, so a failure here must not undo it. */
-async function logNearMiss(issueId, check) {
+async function logNearMiss(issueId, check, sample) {
   try {
     if (!check.nearMiss) return false;
-    const text = `Near miss: a check pointed at the wrong part. The marked part was ${place(check.direction)}. Check the marked part before starting.`;
+    const text = `${sample ? 'Sample photos. ' : ''}Near miss: a check pointed at the wrong part. The marked part was ${place(check.direction)}. Check the marked part before starting.`;
     const response = await api.asApp().requestJira(route`/rest/api/3/issue/${issueId}/comment`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -80,14 +80,15 @@ resolver.define('job', onJob('BROWSE_PROJECTS', ({ issueId }) => jobState(issueI
 resolver.define('uploadMark', uploadUrls('mark', 'EDIT_ISSUES'));
 resolver.define('uploadCheck', uploadUrls('check', 'TRANSITION_ISSUES'));
 resolver.define('setMark', onJob('EDIT_ISSUES', async ({ payload, issueId, accountId }) => {
-  await service.setMark({ issueId, accountId, photo: payload.photo, spot: payload.spot, note: payload.note });
+  await service.setMark({ issueId, accountId, photo: payload.photo, spot: payload.spot, note: payload.note, sample: payload.sample });
   return jobState(issueId);
 }));
 resolver.define('addCheck', onJob('TRANSITION_ISSUES', async ({ payload, issueId, accountId }) => {
   const { markId, photo, aim, found, evidence } = payload;
   const check = await service.addCheck({ issueId, accountId, markId, photo, aim, found, evidence });
-  const logged = await logNearMiss(issueId, check);
-  return { check, logged, ...(await jobState(issueId)) };
+  const state = await jobState(issueId);
+  const logged = await logNearMiss(issueId, check, state.mark?.sample);
+  return { check, logged, ...state };
 }));
 resolver.define('report', ({ payload }) => {
   console.warn('Browser:', JSON.stringify(String(payload?.text ?? '').slice(0, 500)));
@@ -167,6 +168,7 @@ const brief = ({ key, summary, status, assignee, gate, mark, checks }) => {
   return {
     key, summary, status, assignee,
     partConfirmed: gate.open,
+    samplePhotos: mark?.sample === true,
     whyBlocked: gate.open ? null : gate.message,
     lastCheck: last ? { result: last.verdict, at: last.at } : null,
   };
