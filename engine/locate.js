@@ -12,6 +12,7 @@ export { LIMITS };
 
 const NEAREST = 30; // matches closest to the mark that vote on where it went
 const REACH = 190; // px at working width: matches further away than this do not vote
+const FAR = 700; // px: how far out to look for things that confirm the nearby answer
 const PATCH = 24; // half-size of the close-up compared at the end
 
 /** Detect features once per photo. Free the result with `release`. */
@@ -128,6 +129,25 @@ function carry(cv, pairs, spot) {
   };
 }
 
+/**
+ * Two identical doors with identical signs also have identical close surroundings. Things farther
+ * away tell them apart, so count how many of those landed where the nearby answer says they should.
+ * The allowance grows with distance because the scene is not flat.
+ */
+export function farAgreement(pairs, spot, { m, scale }) {
+  const [a, b, tx, c, d, ty] = m;
+  let seen = 0;
+  let agree = 0;
+  for (const [ax, ay, bx, by] of pairs) {
+    const away = Math.hypot(ax - spot.x, ay - spot.y);
+    if (away <= REACH || away >= FAR) continue;
+    seen++;
+    const miss = Math.hypot(bx - (a * ax + b * ay + tx), by - (c * ax + d * ay + ty));
+    if (miss < scale * (12 + 0.2 * away)) agree++;
+  }
+  return { far: agree, share: seen ? agree / seen : 0 };
+}
+
 /** Compare the marked close-up with the same close-up in the new photo. 1 is identical. */
 function lookAlike(cv, a, b, m, spot) {
   const size = PATCH * 2;
@@ -162,11 +182,12 @@ function lookAlike(cv, a, b, m, spot) {
  * Whether the evidence is good enough is decided in rules.js, so the server can apply the same test.
  */
 export function locate(cv, reference, view, spot, pairs = pair(cv, reference, view)) {
-  const evidence = { matches: pairs.length, votes: 0, gap: 360, drift: 999, likeness: 0 };
+  const evidence = { matches: pairs.length, votes: 0, gap: 360, drift: 999, likeness: 0, far: 0, share: 0 };
   const there = carry(cv, pairs, spot);
   if (!there) return { found: null, evidence };
   evidence.votes = there.votes;
   evidence.gap = there.gap;
+  Object.assign(evidence, farAgreement(pairs, spot, there));
   const back = carry(cv, flip(pairs), there);
   if (back) evidence.drift = Math.hypot(back.x - spot.x, back.y - spot.y);
   evidence.likeness = lookAlike(cv, reference.gray, view.gray, there.m, spot);
