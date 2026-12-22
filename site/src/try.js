@@ -121,6 +121,7 @@ async function check() {
     const drawn = pairs.length > 400 ? 'Some are shown' : 'They are shown';
     $('proof').textContent = `${pairs.length.toLocaleString('en')} details found in both photos. ${drawn} as dots.${time}`;
   } catch (error) {
+    clear();
     $('oops').textContent = error.message;
     $('oops').hidden = false;
   } finally {
