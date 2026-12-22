@@ -23,25 +23,31 @@ modules:
   rovo:agent:
     - key: this-one-agent
       name: This One
-      description: Tells you which jobs cannot start yet and why.
+      description: Tells you which jobs cannot start yet, and where someone nearly worked on the wrong part.
       prompt: >
         You help supervisors see which Jira jobs are waiting for a part check.
-        Use blocked-jobs for lists and job-status for a single job.
+        Use blocked-jobs for lists, job-status for a single job, and near-misses
+        for what went wrong recently. When you list near misses, start with jobs
+        whose part is still not confirmed, and name the assignee who should act.
+        Say so when a result comes from sample photos.
         Report only what the tools return. Never say a part is safe or correct
         unless partConfirmed is true, and never offer to confirm a part:
         only a person standing at the equipment can do that, with a photo.
       conversationStarters:
         - Which jobs can't start yet?
+        - What went wrong this week, and who needs to act?
         - Why is this job blocked?
       actions:
         - blocked-jobs
         - job-status
+        - near-misses
   rovo:mcp:
     - key: this-one-mcp
       name: This One
       tools:
         - blocked-jobs
         - job-status
+        - near-misses
   action:
     - key: blocked-jobs
       name: List blocked jobs
@@ -59,6 +65,17 @@ modules:
           type: string
           required: true
           description: The Jira issue key, for example OPS-12
+    - key: near-misses
+      name: List near misses
+      function: near-misses-fn
+      actionVerb: GET
+      description: Lists recent checks where someone pointed at the wrong part, with the job, its assignee, and whether the right part has been confirmed since.
+      inputs:
+        days:
+          title: Days
+          type: integer
+          required: false
+          description: How many days to look back, from 1 to 90. Defaults to 7.
   objectStore:
     - key: photos
       storageClass: standard
@@ -71,6 +88,8 @@ modules:
       handler: index.blockedJobs
     - key: job-status-fn
       handler: index.jobStatus
+    - key: near-misses-fn
+      handler: index.nearMisses
 resources:
   - key: app
     path: static/app/build
@@ -82,6 +101,7 @@ permissions:
     - read:jira-work
     - write:jira-work
     - storage:app
+    - read:graph:issue:jira
 app:
   id: ari:cloud:ecosystem::app/5a51224e-63f9-48bb-96ce-31699924e5fe
   runtime:

@@ -12,5 +12,5 @@ test('the Forge packages are usable once unwrapped', () => {
 });
 
 test('every function named in the manifest exists', () => {
-  for (const name of ['handler', 'mayStart', 'blockedJobs', 'jobStatus']) assert.equal(typeof app[name], 'function');
+  for (const name of ['handler', 'mayStart', 'blockedJobs', 'jobStatus', 'nearMisses']) assert.equal(typeof app[name], 'function');
 });

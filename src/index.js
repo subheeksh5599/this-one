@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { WhereConditions, kvs } from '@forge/kvs';
 import { Resolver, api, fos, route } from './forge.js';
 import { place } from '../engine/rules.js';
+import { mixUps, nearMissesSince, relatedIds } from './history.js';
 import { Refused, createService } from './service.js';
 
 const service = createService({ store: kvs, newId: randomUUID });
@@ -28,7 +29,7 @@ const onJob = (permission, work) => async ({ payload, context }) => {
     const issueId = context.extension?.issue?.id;
     if (!issueId) throw new Refused('Open this from a Jira job.');
     await requirePermission(issueId, permission);
-    return { ok: true, value: await work({ payload: payload ?? {}, issueId, accountId: context.accountId }) };
+    return { ok: true, value: await work({ payload: payload ?? {}, issueId, accountId: context.accountId, cloudId: context.cloudId }) };
   } catch (error) {
     if (error instanceof Refused) return { ok: false, message: error.message };
     console.error(error);
@@ -77,6 +78,7 @@ async function logNearMiss(issueId, check, sample) {
 
 const resolver = new Resolver();
 resolver.define('job', onJob('BROWSE_PROJECTS', ({ issueId }) => jobState(issueId)));
+resolver.define('related', onJob('BROWSE_PROJECTS', ({ issueId, cloudId }) => relatedMixUps(issueId, cloudId)));
 resolver.define('uploadMark', uploadUrls('mark', 'EDIT_ISSUES'));
 resolver.define('uploadCheck', uploadUrls('check', 'TRANSITION_ISSUES'));
 resolver.define('setMark', onJob('EDIT_ISSUES', async ({ payload, issueId, accountId }) => {
@@ -151,6 +153,32 @@ async function listJobs() {
   return Promise.all(jobs.map(async (job) => ({ ...job, ...(await jobState(job.id)) })));
 }
 
+const CONNECTED = `query thisOne_connectedJobs($id: ID!) {
+  jiraWorkItemHierarchy(id: $id, kinds: [LINKED, PARENT, CHILD, BLOCKS, BLOCKED_BY], first: 25) {
+    edges { node { ... on JiraWorkItem { id } } }
+  }
+}`;
+
+/**
+ * Asks Teamwork Graph which jobs are connected to this one, then keeps those where somebody pointed at
+ * the wrong part. It is a warning only: if the graph cannot answer, the job works as before.
+ */
+async function relatedMixUps(issueId, cloudId) {
+  try {
+    const response = await api.asUser().requestTeamworkGraph(CONNECTED, { id: `ari:cloud:jira:${cloudId}:issue/${issueId}` });
+    const answer = await json(response);
+    const ids = relatedIds(answer, issueId);
+    // Counts and error text only, so a wrong setup can be told apart from a job with no links.
+    console.info(`Teamwork Graph: ${ids.length} connected jobs`, JSON.stringify((answer.errors ?? []).map((e) => e.message)).slice(0, 300));
+    if (!ids.length) return [];
+    const jobs = await visibleJobs(ids);
+    return mixUps(await Promise.all(jobs.map(async (job) => ({ ...job, ...(await service.read(job.id)) })))).slice(0, 3);
+  } catch (error) {
+    console.error(error);
+    return [];
+  }
+}
+
 /** Workflow validator. Any failure keeps the job blocked. */
 export async function mayStart({ issue }) {
   try {
@@ -179,6 +207,13 @@ export async function blockedJobs() {
   const jobs = (await listJobs()).filter((job) => job.stage === 'new' && !job.gate.open);
   const shown = jobs.slice(0, 50).map(brief);
   return { count: jobs.length, shown: shown.length, jobs: shown };
+}
+
+/** Agent tool: near misses in a recent period. Read only. */
+export async function nearMisses({ days } = {}) {
+  const period = Math.min(90, Math.max(1, Math.round(Number(days) || 7)));
+  const all = nearMissesSince(await listJobs(), period);
+  return { days: period, count: all.length, shown: Math.min(50, all.length), nearMisses: all.slice(0, 50) };
 }
 
 /** Agent tool: one job's status. Read only. */
