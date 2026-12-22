@@ -32,4 +32,5 @@ test('near misses outside the asked period are left out', () => {
   const jobs = [job('OPS-1', [check('wrong', 1, true), check('wrong', 9, true)]), job('OPS-2', [check('wrong', 6, true)])];
   assert.deepEqual(nearMissesSince(jobs, 7, now).map((m) => m.key), ['OPS-1', 'OPS-2']);
   assert.equal(nearMissesSince(jobs, 30, now).length, 3);
+  assert.equal(nearMissesSince(jobs, 7, now)[0].whatHappened, 'Pointed at the wrong part. The right part was to the left.');
 });

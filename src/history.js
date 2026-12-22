@@ -1,5 +1,7 @@
 // What earlier checks say about a job and the jobs connected to it. No Jira calls here, so it can be tested alone.
 
+import { place } from '../engine/rules.js';
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** Older checks have no `nearMiss` value; count those by their verdict. */
@@ -30,7 +32,8 @@ export function nearMissesSince(jobs, days, now = Date.now()) {
       checks.filter((c) => missed(c) && now - Date.parse(c.at) <= days * DAY_MS).map((c) => ({
         key, summary, status, assignee,
         at: c.at,
-        markedPartWas: c.direction ?? null,
+        // A full sentence: given only "left", an agent took it for the part that was pointed at.
+        whatHappened: `Pointed at the wrong part. The right part was ${c.direction ? place(c.direction) : 'somewhere else'}.`,
         partConfirmedSince: gate.open,
         samplePhotos: mark?.sample === true,
       })))
