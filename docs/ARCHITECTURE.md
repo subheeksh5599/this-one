@@ -65,11 +65,11 @@ flowchart TB
 
 ## Marking a part
 
-1. The supervisor takes or chooses a photo. The browser redraws it 1280 pixels wide.
-2. They drag a circle around the part and can add a note of up to 200 characters.
+1. The supervisor takes or chooses a photo. The browser resizes it so the longer side is 1280 pixels.
+2. They tap the part, or drag outwards from its middle for a bigger circle. They can add a note of up to 200 characters.
 3. The browser asks for an upload URL. The function first checks the Edit Issues permission and a 6 MB size limit, then creates a key under that job's ID.
 4. The browser uploads the photo as a JPEG straight to Forge's object store.
-5. `setMark` validates the photo key and the circle, then saves the mark with a new ID.
+5. `setMark` checks the photo key, the photo size and the circle, then saves the mark with a new ID.
 
 The new ID matters. Checks name the mark they were made against, so replacing the mark cancels every earlier confirmation.
 
