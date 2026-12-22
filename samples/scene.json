@@ -18,6 +18,44 @@
         "x": 851.49,
         "y": 509.74
       }
+    },
+    {
+      "file": "check-low.jpg",
+      "right": {
+        "x": 460.35,
+        "y": 477.11
+      },
+      "wrong": {
+        "x": 813.61,
+        "y": 494.58
+      }
+    },
+    {
+      "file": "check-dim.jpg",
+      "right": {
+        "x": 472.51,
+        "y": 479.35
+      },
+      "wrong": {
+        "x": 788.38,
+        "y": 493.35
+      }
+    },
+    {
+      "file": "check-side.jpg",
+      "right": {
+        "x": 454.61,
+        "y": 473.5
+      },
+      "wrong": {
+        "x": 775.57,
+        "y": 518.08
+      }
+    },
+    {
+      "file": "other-place.jpg",
+      "right": null,
+      "wrong": null
     }
   ]
 }
