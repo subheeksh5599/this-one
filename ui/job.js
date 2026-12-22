@@ -8,6 +8,11 @@ import { MARKER, RIGHT, WRONG, capture, fromFile, paint, pointIn, toBlob, toCanv
 // Lets the button label paint before heavy work. A timer still fires if the worker switches apps.
 const nextFrame = () => new Promise((done) => { setTimeout(done, 50); });
 
+/** Keeps a tall phone photo short enough that the buttons under it stay on screen. */
+const fit = (canvas, photo) => {
+  canvas.style.maxWidth = `${Math.round((440 * photo.width) / photo.height)}px`;
+};
+
 export async function jobView(root) {
   let state = await call('job');
   let camera;
@@ -79,23 +84,24 @@ export async function jobView(root) {
     let spot;
     let from;
     const canvas = h('canvas', { class: 'draw', tabindex: '0', 'aria-label': 'Photo. Drag from the middle of the part outwards, or use arrow keys to move the circle and plus or minus to resize it.' });
-    const hint = h('p', { 'aria-live': 'polite' }, 'Drag from the middle of the part outwards.');
+    const hint = h('p', { 'aria-live': 'polite' }, 'Tap the part, or drag outwards from its middle for a bigger circle.');
     const save = h('button', { type: 'button', class: 'primary', disabled: true }, 'Save mark');
+    fit(canvas, photo);
     const redraw = () => paint(canvas, photo, { spot });
     const settle = () => {
       save.disabled = !spot;
-      if (spot) hint.textContent = 'Drag again to change the circle.';
+      if (spot) hint.textContent = 'Circle drawn. Tap Save mark below, or draw again to change it.';
     };
     const change = (next) => { spot = next; redraw(); };
     canvas.addEventListener('pointerdown', (e) => {
       canvas.setPointerCapture(e.pointerId);
       from = pointIn(canvas, e);
-      change({ ...from, r: 36 });
+      change({ ...from, r: 60 });
     });
     canvas.addEventListener('pointermove', (e) => {
       if (!from) return;
       const p = pointIn(canvas, e);
-      change({ ...from, r: Math.min(400, Math.max(24, Math.hypot(p.x - from.x, p.y - from.y))) });
+      change({ ...from, r: Math.min(400, Math.max(60, Math.hypot(p.x - from.x, p.y - from.y))) });
     });
     canvas.addEventListener('pointerup', () => { from = undefined; settle(); });
     canvas.addEventListener('pointercancel', () => { from = undefined; settle(); });
@@ -119,9 +125,9 @@ export async function jobView(root) {
     }));
     redraw();
     show(
-      h('h1', {}, 'Circle the right part'), hint, canvas,
-      h('label', { for: 'note' }, 'Note for the worker (optional)'), note, notice,
+      h('h1', {}, 'Circle the right part'), hint, canvas, notice,
       h('div', { class: 'actions' }, save, h('button', { type: 'button', onclick: markStart }, 'Use another photo')),
+      h('label', { for: 'note' }, 'Note for the worker (optional)'), note,
     );
   }
 
@@ -177,6 +183,7 @@ export async function jobView(root) {
   function checkAim(photo) {
     let aim = { x: photo.width / 2, y: photo.height / 2 };
     const canvas = h('canvas', { class: 'draw', tabindex: '0', 'aria-label': 'Your photo. Tap the part you are about to touch, or move the cross with the arrow keys.' });
+    fit(canvas, photo);
     const redraw = () => paint(canvas, photo, { aim });
     canvas.addEventListener('pointerdown', (e) => { aim = pointIn(canvas, e); redraw(); });
     canvas.addEventListener('keydown', (e) => {
