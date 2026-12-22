@@ -50,6 +50,8 @@ The app is deployed to a Forge development environment and installed on one demo
 - [What it does](#what-it-does)
 - [What it is not](#what-it-is-not)
 - [How a check works](#how-a-check-works)
+- [Architecture](#architecture)
+- [Where each rule is enforced](#where-each-rule-is-enforced)
 
 ## The problem
 
@@ -86,3 +88,31 @@ It is not a safety system, and a match does not mean the equipment is safe to wo
 | Can't tell | Any evidence rule fails | I can't tell from here, with advice on the next photo |
 
 The thresholds and the reason for each refusal are in [ARCHITECTURE.md](docs/ARCHITECTURE.md#how-a-decision-is-made).
+
+## Architecture
+
+```mermaid
+flowchart LR
+  photo[Marked photo and<br/>worker's photo] --> match[Browser<br/>OpenCV.js matching]
+  match -->|position and evidence| rules[Forge function<br/>decision rules]
+  rules --> store[(Forge storage)]
+  store --> gate[Workflow validator]
+  store --> board[Dashboard]
+  store --> agent[Rovo and MCP tools]
+```
+
+Photos go to Forge object storage. Marks and checks go to Forge's key-value store. The manifest declares no outside servers. [ARCHITECTURE.md](docs/ARCHITECTURE.md) covers storage, permissions and the full data flow.
+
+## Where each rule is enforced
+
+| Rule | Code | Test |
+|---|---|---|
+| Weak evidence is never a match | `engine/rules.js` | `weak evidence is never a match, even when aimed perfectly` |
+| A verdict sent by the browser is ignored | `src/service.js` | `a verdict sent by the client is ignored` |
+| A job stays blocked until a match | `src/service.js` | `a job stays blocked until the right part is confirmed` |
+| The newest check decides | `src/service.js` | `a later wrong check locks the job again` |
+| A new mark cancels old confirmations | `src/service.js` | `changing the mark cancels the confirmation` |
+| Photos must belong to the job | `src/service.js` | `photos from another job and impossible positions are refused` |
+| Repeated wrong aims are one near miss | `src/service.js` | `repeated wrong aims count as one near miss until two minutes pass` |
+| Jira permissions are checked on each job action | `src/index.js` | No automated test |
+| Errors keep the job blocked | `mayStart` in `src/index.js` | No automated test |
