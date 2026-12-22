@@ -17,9 +17,11 @@ flowchart TB
   end
   subgraph browser[Browser, inside the Forge iframe]
     direction LR
-    ui[ui/job.js<br/>mark and check]
+    ui[ui/job.js<br/>mark and photo check]
+    live[ui/live.js<br/>live camera check]
     dash[ui/dashboard.js<br/>job list]
     engine[engine/locate.js<br/>OpenCV.js matching]
+    lock[engine/lock.js<br/>agreeing frames]
   end
   subgraph forge[Forge functions]
     direction LR
@@ -34,7 +36,10 @@ flowchart TB
   end
   panel --> ui
   page --> dash
+  ui --> live
   ui --> engine
+  live --> engine
+  live --> lock
   ui --> index
   dash --> index
   move --> index
@@ -46,11 +51,11 @@ flowchart TB
   dash -->|signed URL| photos
 ```
 
-`engine/rules.js` contains no image code. The function uses it to decide the answer. The browser imports it only for the photo width and the advice text, and draws whatever the function decided.
+`engine/rules.js` contains no image code. The server uses it to decide the answer that is recorded. The live check uses the same file to guide the worker before anything is saved.
 
 | Manifest module | What it is | Code |
 |---|---|---|
-| `jira:issuePanel` | "This One" panel on a job | `ui/job.js` |
+| `jira:issuePanel` | "This One" panel on a job | `ui/job.js` and `ui/live.js` |
 | `jira:globalPage` | "Part checks" dashboard | `ui/dashboard.js` |
 | `jira:workflowValidator` | "Right part confirmed" rule | `mayStart` in `src/index.js` |
 | `rovo:agent` | "This One" agent | prompt in `manifest.yml` |
