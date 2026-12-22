@@ -1,0 +1,57 @@
+// The decision, with no image code in it. The browser uses it to draw the answer and the server
+// uses it again before anything is recorded, so the client cannot send a bare "yes".
+
+export const WIDTH = 1280; // photos are resized to this width before matching
+
+export const LIMITS = Object.freeze({
+  votes: 12, // surroundings that must agree on where the mark went
+  gap: 180, // degrees: the mark must sit inside its evidence, not off the edge of it
+  drift: 8, // px: carrying the mark there and back must return to the start
+  likeness: 0.7, // the close-up must still look like the marked part
+});
+
+const number = (v) => typeof v === 'number' && Number.isFinite(v);
+
+/** Why the evidence is not good enough, or null when it is. */
+export function doubt(evidence) {
+  const e = evidence ?? {};
+  if (![e.votes, e.gap, e.drift, e.likeness].every(number)) return 'unreadable';
+  if (e.votes < 6) return 'different-place';
+  if (e.votes < LIMITS.votes) return 'too-little';
+  if (e.gap > LIMITS.gap) return 'edge';
+  if (e.drift > LIMITS.drift) return 'unstable';
+  if (e.likeness < LIMITS.likeness) return 'changed';
+  return null;
+}
+
+export const ADVICE = Object.freeze({
+  unreadable: 'The photo could not be read. Take another one.',
+  'different-place': 'This does not look like the marked place. Check the location on the job.',
+  'too-little': 'Not enough of the surroundings are visible. Step back and try again.',
+  edge: 'The marked part is near the edge of what I can recognise. Step back a little.',
+  unstable: 'I get two different answers from here. Move closer to where the photo was taken.',
+  changed: 'The spot is here, but it looks different from the marked photo. Ask whoever marked it.',
+});
+
+/**
+ * @param found {x, y, r} where the marked part is in the worker's photo
+ * @param aim {x, y} what the worker says they are about to touch
+ */
+export function judge({ found, aim, evidence }) {
+  const reason = doubt(evidence);
+  if (reason || !found || ![found.x, found.y, found.r, aim?.x, aim?.y].every(number) || found.r <= 0) {
+    return { verdict: 'unsure', reason: reason ?? 'unreadable' };
+  }
+  const dx = found.x - aim.x;
+  const dy = found.y - aim.y;
+  const away = Math.hypot(dx, dy) / found.r;
+  if (away <= 1) return { verdict: 'match', away };
+  return { verdict: 'wrong', away, direction: direction(dx, dy) };
+}
+
+/** Where the right part is, seen from where the worker is pointing. */
+export function direction(dx, dy) {
+  const side = Math.abs(dx) > Math.abs(dy) * 0.4 ? (dx < 0 ? 'left' : 'right') : '';
+  const height = Math.abs(dy) > Math.abs(dx) * 0.4 ? (dy < 0 ? 'up' : 'down') : '';
+  return [height, side].filter(Boolean).join(' and ');
+}
