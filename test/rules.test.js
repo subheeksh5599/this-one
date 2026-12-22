@@ -5,6 +5,13 @@ import { ADVICE, LIMITS, direction, doubt, judge, place } from '../engine/rules.
 const good = { votes: 20, gap: 90, drift: 1, likeness: 0.95, far: 30, share: 0.9 };
 const found = { x: 100, y: 100, r: 20 };
 
+test('a few chance matches in another room are called a different place, not an edge', () => {
+  for (const bad of [{ gap: 300 }, { drift: 40 }, { likeness: 0.2 }]) {
+    assert.equal(doubt({ ...good, ...bad, far: 0, share: 0 }), 'different-place');
+    assert.notEqual(doubt({ ...good, ...bad }), 'different-place');
+  }
+});
+
 test('strong evidence raises no doubt, including exactly at the limits', () => {
   assert.equal(doubt(good), null);
   assert.equal(doubt({ ...LIMITS }), null);

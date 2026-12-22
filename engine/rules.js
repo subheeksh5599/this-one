@@ -20,9 +20,9 @@ export function doubt(evidence) {
   if (![e.votes, e.gap, e.drift, e.likeness, e.far, e.share].every(number)) return 'unreadable';
   if (e.votes < 6) return 'different-place';
   if (e.votes < LIMITS.votes) return 'too-little';
-  if (e.gap > LIMITS.gap) return 'edge';
-  if (e.drift > LIMITS.drift) return 'unstable';
-  if (e.likeness < LIMITS.likeness) return 'changed';
+  const near = e.gap > LIMITS.gap ? 'edge' : e.drift > LIMITS.drift ? 'unstable' : e.likeness < LIMITS.likeness ? 'changed' : null;
+  // A few chance matches near the mark, with the rest of the photo disagreeing: advice to step back would mislead.
+  if (near) return e.share < LIMITS.share ? 'different-place' : near;
   if (e.far < LIMITS.far || e.share < LIMITS.share) return 'twin';
   return null;
 }
