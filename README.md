@@ -4,7 +4,7 @@
 
 ### Shows a worker the exact part they are meant to touch before a Jira job can start.
 
-![Tests](https://img.shields.io/badge/tests-31%20passing-2ecc71)
+![Tests](https://img.shields.io/badge/tests-43%20passing-2ecc71)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
 ![Atlassian Forge](https://img.shields.io/badge/Atlassian-Forge-0052CC)
 ![OpenCV.js](https://img.shields.io/badge/OpenCV.js-in%20the%20browser-5C3EE8)
@@ -34,7 +34,7 @@ newest check on the current mark is a match  →  the job may start
 
 | Part | Status | Evidence |
 |---|---|---|
-| Decision rules, live lock and start gate logic | Tested with a fake store and made-up numbers | `npm test`, 31 tests |
+| Decision rules, live lock, start gate and dashboard sorting | Tested with a fake store and made-up numbers | `npm test`, 43 tests |
 | Photo matching | Measured on two public photo sets | [`bench/results/latest.json`](bench/results/latest.json) |
 | Setup up to `npm run build` | Run from a fresh clone | [Run it yourself](#run-it-yourself) |
 | Panel opens inside a Jira job | Seen working | Checked by hand |
@@ -77,7 +77,7 @@ This One adds that check to the Jira job, at the point where the job is about to
 - **Photo check.** Without a camera, the worker chooses a photo and puts a cross on the part they are about to touch.
 - **Blocking.** A workflow validator can hold the job until the newest check on the current mark is a match. An admin has to add it to the transition.
 - **Near miss log.** A saved check on the wrong part adds a comment to the job, at most one every two minutes for each mark.
-- **Dashboard.** The Part checks page lists marked jobs as wrong part, not clear, not checked or confirmed.
+- **Dashboard.** The Part checks page lists marked jobs as wrong part, not clear, not checked, confirmed or finished.
 - **Rovo agent and MCP tools.** They read which jobs are blocked and why. They cannot mark or confirm a part.
 
 ## What it is not
@@ -192,8 +192,8 @@ npm run build
 These commands, from `npm ci` on, were run in a fresh local clone on 22 December 2026 with Node v26.12.1 and npm 11.20.0. The test run ended with:
 
 ```
-ℹ tests 31
-ℹ pass 31
+ℹ tests 43
+ℹ pass 43
 ℹ fail 0
 ```
 
@@ -213,7 +213,7 @@ forge install
 
 | Command | What it does |
 |---|---|
-| `npm test` | Runs the rule, live lock and start gate tests |
+| `npm test` | Runs the rule, live lock, start gate and dashboard sorting tests |
 | `npm run build` | Bundles the screens into `static/app/build` |
 | `node samples/verify.mjs` | Runs the engine on the sample photos and fails on a wrong answer |
 | `npm run bench -- <folder> pipes office` | Runs the benchmark and overwrites `bench/results/latest.json` |
@@ -236,7 +236,7 @@ this-one/
 ├── ui/                 Job panel, live check and dashboard
 ├── samples/            Computer-made photos to try it with
 ├── bench/              Benchmark and its results file
-├── test/               Rule, live lock and start gate tests
+├── test/               Rule, live lock, start gate and dashboard tests
 ├── scripts/build-ui.mjs
 ├── site/               Landing page source
 └── docs/               Judge guide, architecture and limits
