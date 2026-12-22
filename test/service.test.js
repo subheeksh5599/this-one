@@ -121,3 +121,13 @@ test('history is capped and newest first', async () => {
   assert.equal(checks.length, 20);
   assert.equal(checks[0].id, last.id);
 });
+
+test('a mark is only called a sample when it was set as one', async () => {
+  const data = new Map();
+  const store = { get: async (k) => data.get(k), set: async (k, v) => void data.set(k, v) };
+  const service = createService({ store, newId: () => 'm' });
+  const photo = { key: '10/mark/a', width: 1280, height: 960 };
+  const mark = (sample) => service.setMark({ issueId: '10', accountId: 'a', photo, spot: { x: 9, y: 9, r: 30 }, sample });
+  assert.deepEqual([(await mark(true)).sample, (await mark('yes')).sample, (await mark()).sample], [true, false, false]);
+  assert.equal((await service.gate('10')).open, false); // a sample still needs a check
+});

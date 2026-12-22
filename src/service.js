@@ -38,7 +38,7 @@ export function createService({ store, now = () => new Date().toISOString(), new
   }
 
   return {
-    async setMark({ issueId, accountId, photo, spot, note }) {
+    async setMark({ issueId, accountId, photo, spot, note, sample }) {
       const saved = photoFor(issueId, photo, 'mark');
       if (!inside(spot, saved) || !finite(spot.r) || spot.r < 8 || spot.r > SIDE / 2) {
         throw new Refused('Draw the circle on the part first.');
@@ -49,6 +49,7 @@ export function createService({ store, now = () => new Date().toISOString(), new
         photo: saved,
         spot: { x: spot.x, y: spot.y, r: spot.r },
         note: typeof note === 'string' ? note.trim().slice(0, 200) : '',
+        sample: sample === true, // marked with the built-in sample photo, not real equipment
         by: accountId,
         at: now(),
       };
