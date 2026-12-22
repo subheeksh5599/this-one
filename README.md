@@ -8,6 +8,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
 ![Atlassian Forge](https://img.shields.io/badge/Atlassian-Forge-0052CC)
 ![OpenCV.js](https://img.shields.io/badge/OpenCV.js-in%20the%20browser-5C3EE8)
+![Mobile and desktop](https://img.shields.io/badge/works%20on-mobile%20and%20desktop-0ea5e9)
 ![Stage](https://img.shields.io/badge/stage-early%20release-f59e0b)
 
 [![Demo video](https://img.shields.io/badge/demo%20video-2%20min%2044%20s-FF0000)](https://youtu.be/jWpVWSlN7c0)
@@ -22,6 +23,8 @@
 This One is an Atlassian Forge app for Jira. A supervisor photographs the equipment and circles the part on the job. Before starting, the worker points a phone at the part they are about to touch, or chooses a photo. The app answers in one of three ways: this one, not this one (with a direction), or I can't tell from here.
 
 Two identical valves look identical, so the app does not try to recognise the valve. It matches what is around it.
+
+**Works on mobile and desktop.** Open the Jira job in your phone's browser and use the live camera, or choose a photo on a computer. On a phone in Jira, we have opened the camera, saved a mark and had the live check recognise the marked part. Catching the wrong part has been seen in Jira with photos on a computer, not yet with the live phone camera.
 
 ```
 same-looking part   ≠  same part
