@@ -97,7 +97,8 @@ async function check() {
   busy = true;
   go.disabled = true;
   $('oops').hidden = true;
-  go.textContent = go.dataset.loaded ? 'Comparing' : 'Loading the checker';
+  $('detail').textContent = 'A slower device can take a while.';
+  go.textContent = go.dataset.loaded ? 'Comparing photos' : 'Loading and comparing';
   try {
     const { mark } = scene;
     const [a, b] = await Promise.all([pixels(mark), pixels(photo)]);
