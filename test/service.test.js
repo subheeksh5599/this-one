@@ -1,0 +1,87 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { Refused, createService } from '../src/service.js';
+
+const good = { votes: 20, gap: 90, drift: 1, likeness: 0.95 };
+const markPhoto = { key: '10/mark/a', width: 1280, height: 960 };
+const checkPhoto = { key: '10/check/a', width: 1280, height: 960 };
+const spot = { x: 400, y: 300, r: 40 };
+
+function setup() {
+  const data = new Map();
+  let n = 0;
+  const store = { get: async (k) => structuredClone(data.get(k)), set: async (k, v) => void data.set(k, structuredClone(v)) };
+  const service = createService({ store, newId: () => `id${++n}`, now: () => '2026-12-22T00:00:00.000Z' });
+  const mark = () => service.setMark({ issueId: '10', accountId: 'boss', photo: markPhoto, spot });
+  const check = (markId, change = {}) =>
+    service.addCheck({
+      issueId: '10', accountId: 'worker', markId, photo: checkPhoto,
+      aim: { x: 500, y: 300 }, found: { x: 500, y: 300, r: 40 }, evidence: good, ...change,
+    });
+  return { service, mark, check };
+}
+
+test('a job stays blocked until the right part is confirmed', async () => {
+  const { service, mark, check } = setup();
+  assert.equal((await service.gate('10')).open, false);
+  const m = await mark();
+  assert.equal((await service.gate('10')).open, false);
+  await check(m.id);
+  assert.equal((await service.gate('10')).open, true);
+});
+
+test('a wrong or unclear check keeps the job blocked', async () => {
+  const { service, mark, check } = setup();
+  const m = await mark();
+  assert.equal((await check(m.id, { aim: { x: 900, y: 300 } })).direction, 'left');
+  assert.equal((await service.gate('10')).open, false);
+  assert.equal((await check(m.id, { evidence: { ...good, votes: 5 } })).verdict, 'unsure');
+  assert.equal((await service.gate('10')).open, false);
+});
+
+test('a later wrong check locks the job again', async () => {
+  const { service, mark, check } = setup();
+  const m = await mark();
+  await check(m.id);
+  await check(m.id, { aim: { x: 900, y: 300 } });
+  assert.equal((await service.gate('10')).open, false);
+});
+
+test('changing the mark cancels the confirmation', async () => {
+  const { service, mark, check } = setup();
+  const first = await mark();
+  await check(first.id);
+  await mark();
+  assert.equal((await service.gate('10')).open, false);
+  await assert.rejects(check(first.id), Refused);
+});
+
+test('a verdict sent by the client is ignored', async () => {
+  const { mark, check } = setup();
+  const m = await mark();
+  const saved = await check(m.id, { verdict: 'match', evidence: undefined });
+  assert.equal(saved.verdict, 'unsure');
+});
+
+test('photos from another job and impossible positions are refused', async () => {
+  const { service, mark, check } = setup();
+  const m = await mark();
+  await assert.rejects(check(m.id, { photo: { ...checkPhoto, key: '11/check/a' } }), Refused);
+  await assert.rejects(check(m.id, { photo: { ...checkPhoto, key: '10/mark/a' } }), Refused);
+  await assert.rejects(check(m.id, { aim: { x: -1, y: 5 } }), Refused);
+  assert.equal((await check(m.id, { found: { x: 5000, y: 300, r: 40 } })).verdict, 'unsure');
+  await assert.rejects(
+    service.setMark({ issueId: '10', accountId: 'boss', photo: markPhoto, spot: { ...spot, r: NaN } }),
+    Refused,
+  );
+});
+
+test('history is capped and newest first', async () => {
+  const { service, mark, check } = setup();
+  const m = await mark();
+  let last;
+  for (let i = 0; i < 25; i++) last = await check(m.id);
+  const { checks } = await service.read('10');
+  assert.equal(checks.length, 20);
+  assert.equal(checks[0].id, last.id);
+});
