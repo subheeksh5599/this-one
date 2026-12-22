@@ -96,13 +96,14 @@ input[type='text'] {
 .filters button { min-height: 36px; padding: 4px 12px; border-color: transparent; color: var(--soft); gap: 8px; }
 .filters [aria-pressed='true'] { background: var(--raised); color: var(--text); }
 .count { font-variant-numeric: tabular-nums; }
-.split { display: grid; grid-template-columns: minmax(280px, 5fr) minmax(0, 8fr); gap: 32px; align-items: start; }
-.jobs { list-style: none; border-top: 1px solid var(--line); }
-.jobs li { border-bottom: 1px solid var(--line); }
-.none { padding: 16px 0; color: var(--soft); }
+.jobs {
+  list-style: none; display: grid; column-gap: 32px; align-items: start;
+  grid-template-columns: minmax(280px, 5fr) minmax(0, 8fr); grid-template-rows: repeat(var(--rows), auto) 1fr;
+}
+.jobs li { display: contents; }
 .row {
-  width: 100%; min-height: 64px; padding: 12px; border: 0; border-radius: 0; text-align: left;
-  display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; gap: 12px;
+  width: 100%; min-height: 64px; padding: 12px; text-align: left; grid-column: 1;
+  border: 0; border-bottom: 1px solid var(--line); border-radius: 0; display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; gap: 12px;
 }
 .row:active { transform: none; }
 .row[aria-current] { background: var(--raised); }
@@ -113,16 +114,17 @@ input[type='text'] {
 .dot.wrong { background: var(--wrong); border-color: var(--wrong); }
 .dot.unsure { background: var(--edge); }
 .dot.ready { background: var(--right); border-color: var(--right); }
-.detail { display: grid; gap: 16px; }
+.detail { display: grid; gap: 16px; grid-column: 2; grid-row: 1 / -1; }
 .photos { display: grid; grid-template-columns: minmax(0, 1fr) 200px; gap: 16px; align-items: start; }
 .photos figure:only-child { grid-column: 1 / -1; }
 .empty { padding: 48px 0; max-width: 420px; display: grid; gap: 8px; }
 
-@media (max-width: 860px) {
+@media (max-width: 1000px) { .photos { grid-template-columns: minmax(0, 1fr); } .small { max-width: 200px; } }
+@media (max-width: 700px) {
   .board { padding: 16px; }
-  .split, .photos { grid-template-columns: minmax(0, 1fr); }
-  .detail { order: -1; }
-  .small { max-width: 200px; }
+  .jobs { display: block; }
+  .detail { padding: 16px 0 24px; border-bottom: 1px solid var(--line); }
+  .detail.closed { display: none; }
 }
 @media (pointer: coarse) { button, .button, input[type='text'], .filters button { min-height: 44px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

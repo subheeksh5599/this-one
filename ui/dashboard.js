@@ -12,12 +12,14 @@ const GROUPS = {
   ready: ['Confirmed', (j) => `The right part was confirmed ${when(j.last.at)}.`],
   done: ['Finished', (j) => (j.confirmed ? `The right part was confirmed ${when(j.last.at)}.` : 'The part was never confirmed against the current mark.')],
 };
+const phone = matchMedia('(max-width: 700px)');
 const clock = () => new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(new Date());
 
 export async function dashboardView(root) {
   let jobs = [];
   let filter = 'all';
   let chosen;
+  let closed = false; // on a phone, tapping the open job closes it
   let loaded = '';
   let busy = false;
 
@@ -72,16 +74,30 @@ export async function dashboardView(root) {
       h('div', { class: 'filters', role: 'group', 'aria-label': 'Show jobs' }, tabs.filter(([, , number]) => number).map(([key, label, number]) =>
         h('button', { type: 'button', 'data-key': `filter-${key}`, 'aria-pressed': String(filter === key), onclick: () => { filter = key; draw(); } },
           label, ' ', h('span', { class: 'count' }, String(number))))),
-      h('div', { class: 'split' }, h('ul', { class: 'jobs' }, list.map((j) => row(j, j === job))), detail(job)),
+      jobList(list, job),
     ];
   }
 
-  const row = (job, on) => h('li', {}, h('button', {
-    type: 'button', class: 'row', 'data-key': `job-${job.id}`, 'aria-current': on ? 'true' : undefined, onclick: () => { chosen = job.id; draw(); },
+  /** The details sit right after their row, so tabbing and phone layout follow. Wide screens place them beside the list. */
+  function jobList(list, job) {
+    const ul = h('ul', { class: 'jobs', role: 'list' }, list.map((j) => h('li', {}, row(j, j === job), j === job && detail(j))));
+    ul.style.setProperty('--rows', list.length);
+    return ul;
+  }
+
+  const row = (job, on) => h('button', {
+    type: 'button', class: 'row', 'data-key': `job-${job.id}`, 'aria-current': on ? 'true' : undefined,
+    'aria-expanded': on && phone.matches ? String(!closed) : undefined,
+    onclick: () => {
+      closed = on && phone.matches && !closed;
+      chosen = job.id;
+      draw();
+      body.querySelector('[aria-current]').scrollIntoView({ block: 'nearest' }); // a longer panel above may have closed
+    },
   },
   h('span', { class: `dot ${job.group}` }),
   h('span', { class: 'what' }, h('strong', {}, job.summary), h('span', {}, `${job.key} · ${job.assignee ?? 'Unassigned'}`)),
-  h('span', { class: 'state' }, GROUPS[job.group][0])));
+  h('span', { class: 'state' }, GROUPS[job.group][0]));
 
   function detail(job) {
     const { mark, last } = job;
@@ -101,7 +117,7 @@ export async function dashboardView(root) {
       }
     }).catch(() => { failed.hidden = false; });
     const [label, explain] = GROUPS[job.group];
-    return h('section', { class: 'detail', 'aria-label': job.key },
+    return h('section', { class: closed ? 'detail closed' : 'detail', 'aria-label': job.key },
       h('div', { class: `verdict ${job.group}` }, h('strong', {}, label), h('span', {}, explain(job))),
       h('div', { class: 'photos' }, h('figure', {}, canvas, h('figcaption', {}, last ? `Last check, ${when(last.at)}` : `Marked ${when(mark.at)}`)),
         small && h('figure', { class: 'small' }, small, h('figcaption', {}, 'Marked part'))),
@@ -110,5 +126,6 @@ export async function dashboardView(root) {
         h('span', { class: 'muted' }, job.status)));
   }
 
+  phone.addEventListener('change', () => { if (jobs.length) draw(); });
   await load();
 }
