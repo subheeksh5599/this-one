@@ -5,54 +5,84 @@ import { arrange, headline, unclear } from './dashboard-jobs.js';
 import { h, when } from './dom.js';
 import { MARKER, RIGHT, WRONG, paint } from './photo.js';
 
-const GROUPS = [
-  ['wrong', 'Wrong part', (j) => `Pointed at the wrong part. The marked one was ${place(j.last.direction)}.`],
-  ['unsure', 'Not clear', (j) => unclear(j.last)],
-  ['waiting', 'Not checked', () => 'Nobody has checked the part yet.'],
-  ['ready', 'Confirmed', (j) => `Checked ${when(j.last.at)}`],
-  ['done', 'Finished', (j) => (j.confirmed ? `The part was confirmed ${when(j.last.at)}.` : 'The part was never confirmed against the current mark.')],
-];
+const GROUPS = {
+  wrong: ['Wrong part', (j) => `The worker pointed at the wrong part. The marked part was ${place(j.last.direction)}.`],
+  unsure: ['Not clear', (j) => unclear(j.last)],
+  waiting: ['Not checked', () => 'Nobody has checked the part against this mark yet.'],
+  ready: ['Confirmed', (j) => `The right part was confirmed ${when(j.last.at)}.`],
+  done: ['Finished', (j) => (j.confirmed ? `The right part was confirmed ${when(j.last.at)}.` : 'The part was never confirmed against the current mark.')],
+};
+const clock = () => new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(new Date());
 
 export async function dashboardView(root) {
-  const load = async () => arrange(await call('dashboard'));
-  let jobs = await load();
+  let jobs = [];
   let filter = 'all';
-  let chosen = jobs[0]?.id;
+  let chosen;
+  let loaded = '';
+  let busy = false;
 
+  // The header stays in place, so focus and the spoken status survive every redraw.
+  const title = h('h1', {}, 'Part checks');
+  const status = h('p', { role: 'status' });
+  const refresh = h('button', { type: 'button', class: 'refresh', onclick: load }, 'Refresh');
+  const body = h('div', { class: 'body' });
+  root.replaceChildren(h('div', { class: 'board' }, h('header', {}, h('div', {}, title, status), refresh), body));
+  await load();
+
+  async function load() {
+    if (busy) return;
+    busy = true;
+    refresh.setAttribute('aria-disabled', 'true'); // disabled would drop keyboard focus
+    refresh.textContent = loaded ? 'Refreshing' : 'Loading';
+    status.classList.remove('notice');
+    if (!loaded) status.textContent = 'Loading jobs';
+    try {
+      jobs = arrange(await call('dashboard'));
+      loaded = clock();
+      status.textContent = `Updated ${loaded}`;
+      draw();
+    } catch (error) {
+      status.textContent = loaded ? `${error.message} This list is from ${loaded}.` : error.message;
+      status.classList.add('notice');
+    } finally {
+      busy = false;
+      refresh.removeAttribute('aria-disabled');
+      refresh.textContent = loaded ? 'Refresh' : 'Try again';
+    }
+  }
+
+  /** Redraws everything under the header and puts keyboard focus back where it was. */
   function draw() {
+    const focused = document.activeElement?.dataset.key;
+    title.textContent = jobs.length ? headline(jobs) : 'Part checks';
+    body.replaceChildren(...(jobs.length ? board() : [empty()]));
+    if (focused) body.querySelector(`[data-key="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
+  }
+
+  const empty = () => h('section', { class: 'empty' }, h('h2', {}, 'No marked jobs to show'),
+    h('p', {}, 'Open a Jira job, add the This One panel and circle the part. The job then appears here.'),
+    h('p', {}, 'You only see jobs that you can open in Jira.'));
+
+  function board() {
+    const count = (key) => jobs.filter((j) => j.group === key).length;
+    if (filter !== 'all' && !count(filter)) filter = 'all';
     const list = jobs.filter((j) => filter === 'all' || j.group === filter);
     const job = list.find((j) => j.id === chosen) ?? list[0];
-    const refresh = h('button', { type: 'button', onclick: async () => {
-      refresh.disabled = true;
-      refresh.textContent = 'Refreshing';
-      try { jobs = await load(); draw(); } catch (error) { refresh.disabled = false; refresh.textContent = error.message; }
-    } }, 'Refresh');
-
-    if (!jobs.length) {
-      root.replaceChildren(h('div', { class: 'board' }, h('header', {}, h('h1', {}, 'Part checks'), refresh),
-        h('section', { class: 'empty' }, h('h2', {}, 'No parts marked yet'),
-          h('p', {}, 'Open a Jira job, add the This One panel and circle the part. The job will appear here.'))));
-      return;
-    }
-
-    const tabs = [['all', 'All', jobs.length], ...GROUPS.map(([key, label]) => [key, label, jobs.filter((j) => j.group === key).length])];
-    root.replaceChildren(h('div', { class: 'board' },
-      h('header', {}, h('div', {}, h('h1', {}, 'Part checks'),
-        h('p', {}, headline(jobs))), refresh),
-      h('div', { class: 'filters', role: 'group', 'aria-label': 'Show jobs' }, tabs.map(([key, label, count]) =>
-        h('button', { type: 'button', 'aria-pressed': String(filter === key), onclick: () => { filter = key; draw(); } }, label, h('span', { class: 'count' }, String(count))))),
-      h('div', { class: 'split' },
-        h('ul', { class: 'jobs' }, list.length ? list.map((j) => row(j, j === job)) : h('li', { class: 'none' }, 'No jobs here')),
-        job && detail(job)),
-    ));
+    const tabs = [['all', 'All', jobs.length], ...Object.entries(GROUPS).map(([key, [label]]) => [key, label, count(key)])];
+    return [
+      h('div', { class: 'filters', role: 'group', 'aria-label': 'Show jobs' }, tabs.filter(([, , number]) => number).map(([key, label, number]) =>
+        h('button', { type: 'button', 'data-key': `filter-${key}`, 'aria-pressed': String(filter === key), onclick: () => { filter = key; draw(); } },
+          label, ' ', h('span', { class: 'count' }, String(number))))),
+      h('div', { class: 'split' }, h('ul', { class: 'jobs' }, list.map((j) => row(j, j === job))), detail(job)),
+    ];
   }
 
   const row = (job, on) => h('li', {}, h('button', {
-    type: 'button', class: 'row', 'aria-current': on ? 'true' : undefined, onclick: () => { chosen = job.id; draw(); },
+    type: 'button', class: 'row', 'data-key': `job-${job.id}`, 'aria-current': on ? 'true' : undefined, onclick: () => { chosen = job.id; draw(); },
   },
   h('span', { class: `dot ${job.group}` }),
   h('span', { class: 'what' }, h('strong', {}, job.summary), h('span', {}, `${job.key} · ${job.assignee ?? 'Unassigned'}`)),
-  h('span', { class: 'state' }, GROUPS.find(([k]) => k === job.group)[1])));
+  h('span', { class: 'state' }, GROUPS[job.group][0])));
 
   function detail(job) {
     const { mark, last } = job;
@@ -71,14 +101,13 @@ export async function dashboardView(root) {
         });
       }
     }).catch(() => { failed.hidden = false; });
-    const [, label, explain] = GROUPS.find(([k]) => k === job.group);
+    const [label, explain] = GROUPS[job.group];
     return h('section', { class: 'detail', 'aria-label': job.key },
       h('div', { class: `verdict ${job.group}` }, h('strong', {}, label), h('span', {}, explain(job))),
       h('div', { class: 'photos' }, h('figure', {}, canvas, h('figcaption', {}, last ? `Last check, ${when(last.at)}` : `Marked ${when(mark.at)}`)),
         small && h('figure', { class: 'small' }, small, h('figcaption', {}, 'Marked part'))),
       failed, mark.note && h('p', {}, mark.note),
-      h('div', { class: 'actions' }, h('button', { type: 'button', class: 'primary', onclick: () => router.open(`/browse/${job.key}`) }, `Open ${job.key}`),
+      h('div', { class: 'actions' }, h('button', { type: 'button', class: 'primary', 'data-key': 'open', onclick: () => router.open(`/browse/${job.key}`) }, `Open ${job.key}`),
         h('span', { class: 'muted' }, job.status)));
   }
-  draw();
 }

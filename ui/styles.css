@@ -89,6 +89,9 @@ input[type='text'] {
 .board header { display: flex; justify-content: space-between; align-items: start; gap: 16px; }
 .board h1 { font-size: 28px; line-height: 32px; }
 .board header p { margin-top: 4px; }
+.board .refresh { min-width: 112px; }
+.refresh[aria-disabled] { opacity: 0.6; cursor: default; }
+.body { display: grid; gap: 20px; }
 .filters { display: flex; flex-wrap: wrap; gap: 4px; }
 .filters button { min-height: 36px; padding: 4px 12px; border-color: transparent; color: var(--soft); gap: 8px; }
 .filters [aria-pressed='true'] { background: var(--raised); color: var(--text); }
