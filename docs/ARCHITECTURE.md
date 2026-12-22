@@ -104,3 +104,20 @@ The matching runs on the worker's device, so the function receives numbers rathe
 8. Compare a small close-up of the spot in both photos.
 
 The output is a position and four numbers: `votes`, `gap`, `drift` and `likeness`.
+
+## How a decision is made
+
+`doubt` in `engine/rules.js` looks at the numbers in this order and stops at the first problem:
+
+| Test | Reason | What the worker reads |
+|---|---|---|
+| A number is missing or not finite | `unreadable` | The photo could not be read. Take another one. |
+| `votes` below 6 | `different-place` | This does not look like the marked place. Check the location on the job. |
+| `votes` below 12 | `too-little` | Not enough of the surroundings are visible. Step back and try again. |
+| `gap` above 180 degrees | `edge` | The marked part is near the edge of what I can recognise. Step back a little. |
+| `drift` above 8 pixels | `unstable` | I get two different answers from here. Move closer to where the photo was taken. |
+| `likeness` below 0.7 | `changed` | The spot is here, but it looks different from the marked photo. Ask whoever marked it. |
+
+`gap` is the widest empty angle around the mark. Above 180 degrees, all the supporting matches lie to one side.
+
+If nothing is in doubt, `judge` compares the aim with the position found. Inside the circle is a match. Outside is the wrong part, with a direction from the aim to the right one: up, down, left, right, or a pair such as "up and right". Anything in doubt is "unsure", even when the aim is perfect.
