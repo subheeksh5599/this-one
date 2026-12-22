@@ -13,14 +13,12 @@ function opencv() {
   return loading;
 }
 
-const LIVE = 1500; // features per detector for live frames, where speed matters and more frames follow
-
-function read(cv, image, most) {
+function read(cv, image, quick) {
   const rgba = cv.matFromImageData(image);
   const gray = new cv.Mat();
   cv.cvtColor(rgba, gray, cv.COLOR_RGBA2GRAY);
   rgba.delete();
-  return describe(cv, gray, most);
+  return describe(cv, gray, quick);
 }
 
 let reference;
@@ -40,7 +38,7 @@ export const matcher = {
   async begin({ image, mark, live }) {
     const { cv } = await opencv();
     matcher.end();
-    reference = read(cv, image, live ? LIVE : undefined);
+    reference = read(cv, image, live);
     spot = mark;
     lock = createLock({ follow: (a, b, point) => follow(cv, a, b, point) });
   },
@@ -58,7 +56,7 @@ export const matcher = {
   /** One live frame. `dwelt` means the worker kept aiming at the same thing for the whole lock. */
   async track({ image }) {
     const { cv } = await opencv();
-    const frame = read(cv, image, LIVE);
+    const frame = read(cv, image, true);
     const result = locate(cv, reference, frame, spot);
     const step = lock.add(frame, result);
     const keep = lock.frames();
