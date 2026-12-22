@@ -224,14 +224,17 @@ The benchmark needs the undistorted DSLR images for each scene, [downloaded from
 this-one/
 ├── manifest.yml        Forge modules, permissions and the agent prompt
 ├── src/
+│   ├── forge.js        Loads the Forge packages
 │   ├── index.js        Permissions, Jira calls, validator and agent tools
 │   └── service.js      What gets recorded, and when a job may start
 ├── engine/
 │   ├── locate.js       Finds the marked spot in a second photo
-│   └── rules.js        Decision rules, thresholds and advice text
-├── ui/                 Job panel and dashboard
+│   ├── lock.js         Waits for live frames that agree
+│   └── rules.js        Decision rules, limits and advice text
+├── ui/                 Job panel, live check and dashboard
+├── samples/            Computer-made photos to try it with
 ├── bench/              Benchmark and its results file
-├── test/               Rule and start gate tests
+├── test/               Rule, live lock and start gate tests
 ├── scripts/build-ui.mjs
 ├── site/               Landing page source
 └── docs/               Judge guide, architecture and limits
