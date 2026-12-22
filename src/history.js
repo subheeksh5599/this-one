@@ -14,6 +14,12 @@ export function relatedIds(answer, ownId) {
   return [...new Set(ids)].filter((id) => id && id !== String(ownId));
 }
 
+/** Work item ids Jira itself records as linked, parent or subtask. */
+export function linkedIds({ fields } = {}) {
+  const linked = (fields?.issuelinks ?? []).map((link) => (link.inwardIssue ?? link.outwardIssue)?.id);
+  return [...linked, fields?.parent?.id, ...(fields?.subtasks ?? []).map((task) => task.id)].filter(Boolean).map(String);
+}
+
 /** Connected jobs where somebody pointed at the wrong part, newest first. */
 export function mixUps(jobs) {
   return jobs

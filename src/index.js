@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { WhereConditions, kvs } from '@forge/kvs';
 import { Resolver, api, fos, route } from './forge.js';
 import { place } from '../engine/rules.js';
-import { mixUps, nearMissesSince, relatedIds } from './history.js';
+import { linkedIds, mixUps, nearMissesSince, relatedIds } from './history.js';
 import { Refused, createService } from './service.js';
 
 const service = createService({ store: kvs, newId: randomUUID });
@@ -163,17 +163,33 @@ const CONNECTED = `query thisOne_connectedJobs($id: ID!) {
   }
 }`;
 
-/**
- * Asks Teamwork Graph which jobs are connected to this one, then keeps those where somebody pointed at
- * the wrong part. It is a warning only: if the graph cannot answer, the job works as before.
- */
-async function relatedMixUps(issueId, cloudId) {
+/** Ids Teamwork Graph connects to a job. An error or an empty graph gives none. */
+async function graphIds(issueId, cloudId) {
   try {
     const response = await api.asUser().requestTeamworkGraph(CONNECTED, { id: `ari:cloud:jira:${cloudId}:issue/${issueId}` });
     const answer = await json(response);
-    const ids = relatedIds(answer, issueId);
-    // Counts and error text only, so a wrong setup can be told apart from a job with no links.
-    console.info(`Teamwork Graph: ${ids.length} connected jobs`, JSON.stringify((answer.errors ?? []).map((e) => e.message)).slice(0, 300));
+    // Error text only, so a graph that refuses can be told apart from a job with no links.
+    if (answer.errors?.length) console.warn('Teamwork Graph:', JSON.stringify(answer.errors.map((e) => e.message)).slice(0, 300));
+    return relatedIds(answer, issueId);
+  } catch (error) {
+    console.error(error);
+    return [];
+  }
+}
+
+/**
+ * Connected jobs where somebody pointed at the wrong part. The graph can lag behind or be empty, so
+ * Jira's own links are read too. It is a warning only: if both fail, the job works as before.
+ */
+async function relatedMixUps(issueId, cloudId) {
+  try {
+    const query = route`/rest/api/3/issue/${issueId}?fields=issuelinks,parent,subtasks`;
+    const [fromGraph, fromJira] = await Promise.all([
+      graphIds(issueId, cloudId),
+      api.asUser().requestJira(query).then(json).then(linkedIds),
+    ]);
+    console.info(`Connected jobs: ${fromGraph.length} from Teamwork Graph, ${fromJira.length} from Jira links`);
+    const ids = [...new Set([...fromGraph, ...fromJira])];
     if (!ids.length) return [];
     const jobs = await visibleJobs(ids);
     return mixUps(await Promise.all(jobs.map(async (job) => ({ ...job, ...(await service.read(job.id)) })))).slice(0, 3);

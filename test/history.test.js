@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { mixUps, nearMissesSince, relatedIds } from '../src/history.js';
+import { linkedIds, mixUps, nearMissesSince, relatedIds } from '../src/history.js';
 
 const now = Date.parse('2026-12-22T12:00:00Z');
 const ago = (days) => new Date(now - days * 86400000).toISOString();
@@ -17,6 +17,12 @@ test('an empty, refused or partial answer gives no ids', () => {
   for (const answer of [null, {}, { data: null, errors: [{}] }, { data: { jiraWorkItemHierarchy: null } }]) {
     assert.deepEqual(relatedIds(answer, 10), []);
   }
+});
+
+test('links in either direction, the parent and subtasks all count as connected', () => {
+  const fields = { issuelinks: [{ inwardIssue: { id: '12' } }, { outwardIssue: { id: '13' } }, {}], parent: { id: '9' }, subtasks: [{ id: 14 }] };
+  assert.deepEqual(linkedIds({ fields }), ['12', '13', '9', '14']);
+  assert.deepEqual(linkedIds({ fields: {} }), []);
 });
 
 test('mix-ups count logged near misses only, newest job first', () => {
