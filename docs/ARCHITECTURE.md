@@ -167,6 +167,8 @@ The limits are in `LIMITS` in `engine/rules.js`. `doubt` looks at the numbers in
 | `likeness` below 0.7 | `changed` | The spot is here, but it looks different from the marked photo. Ask whoever marked it. |
 | `far` below 10, or `share` below 0.5 | `twin` | Another part here could look the same. Step back so more of the area is in the photo. |
 
+When `gap`, `drift` or `likeness` fails and `share` is also below 0.5, the reason becomes `different-place`. A few chance matches in another room would otherwise tell the worker to step back.
+
 The server adds one more reason, `out-of-view`. The evidence is good, but the position falls outside the photo: "The marked part is outside this photo. Step back until it is in view."
 
 If nothing is in doubt, `judge` compares the aim with the position found. Inside the circle is a match. Outside is the wrong part, with a direction from the aim to the right one: up, down, left, right, or a pair such as "up and right". The screen turns these into words such as "to the left" or "above". Anything in doubt is "unsure", even when the aim is perfect.

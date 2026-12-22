@@ -2,7 +2,7 @@
 
 You can follow this alone, on a computer, with the sample photos built into the app. There is nothing to download. You mark a valve on a Jira job, check the wrong valve, check the right one, and then start the job. A [phone route](#try-it-with-a-phone) follows.
 
-**What has been seen working in Jira,** on the developer's own site:
+**What has been seen working in Jira,** on the developer's own site, mostly with the production version:
 
 | Step | Status in Jira |
 |---|---|
