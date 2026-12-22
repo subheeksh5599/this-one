@@ -58,7 +58,9 @@ export async function dashboardView(root) {
     const focused = document.activeElement?.dataset.key;
     title.textContent = jobs.length ? headline(jobs) : 'Part checks';
     body.replaceChildren(...(jobs.length ? board() : [empty()]));
-    if (focused) body.querySelector(`[data-key="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
+    if (!focused || refresh === document.activeElement) return;
+    const same = body.querySelector(`[data-key="${CSS.escape(focused)}"]`); // gone if that button no longer applies
+    (same ?? body.querySelector('[aria-current]'))?.focus({ preventScroll: true });
   }
 
   const empty = () => h('section', { class: 'empty' }, h('h2', {}, 'No marked jobs to show'),
@@ -73,7 +75,7 @@ export async function dashboardView(root) {
     const tabs = [['all', 'All', jobs.length], ...Object.entries(GROUPS).map(([key, [label]]) => [key, label, count(key)])];
     return [
       h('div', { class: 'filters', role: 'group', 'aria-label': 'Show jobs' }, tabs.filter(([, , number]) => number).map(([key, label, number]) =>
-        h('button', { type: 'button', 'data-key': `filter-${key}`, 'aria-pressed': String(filter === key), onclick: () => { filter = key; draw(); } },
+        h('button', { type: 'button', 'data-key': `filter-${key}`, 'aria-pressed': String(filter === key), onclick: () => { filter = key; closed = false; draw(); } },
           label, ' ', h('span', { class: 'count' }, String(number))))),
       jobList(list, job),
     ];
