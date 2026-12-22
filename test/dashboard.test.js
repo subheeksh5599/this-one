@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { arrange, sort } from '../ui/dashboard-jobs.js';
+import { arrange, headline, sort } from '../ui/dashboard-jobs.js';
 
 const at = (minute) => new Date(Date.UTC(2026, 0, 1, 12, minute)).toISOString();
 let n = 0;
@@ -38,4 +38,17 @@ test('a job is confirmed only when the gate and the newest check agree', () => {
   assert.equal(sort(job('a', [check('match', 2)], { gate: { open: false } })).group, 'unsure');
   assert.equal(sort(job('a', [check('wrong', 2)], { gate: { open: true } })).group, 'wrong');
   assert.equal(sort(job('a', [], { gate: { open: true } })).group, 'waiting');
+});
+
+test('finished jobs go last and are not counted as needing a check', () => {
+  const jobs = arrange([job('done', [check('wrong', 9)], { stage: 'done' }), job('ready', [check('match', 1)]), job('waiting')]);
+  assert.deepEqual(ids(jobs), ['waiting', 'ready', 'done']);
+  assert.equal(jobs[2].confirmed, false);
+  assert.equal(headline(jobs), '1 of 2 open jobs needs a confirmed part');
+});
+
+test('the headline fits one job, all confirmed and all finished', () => {
+  assert.equal(headline(arrange([job('a')])), '1 of 1 open job needs a confirmed part');
+  assert.equal(headline(arrange([job('a', [check('match', 1)]), job('b', [check('match', 1)])])), 'The part is confirmed on all 2 open jobs');
+  assert.equal(headline(arrange([job('a', [], { stage: 'done' })])), 'Every marked job is finished');
 });
