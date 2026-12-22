@@ -143,3 +143,10 @@ input[type='text'] {
 }
 @media (pointer: coarse) { button, .button, input[type='text'], .filters button { min-height: 44px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* Trying the app without equipment nearby. */
+.sample {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+}

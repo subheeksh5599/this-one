@@ -58,7 +58,7 @@ export async function jobView(root) {
       h('figure', {}, canvas, mark.note && h('figcaption', {}, mark.note)),
       notice,
       h('div', { class: 'actions' },
-        h('button', { type: 'button', class: 'primary', onclick: checkStart }, last ? 'Check again' : 'Check the part'),
+        h('button', { type: 'button', class: 'primary', onclick: checkNext }, last ? 'Check again' : 'Check the part'),
         h('button', { type: 'button', onclick: markStart }, 'Change the mark')),
     );
     photos([mark.photo.key]).then((got) => {
@@ -72,13 +72,26 @@ export async function jobView(root) {
     say(null);
     camera = undefined;
     const c = capture({ label: 'Use camera', onPhoto: markDraw, onError: say });
+    const trial = h('button', { type: 'button' }, 'Try with sample photos');
+    trial.addEventListener('click', () => act(trial, 'Setting up', async () => {
+      const { markPhoto, spot } = await import('./samples.js');
+      await saveMark(await markPhoto(), { spot, note: 'Sample photo. The valve on the left is the right one.', sample: true });
+    }));
     show(
       h('h1', {}, 'Mark the right part'),
       h('p', {}, 'Take a photo from where the worker will stand. Include plenty of what is around the part.'),
       c.root, notice,
+      h('div', { class: 'sample' },
+        h('p', {}, 'No equipment nearby? Mark this job with a sample photo of two identical valves.'), trial),
       state.mark && h('button', { type: 'button', class: 'quiet', onclick: home }, 'Back'),
     );
     camera = c;
+  }
+
+  async function saveMark(photo, details) {
+    const key = await upload('uploadMark', await toBlob(photo));
+    state = await call('setMark', { photo: { key, width: photo.width, height: photo.height }, ...details });
+    home();
   }
 
   function markDraw(photo) {
@@ -119,11 +132,7 @@ export async function jobView(root) {
       settle();
     });
     const note = h('input', { id: 'note', type: 'text', maxlength: '200', autocomplete: 'off' });
-    save.addEventListener('click', () => act(save, 'Saving', async () => {
-      const key = await upload('uploadMark', await toBlob(photo));
-      state = await call('setMark', { photo: { key, width: photo.width, height: photo.height }, spot, note: note.value });
-      home();
-    }));
+    save.addEventListener('click', () => act(save, 'Saving', () => saveMark(photo, { spot, note: note.value })));
     redraw();
     show(
       h('h1', {}, 'Circle the right part'), hint, canvas, notice,
@@ -149,6 +158,29 @@ export async function jobView(root) {
     state = { mark: result.mark, checks: result.checks, gate: result.gate };
     return result;
   };
+
+  /** A sample mark is checked with sample photos, starting on the wrong valve on purpose. */
+  async function checkNext(event) {
+    if (!state.mark.sample) return checkStart();
+    await act(event.currentTarget, 'Opening', async () => {
+      const samples = await import('./samples.js');
+      const last = state.checks.find((c) => c.markId === state.mark.id);
+      const other = h('button', { type: 'button' }, 'Try a photo of another room');
+      other.addEventListener('click', () => act(other, 'Opening', async () => {
+        checkAim(await samples.otherRoom(), {
+          hint: 'These valves look similar, but this is a different room.',
+          other: h('button', { type: 'button', onclick: checkNext }, 'Back to the marked room'),
+        });
+      }));
+      checkAim(await samples.workerPhoto(), {
+        aim: samples.wrongAim,
+        hint: last?.verdict === 'wrong'
+          ? 'Now tap the valve on the left, then check again.'
+          : 'The cross starts on the wrong valve on purpose. Check it and see what happens.',
+        other,
+      });
+    });
+  }
 
   function checkStart() {
     say(null);
@@ -183,8 +215,7 @@ export async function jobView(root) {
     camera = c;
   }
 
-  function checkAim(photo) {
-    let aim = { x: photo.width / 2, y: photo.height / 2 };
+  function checkAim(photo, { aim = { x: photo.width / 2, y: photo.height / 2 }, hint = 'Tap the photo to move it.', other } = {}) {
     const canvas = h('canvas', { class: 'draw', tabindex: '0', 'aria-label': 'Your photo. Tap the part you are about to touch, or move the cross with the arrow keys.' });
     fit(canvas, photo);
     const redraw = () => paint(canvas, photo, { aim });
@@ -206,8 +237,8 @@ export async function jobView(root) {
     redraw();
     show(
       h('h1', {}, 'Is the cross on the part you will touch?'),
-      h('p', {}, 'Tap the photo to move it.'), canvas, notice,
-      h('div', { class: 'actions' }, go, h('button', { type: 'button', onclick: checkStart }, 'Retake')),
+      h('p', {}, hint), canvas, notice,
+      h('div', { class: 'actions' }, go, other ?? h('button', { type: 'button', onclick: checkStart }, 'Retake')),
     );
   }
 
@@ -230,7 +261,7 @@ export async function jobView(root) {
       canvas,
       logged && h('p', {}, 'This near miss was added to the job as a comment.'),
       h('div', { class: 'actions' },
-        !done && h('button', { type: 'button', class: 'primary', onclick: checkStart }, 'Check again'),
+        !done && h('button', { type: 'button', class: 'primary', onclick: checkNext }, 'Check again'),
         h('button', { type: 'button', class: done ? 'primary' : '', onclick: home }, done ? 'Done' : 'Back to the job')),
     );
   }
