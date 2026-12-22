@@ -33,11 +33,11 @@ export function paintedSteel(seed, hex, { wear = 0.5, rough = 0.38, grime = 0.5 
   const s = new Surface(SIZE);
   const broad = clouds(SIZE, SIZE, 5, 5, `${seed}/broad`);
   const fine = clouds(SIZE, SIZE, 90, 4, `${seed}/fine`);
-  const patch = clouds(SIZE, SIZE, 14, 6, `${seed}/patch`);
+  const patch = clouds(SIZE, SIZE, 30, 5, `${seed}/patch`);
   s.coat(hex, undefined, { rough, metal: 0 });
   s.shade((i) => 0.86 + broad[i] * 0.28);
   s.raise((i) => fine[i] * 1.6);
-  const cut = 0.735 - wear * 0.09;
+  const cut = 0.77 - wear * 0.09;
   const chip = (i) => patch[i] * 0.86 + fine[i] * 0.14;
   s.coat(0x8d8a80, (i) => step(cut - 0.012, cut - 0.004, chip(i)), { rough: 0.7, level: -1.2 });
   s.coat(RUST, (i) => step(cut, cut + 0.012, chip(i)), { rough: 0.92, level: -1.4 });
@@ -127,7 +127,7 @@ export function wall(seed, { metresWide, metresHigh, upper, lower, split, marks 
   s.coat(upper, undefined, { rough: 0.62, metal: 0 });
   s.coat(lower, (i, x, y) => step(line - 1.5, line + 1.5, y + (roller[i] - 0.5) * 5), { rough: 0.45 });
   s.shade((i) => 0.88 + broad[i] * 0.24);
-  s.raise((i) => roller[i] * 3.2);
+  s.raise((i) => roller[i] * 1.5);
   // Mortar joints between the blocks, softened by many coats of paint.
   const row = 0.215 * py;
   const block = 0.44 * px;
@@ -138,7 +138,7 @@ export function wall(seed, { metresWide, metresHigh, upper, lower, split, marks 
     const dy = Math.min(y % row, row - (y % row));
     const along = (x + (course % 2) * block * 0.5) % block;
     const dx = Math.min(along, block - along);
-    return -5 * (1 - step(0, 6, Math.min(dx, dy) + (roller[i] - 0.5) * 3));
+    return -3 * (1 - step(0, 6, Math.min(dx, dy) + (roller[i] - 0.5) * 3));
   });
   s.shade((i) => {
     const y = Math.floor(i / w);
@@ -150,8 +150,8 @@ export function wall(seed, { metresWide, metresHigh, upper, lower, split, marks 
   });
   // Paint lost to damp, showing plaster and block.
   const lost = (i) => patch[i] * 0.8 + broad[i] * 0.2;
-  s.coat(0xc9c0ae, (i) => step(0.665, 0.671, lost(i)), { rough: 0.9, level: -1.6 });
-  s.coat(0x8f877a, (i) => step(0.692, 0.704, lost(i)), { rough: 0.95, level: -1.2 });
+  s.coat(0xc9c0ae, (i) => step(0.69, 0.696, lost(i)), { rough: 0.9, level: -1.6 });
+  s.coat(0x8f877a, (i) => step(0.712, 0.722, lost(i)), { rough: 0.95, level: -1.2 });
   // Water runs and dust.
   s.coat(0x5a4a35, (i) => step(0.6, 0.84, streak[i]) * step(0.42, 0.66, broad[i]) * 0.42);
   s.coat(0x39342c, (i, x, y) => step(h * 0.8, h, y) * roller[i] * 0.55);
