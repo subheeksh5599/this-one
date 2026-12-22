@@ -26,6 +26,17 @@
         <a class="button" href="#try">Try it on a sample</a>
       </div>
     </section>
+    <section class="apart wrap" aria-labelledby="apart-title">
+      <h2 id="apart-title">Up close, it could be either one.</h2>
+      <div class="pair" id="pair">
+        {{pair}}
+      </div>
+      <div class="back">
+        <label for="step-back">Step back</label>
+        <input type="range" id="step-back" min="0" max="100" value="100">
+        <p class="lead">So This One doesn’t go by the part. It goes by the pipes, labels and marks around it, and works out where the circled spot sits in the new photo.</p>
+      </div>
+    </section>
     <section class="try" id="try" aria-labelledby="try-title">
       <div class="wrap">
         <h2 id="try-title">Point at one. See if it stops you.</h2>
@@ -65,5 +76,6 @@
     </section>
   </main>
   <script type="module" src="./src/try.js"></script>
+  <script type="module" src="./src/step-back.js"></script>
 </body>
 </html>

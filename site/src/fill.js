@@ -45,10 +45,29 @@ function hero(scene) {
   };
 }
 
+const PAIR = 1.25; // width to height of the two close-ups
+
+/** The same two parts, side by side, each with a near and a far framing for the slider to move between. */
+function pair(scene) {
+  const [photo] = scene.checks;
+  const r = scene.mark.spot.r;
+  const far = Math.min(WIDE * 0.62, photo.height * PAIR);
+  return [
+    { spot: photo.wrong, marks: crossMarkup(photo.wrong).replace('class="cross"', 'class="cross is-wrong"'), label: 'The wrong valve and what is around it' },
+    { spot: photo.right, marks: ringMarkup({ ...photo.right, r }), label: 'The right valve and what is around it' },
+  ].sort((a, b) => a.spot.x - b.spot.x).map(({ spot, marks, label }) => {
+    const near = frame(photo, spot, r * 2.3 * PAIR, PAIR);
+    const wide = frame(photo, spot, far, PAIR);
+    return `<div class="photo">${svg(wide, label, `${image(photo)}<g class="marks">${marks}</g>`)
+      .replace('<svg', `<svg data-near="${near.join(' ')}" data-far="${wide.join(' ')}"`)}</div>`;
+  }).join('\n        ');
+}
+
 export function fill(html, scene) {
   const { mark, checks } = scene;
   const values = {
     ...hero(scene),
+    pair: pair(scene),
     markFile: mark.file,
     markBox: `0 0 ${WIDE} ${mark.height}`,
     markInside: image(mark) + ringMarkup(mark.spot),
