@@ -60,7 +60,7 @@ const jobState = async (issueId) => ({ ...(await service.read(issueId)), gate: a
 /** Writes a near miss on the job. The check is already saved, so a failure here must not undo it. */
 async function logNearMiss(issueId, check) {
   try {
-    if (!(await service.isNewNearMiss(issueId, check))) return false;
+    if (!check.nearMiss) return false;
     const text = `Near miss: a check pointed at the wrong part. The marked part was ${place(check.direction)}. The job stays blocked until the marked part is checked.`;
     const response = await api.asApp().requestJira(route`/rest/api/3/issue/${issueId}/comment`, {
       method: 'POST',
@@ -172,7 +172,8 @@ const brief = ({ key, summary, status, assignee, gate, checks }) => ({
 /** Agent tool: jobs that have not started and cannot start yet. Read only. */
 export async function blockedJobs() {
   const jobs = (await listJobs()).filter((job) => job.stage === 'new' && !job.gate.open);
-  return { count: jobs.length, jobs: jobs.slice(0, 50).map(brief) };
+  const shown = jobs.slice(0, 50).map(brief);
+  return { count: jobs.length, shown: shown.length, jobs: shown };
 }
 
 /** Agent tool: one job's status. Read only. */
