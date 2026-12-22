@@ -10,7 +10,10 @@ const GROUPS = {
   unsure: ['Not clear', (j) => unclear(j.last)],
   waiting: ['Not checked', () => 'Nobody has checked the part against this mark yet.'],
   ready: ['Confirmed', (j) => `The right part was confirmed ${when(j.last.at)}.`],
-  done: ['Finished', (j) => (j.confirmed ? `The right part was confirmed ${when(j.last.at)}.` : 'The part was never confirmed against the current mark.')],
+  done: ['Finished', (j) => {
+    if (j.confirmed) return `The right part was confirmed ${when(j.last.at)}.`;
+    return j.last ? 'The last check did not confirm the part.' : 'Nobody checked the part against this mark.';
+  }],
 };
 const phone = matchMedia('(max-width: 700px)');
 const clock = () => new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(new Date());
