@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>This One: check the right part before a Jira job starts</title>
-  <meta name="description" content="A supervisor circles the part. The worker photographs it before touching it. This One says whether it is the same one, inside Jira.">
+  <meta name="description" content="A supervisor circles the part. The worker points a phone at the one they are about to touch. This One says whether it is the same one, inside Jira.">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="preload" as="image" href="./sample/{{heroFile}}">
   <link rel="stylesheet" href="./src/style.css">
@@ -22,7 +22,7 @@
       <div class="photo hero-narrow">{{heroNarrow}}</div>
       <h1>{{heroWords}}</h1>
       <div class="pitch">
-        <p class="lead">Before a Jira job starts, the worker photographs the part. This One checks it against the one the supervisor circled.</p>
+        <p class="lead">Before a Jira job starts, the worker points a phone at the part. This One checks it against the one the supervisor circled.</p>
         <a class="button" href="#try">Try it on a sample</a>
       </div>
     </section>
@@ -85,13 +85,13 @@
         </li>
         <li class="step-check">
           <div class="photo">{{checkPhoto}}</div>
-          <h3>The worker photographs theirs</h3>
-          <p>They put the cross on the part they are about to touch. The answer is “This one”, “Not this one” with a direction, or “I can’t tell from here”.</p>
+          <h3>The worker points at theirs</h3>
+          <p>They hold the part in view and move the phone a little. Three camera frames must agree before it answers “This one” or “Not this one”. They can also check a single photo, as shown here.</p>
         </li>
         <li class="step-start">
           <h3>The job waits for the right one</h3>
           <blockquote>{{blocked}}</blockquote>
-          <p>An admin adds the “Right part confirmed” rule to a workflow step, and it holds the job with that message. The newest check decides, so a later wrong one closes the gate again.</p>
+          <p>An admin adds the “Right part confirmed” rule to a workflow step. It is built to hold the job with that message until the newest check is a match.</p>
         </li>
       </ol>
     </section>
