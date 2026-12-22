@@ -63,6 +63,15 @@ test('a verdict sent by the client is ignored', async () => {
   assert.equal(saved.verdict, 'unsure');
 });
 
+test('tall and wide photos are accepted only at the engine size', async () => {
+  const { service } = setup();
+  const save = (width, height) => service.setMark({ issueId: '10', accountId: 'boss', photo: { key: '10/mark/a', width, height }, spot });
+  await save(720, 1280);
+  await save(1280, 720);
+  await assert.rejects(save(1280, 2276), Refused);
+  await assert.rejects(save(640, 480), Refused);
+});
+
 test('photos from another job and impossible positions are refused', async () => {
   const { service, mark, check } = setup();
   const m = await mark();
