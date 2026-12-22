@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { WhereConditions, kvs } from '@forge/kvs';
 import { Resolver, api, fos, route } from './forge.js';
 import { place } from '../engine/rules.js';
-import { linkedIds, mixUps, nearMissesSince, relatedIds } from './history.js';
+import { graphIds, linkedIds, mixUps, nearMissesSince } from './history.js';
 import { Refused, createService } from './service.js';
 
 const service = createService({ store: kvs, newId: randomUUID });
@@ -157,42 +157,42 @@ async function listJobs() {
 }
 
 // Leave out `kinds`: with a list of kinds the graph answers "In evaluation not implemented yet".
-const CONNECTED = `query thisOne_connectedJobs($id: ID!) {
-  jiraWorkItemHierarchy(id: $id, first: 25) {
-    edges { node { ... on JiraWorkItem { id } } }
-  }
+const NEARBY = `query thisOne_nearbyJobs($job: ID!, $space: ID!) {
+  jiraWorkItemHierarchy(id: $job, first: 25) { edges { node { ... on JiraWorkItem { id } } } }
+  jiraSpaceWorkItems(spaceAri: $space, first: 25) { edges { node { ... on JiraWorkItem { id } } } }
 }`;
 
-/** Ids Teamwork Graph connects to a job. An error or an empty graph gives none. */
-async function graphIds(issueId, cloudId) {
+/** Asks Teamwork Graph, as the user, for connected jobs and recent jobs in the same space. */
+async function askGraph(issueId, projectId, cloudId) {
   try {
-    const response = await api.asUser().requestTeamworkGraph(CONNECTED, { id: `ari:cloud:jira:${cloudId}:issue/${issueId}` });
+    const site = `ari:cloud:jira:${cloudId}`;
+    const response = await api.asUser().requestTeamworkGraph(NEARBY, { job: `${site}:issue/${issueId}`, space: `${site}:project/${projectId}` });
     const answer = await json(response);
-    // Error text only, so a graph that refuses can be told apart from a job with no links.
+    // Error text only, so a graph that refuses can be told apart from one with nothing to say.
     if (answer.errors?.length) console.warn('Teamwork Graph:', JSON.stringify(answer.errors.map((e) => e.message)).slice(0, 300));
-    return relatedIds(answer, issueId);
+    return { linked: graphIds(answer, 'jiraWorkItemHierarchy', issueId), space: graphIds(answer, 'jiraSpaceWorkItems', issueId) };
   } catch (error) {
     console.error(error);
-    return [];
+    return { linked: [], space: [] };
   }
 }
 
 /**
- * Connected jobs where somebody pointed at the wrong part. The graph can lag behind or be empty, so
- * Jira's own links are read too. It is a warning only: if both fail, the job works as before.
+ * Nearby jobs where somebody recently pointed at the wrong part. The graph can miss new links, so
+ * Jira's own are read too. It is a warning only: if this fails, the job works as before.
  */
 async function relatedMixUps(issueId, cloudId) {
   try {
-    const query = route`/rest/api/3/issue/${issueId}?fields=issuelinks,parent,subtasks`;
-    const [fromGraph, fromJira] = await Promise.all([
-      graphIds(issueId, cloudId),
-      api.asUser().requestJira(query).then(json).then(linkedIds),
-    ]);
-    console.info(`Connected jobs: ${fromGraph.length} from Teamwork Graph, ${fromJira.length} from Jira links`);
-    const ids = [...new Set([...fromGraph, ...fromJira])];
+    const issue = await json(await api.asUser().requestJira(route`/rest/api/3/issue/${issueId}?fields=project,issuelinks,parent,subtasks`));
+    const graph = await askGraph(issueId, issue.fields.project.id, cloudId);
+    const connected = [...new Set([...graph.linked, ...linkedIds(issue)])];
+    const ids = [...new Set([...connected, ...graph.space])];
+    console.info(`Nearby jobs: ${graph.linked.length} linked and ${graph.space.length} in the space from Teamwork Graph, ${connected.length} connected in all`);
     if (!ids.length) return [];
+    const { mark } = await service.read(issueId);
     const jobs = await visibleJobs(ids);
-    return mixUps(await Promise.all(jobs.map(async (job) => ({ ...job, ...(await service.read(job.id)) })))).slice(0, 3);
+    const read = await Promise.all(jobs.map(async (job) => ({ ...job, ...(await service.read(job.id)) })));
+    return mixUps(read, { connected, sample: mark?.sample === true }).slice(0, 3);
   } catch (error) {
     console.error(error);
     return [];

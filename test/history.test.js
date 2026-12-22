@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { linkedIds, mixUps, nearMissesSince, relatedIds } from '../src/history.js';
+import { graphIds, linkedIds, mixUps, nearMissesSince } from '../src/history.js';
 
 const now = Date.parse('2026-12-22T12:00:00Z');
 const ago = (days) => new Date(now - days * 86400000).toISOString();
@@ -10,12 +10,12 @@ const job = (key, checks) => ({ key, summary: key, status: 'To Do', assignee: 'A
 test('ids come out of a Teamwork Graph answer once, without the job itself', () => {
   const node = (id) => ({ node: { id: `ari:cloud:jira:site:issue/${id}` } });
   const answer = { data: { jiraWorkItemHierarchy: { edges: [node(10), node(12), node(12), node(13), { node: null }] } } };
-  assert.deepEqual(relatedIds(answer, 10), ['12', '13']);
+  assert.deepEqual(graphIds(answer, 'jiraWorkItemHierarchy', 10), ['12', '13']);
 });
 
 test('an empty, refused or partial answer gives no ids', () => {
   for (const answer of [null, {}, { data: null, errors: [{}] }, { data: { jiraWorkItemHierarchy: null } }]) {
-    assert.deepEqual(relatedIds(answer, 10), []);
+    assert.deepEqual(graphIds(answer, 'jiraWorkItemHierarchy', 10), []);
   }
 });
 
@@ -25,13 +25,23 @@ test('links in either direction, the parent and subtasks all count as connected'
   assert.deepEqual(linkedIds({ fields: {} }), []);
 });
 
-test('mix-ups count logged near misses only, newest job first', () => {
-  const found = mixUps([
-    job('OPS-1', [check('wrong', 5, true), check('match', 6, false)]),
-    job('OPS-2', [check('wrong', 1, false), check('wrong', 1, true), check('wrong', 2)]),
-    job('OPS-3', [check('match', 1, false), check('unsure', 1, false)]),
-  ]);
-  assert.deepEqual(found.map((j) => [j.key, j.times]), [['OPS-2', 2], ['OPS-1', 1]]);
+test('mix-ups count logged near misses only, connected jobs first, then newest', () => {
+  const jobs = [
+    { id: '1', ...job('OPS-1', [check('wrong', 5, true), check('match', 6, false)]) },
+    { id: '2', ...job('OPS-2', [check('wrong', 1, false), check('wrong', 1, true), check('wrong', 2)]) },
+    { id: '3', ...job('OPS-3', [check('match', 1, false), check('unsure', 1, false)]) },
+    { id: '4', ...job('OPS-4', [check('wrong', 45, true)]) },
+  ];
+  assert.deepEqual(mixUps(jobs, { connected: ['1'], now }).map((j) => [j.key, j.times, j.connected]), [['OPS-1', 1, true], ['OPS-2', 2, false]]);
+});
+
+test('sample photos and real equipment never warn about each other', () => {
+  const jobs = [
+    { id: '1', ...job('REAL-1', [check('wrong', 1, true)]) },
+    { id: '2', ...job('TRY-1', [check('wrong', 1, true)]), mark: { sample: true } },
+  ];
+  assert.deepEqual(mixUps(jobs, { connected: [], now }).map((j) => j.key), ['REAL-1']);
+  assert.deepEqual(mixUps(jobs, { connected: [], sample: true, now }).map((j) => j.key), ['TRY-1']);
 });
 
 test('near misses outside the asked period are left out', () => {

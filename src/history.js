@@ -7,9 +7,9 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /** Older checks have no `nearMiss` value; count those by their verdict. */
 const missed = (check) => check.nearMiss ?? check.verdict === 'wrong';
 
-/** Work item ids from a Teamwork Graph answer, without the job itself. */
-export function relatedIds(answer, ownId) {
-  const edges = answer?.data?.jiraWorkItemHierarchy?.edges ?? [];
+/** Work item ids from one field of a Teamwork Graph answer, without the job itself. */
+export function graphIds(answer, field, ownId) {
+  const edges = answer?.data?.[field]?.edges ?? [];
   const ids = edges.map(({ node }) => /:issue\/(\d+)$/.exec(node?.id ?? '')?.[1]);
   return [...new Set(ids)].filter((id) => id && id !== String(ownId));
 }
@@ -20,15 +20,19 @@ export function linkedIds({ fields } = {}) {
   return [...linked, fields?.parent?.id, ...(fields?.subtasks ?? []).map((task) => task.id)].filter(Boolean).map(String);
 }
 
-/** Connected jobs where somebody pointed at the wrong part, newest first. */
-export function mixUps(jobs) {
+/**
+ * Other jobs where somebody recently pointed at the wrong part. Connected jobs come first, then newest.
+ * Practice with sample photos never warns about real equipment, or the other way round.
+ */
+export function mixUps(jobs, { connected, sample = false, days = 30, now = Date.now() }) {
   return jobs
-    .map(({ key, summary, checks }) => {
-      const misses = checks.filter(missed);
-      return { key, summary, times: misses.length, at: misses[0]?.at };
+    .filter(({ mark }) => (mark?.sample === true) === sample)
+    .map(({ id, key, summary, checks }) => {
+      const misses = checks.filter((c) => missed(c) && now - Date.parse(c.at) <= days * DAY_MS);
+      return { key, summary, connected: connected.includes(String(id)), times: misses.length, at: misses[0]?.at };
     })
     .filter((job) => job.times)
-    .sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+    .sort((a, b) => b.connected - a.connected || Date.parse(b.at) - Date.parse(a.at));
 }
 
 /** Every near miss in the last `days` days, newest first, with who the job belongs to. */
