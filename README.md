@@ -174,6 +174,7 @@ The full list is in [LIMITS.md](docs/LIMITS.md).
 - Each panel action checks the user's own Jira permission on that job.
 - The dashboard and agent tools leave out jobs the user cannot see.
 - The app asks for `read:jira-work`, `write:jira-work` (for the near miss comment) and `storage:app`.
+- When matching fails or a live check stays stuck, the browser sends a short text with numbers to the app's log. It never sends a photo there.
 - The server cannot verify the evidence numbers. [What the server can trust](docs/LIMITS.md#what-the-server-can-trust) goes through each field.
 
 ## Run it yourself
