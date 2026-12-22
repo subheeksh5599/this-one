@@ -31,3 +31,12 @@ The circle is the tolerance. An aim anywhere inside the carried circle counts as
 Depth is approximated. The engine fits a flat (affine) movement to the matches near the mark. When the part sits well in front of or behind its background, a change of viewpoint shifts the two differently and the estimate can drift.
 
 If the right part falls outside the worker's photo, the answer is "I can't tell from here" with the advice "The photo could not be read. Take another one." The photo was readable; the part just was not in it. That case is not logged as a near miss.
+
+## What the benchmark does not show
+
+- The limits were tuned on `pipes`, the same scene the figures come from, so the result is optimistic.
+- The reference positions come from the keypoints in ETH3D's `images.txt`. ETH3D computed them from the photos with COLMAP and [says they are not ground truth](https://www.eth3d.net/documentation). The laser scans are not used here.
+- Those keypoints sit on spots with visible texture. A smooth handle is harder.
+- It measures where the engine places a spot. It does not measure the final match or wrong answer, the start gate, or anything a person does.
+- The photos come from a DSLR, not a phone.
+- It runs in Node, so its timings do not predict a phone browser.
