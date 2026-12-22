@@ -1,7 +1,9 @@
-import { ADVICE } from '../engine/rules.js';
+import { ADVICE, place } from '../engine/rules.js';
 import { call, photos, upload } from './api.js';
 import { h, when } from './dom.js';
-import { MARKER, RIGHT, WRONG, capture, paint, pointIn, toBlob, toCanvas } from './photo.js';
+import { liveCheck } from './live.js';
+import { begin, compare } from './match.js';
+import { MARKER, RIGHT, WRONG, capture, fromFile, paint, pointIn, toBlob, toCanvas } from './photo.js';
 
 // Lets the button label paint before heavy work. A timer still fires if the worker switches apps.
 const nextFrame = () => new Promise((done) => { setTimeout(done, 50); });
@@ -123,15 +125,52 @@ export async function jobView(root) {
     );
   }
 
+  const marked = async () => {
+    const { mark } = state;
+    const image = (await photos([mark.photo.key])).get(mark.photo.key);
+    if (!image) throw new Error('The marked photo could not be loaded. Try again.');
+    return toCanvas(image);
+  };
+
+  /** Saves a check. The server decides the verdict from the evidence. */
+  const send = async (photo, aim, { found, evidence }) => {
+    const markId = state.mark.id;
+    const key = await upload('uploadCheck', await toBlob(photo));
+    const result = await call('addCheck', { markId, photo: { key, width: photo.width, height: photo.height }, aim, found, evidence });
+    state = { mark: result.mark, checks: result.checks, gate: result.gate };
+    return result;
+  };
+
   function checkStart() {
     say(null);
-    const c = capture({ label: 'Use camera', onPhoto: checkAim, onError: say });
+    const file = h('input', { type: 'file', accept: 'image/*', class: 'visually-hidden', id: 'check-file', onchange: async () => {
+      if (!file.files[0]) return;
+      try { checkAim(await fromFile(file.files[0])); } catch (error) { say(error); }
+    } });
+    const start = h('button', { type: 'button', class: 'primary', onclick: () => act(start, 'Opening', live) }, 'Use camera');
     show(
       h('h1', {}, 'Point at the part you are about to touch'),
       h('p', {}, 'Stand close to where the marked photo was taken and keep the surroundings in view.'),
-      c.root, notice,
+      h('div', { class: 'actions' }, start, file, h('label', { class: 'button', for: 'check-file' }, 'Choose a photo')), notice,
       h('button', { type: 'button', class: 'quiet', onclick: home }, 'Back'),
     );
+  }
+
+  async function live() {
+    const reference = await marked();
+    const c = liveCheck({
+      reference,
+      mark: state.mark.spot,
+      onError: (error) => { checkStart(); say(error); },
+      onWrong: async (photo, aim, step) => {
+        try { await send(photo, aim, step); } catch (error) { say(error); }
+      },
+      onConfirm: (button, photo, aim, step) => act(button, 'Saving', async () => {
+        const { check, logged } = await send(photo, aim, step);
+        answer(photo, check, logged);
+      }),
+    });
+    show(c.root, notice, h('button', { type: 'button', class: 'quiet', onclick: checkStart }, 'Back'));
     camera = c;
   }
 
@@ -149,17 +188,9 @@ export async function jobView(root) {
     });
     const go = h('button', { type: 'button', class: 'primary' }, 'Check this part');
     go.addEventListener('click', () => act(go, 'Comparing photos', async () => {
-      const { mark } = state;
-      const image = (await photos([mark.photo.key])).get(mark.photo.key);
-      if (!image) throw new Error('The marked photo could not be loaded. Try again.');
-      const { compare } = await import('./match.js');
-      const { found, evidence } = await compare(toCanvas(image), photo, mark.spot);
-      const key = await upload('uploadCheck', await toBlob(photo));
-      const result = await call('addCheck', {
-        markId: mark.id, photo: { key, width: photo.width, height: photo.height }, aim, found, evidence,
-      });
-      state = { mark: result.mark, checks: result.checks, gate: result.gate };
-      answer(photo, result.check, result.logged);
+      await begin(await marked(), state.mark.spot);
+      const { check, logged } = await send(photo, aim, await compare(photo));
+      answer(photo, check, logged);
     }));
     redraw();
     show(
@@ -173,7 +204,7 @@ export async function jobView(root) {
     const canvas = h('canvas', { role: 'img', 'aria-label': 'Your photo with the result' });
     const text = {
       match: ['This one', 'The job can start.'],
-      wrong: ['Not this one', `The right part is ${check.direction} from where you pointed.`],
+      wrong: ['Not this one', `The marked part is ${place(check.direction)}.`],
       unsure: ["I can't tell from here", ADVICE[check.reason] ?? 'Take another photo.'],
     }[check.verdict];
     paint(canvas, photo, {
