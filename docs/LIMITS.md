@@ -43,7 +43,7 @@ If the right part falls outside the worker's photo, the saved answer is "I can't
 - Agreement between frames catches a wobbling answer. It does not catch a wrong answer that stays the same from frame to frame.
 - Jira's content policy blocks the background worker, so the matching runs on the page. The camera picture may pause during each comparison. Speed on a phone in Jira has not been timed.
 - A wrong aim is saved only if the worker holds it through three frames, and only once per live session.
-- The live screen does not say whether a near miss comment was added. Look at the job's comments.
+- The live screen says "Near miss logged on this job" only after the comment was added. If no such line appears, no new comment was written: it failed, or another near miss on that mark was logged in the last two minutes.
 - If the marked part is outside the picture, the live screen can say "Not this one" with a direction, while the server records the check as unclear.
 
 ## What the benchmark does not show
