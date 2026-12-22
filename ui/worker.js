@@ -7,7 +7,7 @@ self.onmessage = ({ data: { id, method, payload } }) => {
     try {
       self.postMessage({ id, value: await matcher[method](payload) });
     } catch (error) {
-      self.postMessage({ id, error: String(error?.message ?? error) });
+      self.postMessage({ id, error: `${error?.name ?? typeof error}: ${error?.message ?? error}` });
     }
   });
 };

@@ -1,4 +1,6 @@
 // Talks to the engine. Prefers a worker so the camera stays smooth while photos are compared.
+import { report } from './api.js';
+
 const pixels = (canvas) => canvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, canvas.width, canvas.height);
 
 function startWorker() {
@@ -30,23 +32,41 @@ function startWorker() {
       }
       const call = waiting.get(data.id);
       waiting.delete(data.id);
-      if (data.error) console.error(data.error);
-      if (data.error) call?.fail(new Error('The photos could not be compared. Try again.'));
+      if (data.error) call?.fail(new Error(data.error));
       else call?.done(data.value);
     };
   });
 }
 
 let engine;
-const run = async (method, payload) => {
-  engine ??= startWorker().catch(async () => {
-    const { matcher } = await import('./matcher.js');
-    return (name, data) => matcher[name](data);
-  });
-  return (await engine)(method, payload);
+const onPage = async () => {
+  const { matcher } = await import('./matcher.js');
+  return (method, payload) => matcher[method](payload);
 };
 
-export const begin = (reference, mark) => run('begin', { image: pixels(reference), mark });
+const run = async (method, payload) => {
+  engine ??= startWorker().catch((error) => {
+    report(`worker did not start: ${error.message}`);
+    return onPage();
+  });
+  try {
+    return await (await engine)(method, payload);
+  } catch (error) {
+    report(`${method} failed: ${error?.message ?? error}`);
+    throw new Error('The photos could not be compared. Try again.');
+  }
+};
+
+/** Some hosts let the worker start but block OpenCV inside it, so the first call may need the page. */
+export async function begin(reference, mark) {
+  const payload = { image: pixels(reference), mark };
+  try {
+    await run('begin', payload);
+  } catch {
+    engine = onPage();
+    await run('begin', payload);
+  }
+}
 export const compare = (view) => run('compare', { image: pixels(view) });
 export const track = (frame) => run('track', { image: pixels(frame) });
 export const end = () => (engine ? run('end') : undefined);
