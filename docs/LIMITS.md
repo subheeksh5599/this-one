@@ -40,3 +40,25 @@ If the right part falls outside the worker's photo, the answer is "I can't tell 
 - It measures where the engine places a spot. It does not measure the final match or wrong answer, the start gate, or anything a person does.
 - The photos come from a DSLR, not a phone.
 - It runs in Node, so its timings do not predict a phone browser.
+
+## What the server can trust
+
+| Part of a check | Can the server trust it? |
+|---|---|
+| Which job it belongs to | Yes. The resolver takes the job from Forge's context, not from the request. |
+| Who sent it | Yes. The account comes from Forge's context. |
+| That the person may do it | Yes. The server asks Jira for the user's permission before each job action. |
+| Which mark it was made against | Yes. The mark ID must equal the current one, or the check is refused. |
+| The time | Yes. The server sets it. |
+| The aim point | Partly. It must lie inside the declared photo size, but the worker chooses it. |
+| The position found and the four evidence numbers | No. They are computed on the worker's device. |
+| That the photo shows those numbers | No. The server never opens the photo or repeats the matching. |
+| That the photo is new and taken on site | No. "Choose a photo" accepts any image, including an old one. |
+
+### Forged numbers
+
+Matching happens on the worker's device. A determined user with permission to transition the job could call the resolver with an invented position and invented evidence, and the server would record a match and open the gate.
+
+The server applies the decision rules itself, so sending `verdict: "match"` alone achieves nothing, and weak or missing numbers become "unsure". That stops a broken or careless client. It does not stop someone who knows which numbers to send. The evidence numbers are not stored with the check either, so a later reviewer has the photo, the aim and the answer, but not the numbers behind it.
+
+The app is a check for honest mistakes. It is not a defence against a worker who wants to get around it.
