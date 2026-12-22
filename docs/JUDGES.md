@@ -33,9 +33,9 @@ You can follow this alone, on a computer, with the sample photos in this reposit
 ## What you need
 
 - A Jira Cloud site where you are an admin. If you were given access to a site that already has the app, skip step 1.
-- Two photos of the same place, taken a small step apart. The place should hold two similar objects, such as two valves or two drawer handles, with plenty of other detail around them.
+- Three files from [`samples/`](../samples), saved to your computer: [`mark.jpg`](../samples/mark.jpg), [`check-low.jpg`](../samples/check-low.jpg) and [`check-dim.jpg`](../samples/check-dim.jpg) as a spare. On GitHub, open each file and select **Download raw file**.
 
-Call them photo A and photo B. Both objects should be in both photos. You can take them with a phone and upload them from a computer, because every camera screen also has a **Choose a photo** button.
+The photos show a computer-made room with two identical red valves. The **left** valve, under the blue WATER label, is the right one. The **right** valve, above the white RETURN label, is the wrong one. They let you try the app without two real valves. They say nothing about its accuracy.
 
 ## 1. Install the app
 
