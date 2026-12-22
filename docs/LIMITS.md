@@ -32,9 +32,11 @@ Changes at the site cause refusals. New insulation, moved hoses, scaffolding or 
 
 The circle is the tolerance. An aim anywhere inside the carried circle counts as a match, so a circle drawn around two valves accepts either one. Draw it tightly around one part.
 
+Where the circle is centred matters too. The engine follows the centre point and compares a small close-up around it. With a difficult pair of photos, moving the centre by a few pixels can turn an answer into a refusal.
+
 Depth is approximated. The engine fits a flat (affine) movement to the matches near the mark. When the part sits well in front of or behind its background, a change of viewpoint shifts the two differently and the estimate can drift.
 
-If the right part falls outside the worker's photo, the answer is "I can't tell from here" with the advice "The photo could not be read. Take another one." The photo was readable; the part just was not in it. That case is not logged as a near miss.
+If the right part falls outside the worker's photo, the saved answer is "I can't tell from here", with advice to step back until the part is in view. That case is not logged as a near miss.
 
 ## What the benchmark does not show
 
