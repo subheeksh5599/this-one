@@ -48,9 +48,12 @@ export function createLock({ follow }) {
         run = [{ frame, found }];
         return { state: 'looking', reason: 'unstable', count: 1 };
       }
-      run = [...kept, { frame, found }].slice(-LOCK.frames);
+      const farthest = (list) => Math.max(0, ...list.map((r) => r.moved ?? 0));
+      run = [...kept, { frame, found }];
+      // Frames come quickly. Keep the oldest one until the camera has moved, or a slow hand never counts.
+      if (run.length > LOCK.frames) run.splice(farthest(run.slice(1)) >= LOCK.moved ? 0 : 1, 1);
       const count = run.length;
-      const moved = Math.max(0, ...run.map((r) => r.moved ?? 0));
+      const moved = farthest(run);
       if (count < LOCK.frames) return { state: 'steadying', count, found };
       if (moved < LOCK.moved) return { state: 'move', count, found };
       return { state: 'locked', count, moved, found };

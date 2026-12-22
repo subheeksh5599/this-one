@@ -24,6 +24,13 @@ test('copies of one frame never lock, they ask the worker to move', () => {
   assert.equal(lock.add(15, at(515)).state, 'locked');
 });
 
+test('a slow hand still locks, however quickly frames arrive', () => {
+  const lock = createLock({ follow });
+  const states = [0, 2, 4, 6, 8, 10, 12].map((x) => lock.add(x, at(500 + x)).state);
+  assert.deepEqual(states, ['steadying', 'steadying', 'move', 'move', 'move', 'move', 'locked']);
+  assert.equal(lock.frames().length, 3);
+});
+
 test('a jump to another part starts the count again', () => {
   const lock = createLock({ follow });
   lock.add(0, at(500));
