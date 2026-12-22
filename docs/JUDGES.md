@@ -144,14 +144,35 @@ Open **Part checks** from the Apps menu. It lists the marked jobs you can see, f
 
 ## 10. Ask Rovo
 
-This needs a site with Rovo turned on. Open Rovo chat, choose the **This One** agent and ask:
+This needs a site with Rovo turned on. Open **Chat** in Jira's navigation bar, select **Agents**, find **This One** and ask:
 
 - "Which jobs can't start yet?"
 - "Why is this job blocked?"
 
 The agent can only read. It should decline if you ask it to confirm a part. Its list covers marked jobs that are still in To Do, so mark a second job and leave it unchecked if you want something in it.
 
-For an outside MCP client, an admin first has to turn on the app's tools. Atlassian describes this [on the Rovo MCP page](https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-mcp/).
+For an outside MCP client, an organisation or site admin first turns on the app's tools:
+
+1. In Atlassian Administration, open **Apps**, then **Sites**, then your site, then **Connected apps**.
+2. Open the details of This One and turn on its tools.
+3. In the client, add the remote server `https://mcp.atlassian.com/forge/<app UUID>`. The UUID is the last part of `app.id` in `manifest.yml`.
+4. Approve the access request and ask which jobs are blocked.
+
+Atlassian describes this [on the Rovo MCP page](https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-mcp/).
+
+## Try it with a phone
+
+You need two similar parts close together, such as two valves or two drawer handles, with plenty of other detail around them. A correct live match on a phone in Jira is still unproven.
+
+1. On a computer, open a job and add the **This One** panel, as in step 3.
+2. Open the same job in the phone's **web browser** and sign in. Don't use the Jira mobile app: Atlassian [lists Forge apps as unsupported there](https://jira.atlassian.com/browse/JRACLOUD-95236).
+3. In the panel, select **Use camera**, allow the camera, stand back so both parts and their surroundings are in view, and select **Take photo**. Tap the right part and select **Save mark**.
+4. Select **Check the part**, then **Use camera**. Wait while the checker loads.
+5. Stand close to where you took the marked photo. Put the **wrong** part in the ring and move slowly to one side. Expected answer: **Not this one**, with a direction.
+6. Put the **right** part in the ring and move slowly again. Three dots fill as frames agree. Expected answer: **This one**.
+7. Select **Confirm this part**. The panel should say the job can start.
+
+The app needs some movement between frames, so a phone held perfectly still gets "Move a little". The live screen does not mention the near miss comment. Look for it in the job's comments.
 
 ## If something is off
 
