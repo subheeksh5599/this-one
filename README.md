@@ -72,10 +72,11 @@ This One adds that check to the Jira job, at the point where the job is about to
 
 ## What it does
 
-- **Marking.** A supervisor takes a photo on the job, drags a circle around the part and can leave a note.
-- **Checking.** A worker takes a photo, puts a cross on the part they are about to touch and gets an answer.
+- **Marking.** A supervisor takes or chooses a photo on the job, taps the part or drags a circle around it, and can leave a note.
+- **Live check.** A worker keeps the part in the ring on the camera screen. The app answers only after three frames in a row agree and the camera has moved between them. The worker then confirms the match.
+- **Photo check.** Without a camera, the worker chooses a photo and puts a cross on the part they are about to touch.
 - **Blocking.** A workflow validator can hold the job until the newest check on the current mark is a match. An admin has to add it to the transition.
-- **Near miss log.** A wrong part answer adds a comment to the job. Repeats within two minutes do not.
+- **Near miss log.** A saved check on the wrong part adds a comment to the job, at most one every two minutes for each mark.
 - **Dashboard.** The Part checks page lists marked jobs as wrong part, not clear, not checked or confirmed.
 - **Rovo agent and MCP tools.** They read which jobs are blocked and why. They cannot mark or confirm a part.
 
