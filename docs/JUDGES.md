@@ -15,6 +15,7 @@ Status: the app is deployed to a Forge development environment and installed on 
 - [8. Start the job](#8-start-the-job)
 - [9. Open the dashboard](#9-open-the-dashboard)
 - [10. Ask Rovo](#10-ask-rovo)
+- [If something is off](#if-something-is-off)
 
 ## What you need
 
@@ -121,3 +122,16 @@ This needs a site with Rovo turned on. Open Rovo chat, choose the **This One** a
 The agent can only read. It should decline if you ask it to confirm a part. Its list covers marked jobs that are still in To Do, so mark a second job and leave it unchecked if you want something in it.
 
 For an outside MCP client, an admin first has to turn on the app's tools. Atlassian describes this [on the Rovo MCP page](https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-mcp/).
+
+## If something is off
+
+| What you see | What to do |
+|---|---|
+| I can't tell from here | Read the advice under it. Most often photo B was taken too far from photo A, or there is too little around the part. Take B closer to A's position. |
+| "The photo could not be read" on a photo that looks fine | The marked part may be outside the photo. Include it and try again. |
+| "The camera is not available here" | Select **Choose a photo**. |
+| "You do not have permission to do that on this job" | Marking needs Edit Issues, checking needs Transition Issues. |
+| "The mark changed while you were checking" | Someone replaced the mark. Reload the job and check again. |
+| "This One could not read the check, so the job stays blocked" | The rule could not reach Jira or storage. Try the move again. |
+
+[LIMITS.md](LIMITS.md) lists the known weak spots, including how a check could be forged.
