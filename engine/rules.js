@@ -4,10 +4,12 @@
 export const WIDTH = 1280; // photos are resized to this width before matching
 
 export const LIMITS = Object.freeze({
-  votes: 12, // surroundings that must agree on where the mark went
-  gap: 180, // degrees: the mark must sit inside its evidence, not off the edge of it
+  votes: 8, // surroundings that must agree on where the mark went
+  gap: 220, // degrees: largest empty side allowed around the mark
   drift: 8, // px: carrying the mark there and back must return to the start
   likeness: 0.7, // the close-up must still look like the marked part
+  far: 10, // things farther away that must agree, so an identical neighbour is not enough
+  share: 0.5, // and how much of everything farther away that must be
 });
 
 const number = (v) => typeof v === 'number' && Number.isFinite(v);
@@ -15,12 +17,13 @@ const number = (v) => typeof v === 'number' && Number.isFinite(v);
 /** Why the evidence is not good enough, or null when it is. */
 export function doubt(evidence) {
   const e = evidence ?? {};
-  if (![e.votes, e.gap, e.drift, e.likeness].every(number)) return 'unreadable';
+  if (![e.votes, e.gap, e.drift, e.likeness, e.far, e.share].every(number)) return 'unreadable';
   if (e.votes < 6) return 'different-place';
   if (e.votes < LIMITS.votes) return 'too-little';
   if (e.gap > LIMITS.gap) return 'edge';
   if (e.drift > LIMITS.drift) return 'unstable';
   if (e.likeness < LIMITS.likeness) return 'changed';
+  if (e.far < LIMITS.far || e.share < LIMITS.share) return 'twin';
   return null;
 }
 
@@ -30,6 +33,7 @@ export const ADVICE = Object.freeze({
   'too-little': 'Not enough of the surroundings are visible. Step back and try again.',
   edge: 'The marked part is near the edge of what I can recognise. Step back a little.',
   unstable: 'I get two different answers from here. Move closer to where the photo was taken.',
+  twin: 'Another part here could look the same. Step back so more of the area is in the photo.',
   changed: 'The spot is here, but it looks different from the marked photo. Ask whoever marked it.',
 });
 

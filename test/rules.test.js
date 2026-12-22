@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ADVICE, LIMITS, direction, doubt, judge } from '../engine/rules.js';
 
-const good = { votes: 20, gap: 90, drift: 1, likeness: 0.95 };
+const good = { votes: 20, gap: 90, drift: 1, likeness: 0.95, far: 30, share: 0.9 };
 const found = { x: 100, y: 100, r: 20 };
 
 test('strong evidence raises no doubt, including exactly at the limits', () => {
@@ -13,8 +13,9 @@ test('strong evidence raises no doubt, including exactly at the limits', () => {
 test('each kind of weak evidence has its own reason and advice', () => {
   const cases = {
     'different-place': { votes: 3 },
-    'too-little': { votes: 11 },
-    edge: { gap: 181 },
+    'too-little': { votes: 7 },
+    edge: { gap: 221 },
+    twin: { share: 0.49 },
     unstable: { drift: 8.1 },
     changed: { likeness: 0.69 },
   };
@@ -22,6 +23,10 @@ test('each kind of weak evidence has its own reason and advice', () => {
     assert.equal(doubt({ ...good, ...change }), reason);
     assert.ok(ADVICE[reason]);
   }
+});
+
+test('too few distant matches is refused even when all of them agree', () => {
+  assert.equal(doubt({ ...good, far: 9, share: 1 }), 'twin');
 });
 
 test('missing or impossible evidence is refused', () => {

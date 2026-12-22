@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Refused, createService } from '../src/service.js';
 
-const good = { votes: 20, gap: 90, drift: 1, likeness: 0.95 };
+const good = { votes: 20, gap: 90, drift: 1, likeness: 0.95, far: 30, share: 0.9 };
 const markPhoto = { key: '10/mark/a', width: 1280, height: 960 };
 const checkPhoto = { key: '10/check/a', width: 1280, height: 960 };
 const spot = { x: 400, y: 300, r: 40 };
