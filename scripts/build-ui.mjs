@@ -12,6 +12,7 @@ await build({
   format: 'esm',
   splitting: true,
   target: 'es2022',
+  loader: { '.jpg': 'binary' },
   // OpenCV mentions these only on its Node path, which browsers never take.
   external: ['fs', 'path', 'crypto'],
 });
