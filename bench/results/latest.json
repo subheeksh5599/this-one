@@ -1,29 +1,51 @@
 {
-  "measuredAt": "2026-12-22T06:12:45.839Z",
+  "measuredAt": "2026-12-22T08:02:17.642Z",
   "limits": {
-    "votes": 12,
-    "gap": 180,
+    "votes": 8,
+    "gap": 220,
     "drift": 8,
-    "likeness": 0.7
+    "likeness": 0.7,
+    "far": 10,
+    "share": 0.5
   },
-  "width": 1280,
+  "side": 1280,
   "scenes": {
     "pipes": {
       "photos": 14,
       "trials": 1224,
-      "right": 210,
+      "right": 152,
       "close": 1,
-      "wrong": 1,
-      "refused": 1012,
+      "wrong": 0,
+      "refused": 1071,
       "reasons": {
-        "too-little": 221,
-        "edge": 280,
-        "unstable": 21,
-        "different-place": 481,
-        "changed": 9
+        "edge": 323,
+        "too-little": 70,
+        "unstable": 48,
+        "different-place": 453,
+        "twin": 116,
+        "changed": 61
       },
-      "medianErrorPx": 1.25,
-      "medianPairMs": 1002,
+      "medianErrorPx": 1.65,
+      "medianPairMs": 504,
+      "medianLocateMs": 0
+    },
+    "office": {
+      "photos": 26,
+      "trials": 2640,
+      "right": 807,
+      "close": 12,
+      "wrong": 1,
+      "refused": 1820,
+      "reasons": {
+        "edge": 681,
+        "twin": 346,
+        "different-place": 322,
+        "unstable": 122,
+        "changed": 219,
+        "too-little": 130
+      },
+      "medianErrorPx": 1.09,
+      "medianPairMs": 422,
       "medianLocateMs": 0
     }
   }
