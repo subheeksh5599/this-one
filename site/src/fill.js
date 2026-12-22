@@ -110,7 +110,7 @@ export function fill(html, scene) {
     checkPhoto: checkPhoto(checks.filter((c) => c.right).at(1) ?? checks[0]),
     elsewherePhoto: svg([0, 0, WIDE, elsewhere.height], 'A different room with the same kind of red valve', image(elsewhere)),
     markBox: `0 0 ${WIDE} ${mark.height}`,
-    markInside: image(mark) + ringMarkup(mark.spot),
+    markInside: image(mark) + ringMarkup({ ...mark.spot, r: mark.spot.r * ROOMY }),
     blocked: BLOCKED,
     choices: picks(checks, (photo) => !photo.hint),
     harder: picks(checks, (photo) => photo.hint),
