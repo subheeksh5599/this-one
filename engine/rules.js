@@ -59,3 +59,10 @@ export function direction(dx, dy) {
   const height = Math.abs(dy) > Math.abs(dx) * 0.4 ? (dy < 0 ? 'up' : 'down') : '';
   return [height, side].filter(Boolean).join(' and ');
 }
+
+/** The same direction as words that follow "the marked part is". */
+export function place(where) {
+  if (where === 'up') return 'above';
+  if (where === 'down') return 'below';
+  return where.replace(/left|right/, 'to the $&');
+}

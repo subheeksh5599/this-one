@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ADVICE, LIMITS, direction, doubt, judge } from '../engine/rules.js';
+import { ADVICE, LIMITS, direction, doubt, judge, place } from '../engine/rules.js';
 
 const good = { votes: 20, gap: 90, drift: 1, likeness: 0.95, far: 30, share: 0.9 };
 const found = { x: 100, y: 100, r: 20 };
@@ -59,4 +59,8 @@ test('directions use screen coordinates', () => {
   assert.equal(direction(0, -50), 'up');
   assert.equal(direction(0, 50), 'down');
   assert.equal(direction(50, -50), 'up and right');
+});
+
+test('directions read as plain words', () => {
+  assert.deepEqual(['left', 'up', 'down', 'up and right'].map(place), ['to the left', 'above', 'below', 'up and to the right']);
 });
