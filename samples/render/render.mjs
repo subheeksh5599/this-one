@@ -1,4 +1,4 @@
-// Renders the sample photos. Usage: node render.mjs [--samples 600] [--only name] [--scale 1] [--out ..]
+// Renders the sample photos. Usage: node render.mjs [--samples 350] [--only name] [--scale 1] [--rest 60] [--out ..]
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -9,8 +9,9 @@ import sharp from 'sharp';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const args = Object.fromEntries(process.argv.slice(2).join(' ').split('--').filter(Boolean).map((a) => a.trim().split(/[ =]/)));
-const samples = +(args.samples ?? 600);
+const samples = +(args.samples ?? 350);
 const scale = +(args.scale ?? 1);
+const rest = +(args.rest ?? 60); // ms the graphics card is left alone after each sample
 const out = resolve(here, args.out ?? '..');
 
 const bundle = await build({
@@ -64,7 +65,7 @@ try {
   mkdirSync(out, { recursive: true });
   for (const name of names) {
     const started = Date.now();
-    const { png, points } = await page.evaluate(([n, s, k]) => window.shoot(n, s, k), [name, samples, scale]);
+    const { png, points } = await page.evaluate(([n, s, k, r]) => window.shoot(n, s, k, r), [name, samples, scale, rest]);
     const file = join(out, `${name}.jpg`);
     await sharp(Buffer.from(png.split(',')[1], 'base64')).jpeg({ quality: 88, chromaSubsampling: '4:4:4' }).toFile(file);
     record(name, points, all);

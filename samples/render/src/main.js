@@ -56,7 +56,7 @@ function phone(source, seed, noise) {
 
 window.shots = () => Object.keys(SHOTS);
 
-window.shoot = async (name, samples, scale) => {
+window.shoot = async (name, samples, scale, rest) => {
   // The path tracer asks Math.random for its sample order.
   Math.random = random(`samples/${name}`);
   const shot = SHOTS[name];
@@ -103,9 +103,9 @@ window.shoot = async (name, samples, scale) => {
   while (tracer.samples < samples) {
     tracer.renderSample();
     if (renderer.getContext().isContextLost()) throw new Error(`${name}: the graphics card gave up after ${tracer.samples} samples`);
-    await new Promise((done) => setTimeout(done));
+    await new Promise((done) => setTimeout(done, rest));
   }
-  const png = phone(renderer.domElement, name, shot.noise ?? 5).toDataURL('image/png');
+  const png = phone(renderer.domElement, name, shot.noise ?? 3.5).toDataURL('image/png');
   renderer.dispose();
   renderer.forceContextLoss();
   return { png, points: projected };
