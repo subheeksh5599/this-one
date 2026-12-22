@@ -30,7 +30,7 @@ newest check on the current mark is a match  →  the job may start
 
 ## Live status
 
-The app is deployed to production and installed on one Jira site. The main path has been seen working in that production version, in an ordinary Jira software project: the job is blocked before a check, stays blocked after a wrong one, and starts once the right part is confirmed. Catching the wrong part with a **live phone camera** in Jira has not been seen yet, and neither has an answer through an outside MCP client.
+The app is deployed to production and installed on one Jira site. The main path has been seen working in that production version, in an ordinary Jira software project: the job is blocked before a check, stays blocked after a wrong one, and starts once the right part is confirmed. Catching the wrong part with a **live phone camera** in Jira has not been seen yet.
 
 | Part | Status | Evidence |
 |---|---|---|
@@ -47,9 +47,9 @@ The app is deployed to production and installed on one Jira site. The main path 
 | Dashboard inside Jira | Seen working | Checked by hand on the production version, 22 December 2026 |
 | Sample photos inside Jira | Seen working | Checked by hand on the production version, 22 December 2026: wrong part, right part and another room |
 | Warning from a nearby job, using Teamwork Graph | Seen working | Checked by hand on the production version, 22 December 2026. The graph found the other job in the space. For linked jobs, the link comes from Jira, because the graph listed none |
-| Rovo agent reports near misses | Seen working | Checked by hand on the production version, 22 December 2026 |
-| Rovo agent declines to confirm a part | Seen working | Checked by hand on the development version, 22 December 2026 |
-| Answers through an outside MCP client | Not yet proven | None |
+| Rovo agent reports near misses and blocked jobs | Seen working | Checked by hand on the production version, 22 December 2026 |
+| Rovo agent declines to confirm a part | Seen working | Checked by hand on the production version, 22 December 2026 |
+| Answers through an outside MCP client | Seen working | Checked by hand on the production version, 22 December 2026: all three tools called from one client |
 
 ## Table of contents
 

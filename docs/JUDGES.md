@@ -10,7 +10,7 @@ You can follow this alone, on a computer, with the sample photos built into the 
 | 2 to 8. Block, mark, catch the wrong part, confirm, start | Seen working |
 | 9. Dashboard | Seen working |
 | 10. Rovo | Seen working |
-| 10. Outside MCP client | Unproven |
+| 10. Outside MCP client | Seen working, with one client |
 | 11. Warning from a nearby job | Seen working |
 | Phone route, right part recognised | Seen working |
 | Phone route, wrong part caught | Unproven |
