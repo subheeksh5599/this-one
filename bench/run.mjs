@@ -1,4 +1,5 @@
-// Measures the shipped engine on real photos with surveyed 3D points (ETH3D, not redistributed here).
+// Measures the shipped engine on real photos, using points the ETH3D authors matched across photos with
+// COLMAP. Those are reliable but not surveyed ground truth. The photos are not redistributed here.
 // Usage: node bench/run.mjs <folder containing the unpacked scenes> <scene> [scene...]
 import { readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
