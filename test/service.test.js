@@ -76,6 +76,30 @@ test('photos from another job and impossible positions are refused', async () =>
   );
 });
 
+test('repeated wrong aims count as one near miss until two minutes pass', async () => {
+  const data = new Map();
+  let clock = Date.parse('2026-12-22T00:00:00.000Z');
+  let n = 0;
+  const service = createService({
+    store: { get: async (k) => data.get(k), set: async (k, v) => void data.set(k, v) },
+    newId: () => `id${++n}`,
+    now: () => new Date(clock).toISOString(),
+  });
+  const mark = await service.setMark({ issueId: '10', accountId: 'boss', photo: markPhoto, spot });
+  const aimAt = async (x, seconds) => {
+    clock += seconds * 1000;
+    const check = await service.addCheck({
+      issueId: '10', accountId: 'worker', markId: mark.id, photo: checkPhoto,
+      aim: { x, y: 300 }, found: { x: 500, y: 300, r: 40 }, evidence: good,
+    });
+    return service.isNewNearMiss('10', check);
+  };
+  assert.equal(await aimAt(500, 0), false);
+  assert.equal(await aimAt(900, 10), true);
+  assert.equal(await aimAt(900, 30), false);
+  assert.equal(await aimAt(900, 121), true);
+});
+
 test('history is capped and newest first', async () => {
   const { service, mark, check } = setup();
   const m = await mark();
