@@ -66,12 +66,18 @@ function pair(scene) {
   }).join('\n        ');
 }
 
+/** Upright crop, as if held in one hand, with the cross on the part the worker chose. */
+const checkPhoto = (photo) =>
+  svg(frame(photo, photo.right, WIDE, 0.8), 'A second photo of the same wall, with a cross on one valve', image(photo) + crossMarkup(photo.right));
+
 export function fill(html, scene) {
   const { mark, checks } = scene;
   const values = {
     ...hero(scene),
     pair: pair(scene),
     markFile: mark.file,
+    markPhoto: svg([0, 0, WIDE, mark.height], 'The marked photo, with one valve circled in yellow', image(mark) + ringMarkup(mark.spot)),
+    checkPhoto: checkPhoto(checks.at(-1)),
     markBox: `0 0 ${WIDE} ${mark.height}`,
     markInside: image(mark) + ringMarkup(mark.spot),
     blocked: BLOCKED,
