@@ -4,7 +4,6 @@ import { compare } from './engine.js';
 import { crossMarkup, ringMarkup } from './ring.js';
 
 const WIDE = 1280;
-const CLOSE = 5; // how far "too close" zooms in
 
 const $ = (id) => document.getElementById(id);
 const stage = $('stage');
@@ -72,7 +71,7 @@ function point() {
 /** Shows the chosen photo, whole or zoomed in on one part. */
 function show() {
   photo = scene.checks[Number(choices.find((c) => c.checked).value)];
-  const zoom = close.checked ? CLOSE : 1;
+  const zoom = close.checked ? scene.close : 1;
   const w = WIDE / zoom;
   const h = photo.height / zoom;
   box = [clamp(photo.right.x - w / 2, WIDE - w), clamp(photo.right.y - h / 2, photo.height - h), w, h];

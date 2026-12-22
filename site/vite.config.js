@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { defineConfig } from 'vite';
-import { fill } from './src/fill.js';
+import { CLOSE, fill } from './src/fill.js';
 
 const root = import.meta.dirname;
 // SCENE points at another folder while working on the page. The published page uses ../samples.
@@ -28,7 +28,7 @@ function sample() {
   const read = () => {
     const scene = JSON.parse(readFileSync(resolve(folder, 'scene.json'), 'utf8'));
     for (const photo of [scene.mark, ...scene.checks]) photo.height = jpegHeight(readFileSync(resolve(folder, photo.file)));
-    return { ...scene, engineSize };
+    return { ...scene, engineSize, close: CLOSE };
   };
   const files = (scene) => [scene.mark.file, ...scene.checks.map((c) => c.file)];
   return {

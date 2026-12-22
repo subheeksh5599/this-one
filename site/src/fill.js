@@ -10,6 +10,8 @@ export const WIDE = 1280; // sample photos and the engine both work at this widt
 const image = (photo) =>
   `<image href="./sample/${photo.file}" width="${WIDE}" height="${photo.height}" preserveAspectRatio="none"/>`;
 
+export const CLOSE = 5; // how far the photo that gets refused is zoomed in
+
 /** A window of the given shape onto a photo, kept inside its edges. */
 export function frame(photo, centre, width, ratio) {
   const w = Math.min(width, WIDE, photo.height * ratio);
@@ -78,13 +80,14 @@ export function fill(html, scene) {
     markFile: mark.file,
     markPhoto: svg([0, 0, WIDE, mark.height], 'The marked photo, with one valve circled in yellow', image(mark) + ringMarkup(mark.spot)),
     checkPhoto: checkPhoto(checks.at(-1)),
+    barePhoto: svg(frame(checks[0], checks[0].right, WIDE / CLOSE, 1.25), 'A close-up of the right valve that fills the whole photo', image(checks[0])),
     markBox: `0 0 ${WIDE} ${mark.height}`,
     markInside: image(mark) + ringMarkup(mark.spot),
     blocked: BLOCKED,
     choices: checks.map((_, i) =>
       `<label class="pick"><input type="radio" name="photo" value="${i}"${i ? '' : ' checked'}><span>Photo ${i + 1}</span></label>`).join(''),
     engineSize: scene.engineSize,
-    refusals: ['different-place', 'too-little', 'edge', 'unstable', 'changed'].map((k) => `<li>${ADVICE[k]}</li>`).join('\n          '),
+    refusals: ['different-place', 'too-little', 'edge', 'unstable', 'changed'].map((k) => `<li>${ADVICE[k]}</li>`).join('\n            '),
   };
   return html.replace(/\{\{(\w+)\}\}/g, (_, name) => {
     if (!(name in values)) throw new Error(`index.html asks for {{${name}}}, which fill.js does not provide`);

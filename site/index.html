@@ -98,10 +98,16 @@
       <div class="wrap">
         <h2 id="refuse-title">When it can’t tell, it says so.</h2>
         <p class="lead">Weak evidence never counts as a match. The worker gets a reason and what to do next, in these words:</p>
-        <ul class="reasons">
-          {{refusals}}
-        </ul>
-        <a class="button" id="show-refusal" href="#try">Make it refuse</a>
+        <div class="cases">
+          <ul class="reasons">
+            {{refusals}}
+          </ul>
+          <figure class="photo">
+            {{barePhoto}}
+            <figcaption>The right part, with almost nothing around it. Even with the cross in the right place, try getting a yes.</figcaption>
+            <a class="button" id="show-refusal" href="#try">Check this photo</a>
+          </figure>
+        </div>
         <div class="limits">
           <h3>Where it falls short</h3>
           <p>It refuses often when the second photo is taken from a very different angle, or when there is little around the part to recognise.</p>
