@@ -67,7 +67,7 @@ export async function jobView(root) {
     related ??= call('related').catch(() => []);
     related.then(([job]) => {
       if (!job) return;
-      before.textContent = `Mixed up before: on ${job.key}, a job connected to this one, someone pointed at the wrong part on ${when(job.at)}. Take extra care.`;
+      before.textContent = `Mixed up before: on ${job.key}, ${job.connected ? 'a job linked to this one' : 'another recent job in this space'}, someone pointed at the wrong part on ${when(job.at)}. Take extra care.`;
       before.hidden = false;
     });
     photos([mark.photo.key]).then((got) => {
@@ -84,6 +84,7 @@ export async function jobView(root) {
     const trial = h('button', { type: 'button' }, 'Try with sample photos');
     trial.addEventListener('click', () => act(trial, 'Setting up', async () => {
       const { markPhoto, spot } = await import('./samples.js');
+      related = undefined; // sample jobs are only compared with sample jobs
       await saveMark(await markPhoto(), { spot, note: 'Sample photo. The valve on the left is the right one.', sample: true });
     }));
     show(
