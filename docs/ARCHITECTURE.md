@@ -121,3 +121,21 @@ The output is a position and four numbers: `votes`, `gap`, `drift` and `likeness
 `gap` is the widest empty angle around the mark. Above 180 degrees, all the supporting matches lie to one side.
 
 If nothing is in doubt, `judge` compares the aim with the position found. Inside the circle is a match. Outside is the wrong part, with a direction from the aim to the right one: up, down, left, right, or a pair such as "up and right". Anything in doubt is "unsure", even when the aim is perfect.
+
+## The start gate
+
+`gate` in `src/service.js` reads the current mark and finds the newest check made against it.
+
+| State | Can the job start? | Message |
+|---|---|---|
+| No mark | No | Mark the right part on this job before starting it. |
+| No check on this mark | No | Check the part with your phone before starting this job. |
+| Newest check is a match | Yes | |
+| Newest check is wrong | No | The last check was on the wrong part. Check again before starting. |
+| Newest check is unsure | No | The last check was not clear, followed by the advice above. |
+
+The workflow validator calls `mayStart`, which looks the job up as the app and returns this result. An error in the lookup or in storage returns a refusal, so failures keep the job blocked. An admin has to add the validator to the transition that starts work.
+
+## Near misses
+
+When the server's answer is "wrong part", `addCheck` saves the check and then writes a comment on the job as the app. The comment gives the direction of the right part. Another wrong check on the same mark within two minutes of an earlier one adds no comment. If the comment fails, the check stays saved.
