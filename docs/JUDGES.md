@@ -9,6 +9,10 @@ Status: the app is deployed to a Forge development environment and installed on 
 - [2. Add the start gate](#2-add-the-start-gate)
 - [3. Open a job and add the panel](#3-open-a-job-and-add-the-panel)
 - [4. Mark the right part](#4-mark-the-right-part)
+- [5. Try to start the job](#5-try-to-start-the-job)
+- [6. Check the wrong part](#6-check-the-wrong-part)
+- [7. Check the right part](#7-check-the-right-part)
+- [8. Start the job](#8-start-the-job)
 
 ## What you need
 
@@ -72,3 +76,31 @@ The panel opens on **Mark the right part**.
 3. Add a note if you like, then select **Save mark**.
 
 The panel should say **This job cannot start yet**, with "Check the part with your phone before starting this job."
+
+## 5. Try to start the job
+
+Move the job to In Progress. Jira should refuse and show the same message. If the job moves, the rule from step 2 is not on that transition.
+
+## 6. Check the wrong part
+
+1. Select **Check the part**, then choose photo B.
+2. Tap the *other* object, so the cross sits on the one you did not mark.
+3. Select **Check this part**. The first check loads the matching library, so it takes longer.
+
+Expected answer: **Not this one**, with a direction such as "The right part is left from where you pointed." The marked part is circled on your photo.
+
+The app also tries to add a near miss comment to the job. If that works, the answer screen says so.
+
+## 7. Check the right part
+
+1. Select **Check again** and choose photo B once more.
+2. Tap the object you marked.
+3. Select **Check this part**.
+
+Expected answer: **This one**, "The job can start." Select **Done** and the panel should say **Right part confirmed**.
+
+## 8. Start the job
+
+Move the job to In Progress again. This time Jira should allow it.
+
+To see the gate close again, move the job back to To Do and repeat step 6. The newest check decides, so a wrong check after a match blocks the job.
